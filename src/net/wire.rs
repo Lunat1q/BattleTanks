@@ -115,9 +115,9 @@ fn bits_dir(b: u16) -> Option<Dir> {
     Dir::ALL.get((b as usize).checked_sub(1)?).copied()
 }
 
-/// One player's intent for one tick in 13 bits (bit 15 is left for `RESYNC`).
+/// One player's intent for one tick in 14 bits (bit 15 is left for `RESYNC`).
 pub fn pack(i: &Intent) -> u16 {
-    let flags = [i.fire, i.fire_pressed, i.confirm, i.back, i.start, i.pause, i.away];
+    let flags = [i.fire, i.fire_pressed, i.confirm, i.back, i.start, i.pause, i.away, i.assist];
     flags.iter().enumerate().fold(dir_bits(i.dir) | dir_bits(i.nav) << 3, |acc, (n, &f)| acc | (f as u16) << (6 + n))
 }
 
@@ -133,18 +133,19 @@ pub fn unpack(b: u16) -> Intent {
         start: f(4),
         pause: f(5),
         away: f(6),
+        assist: f(7),
     }
 }
 
 /// Held state carries over; one-shot presses since the last packed tick add up, so a press made on a frame
 /// that ran no tick still lands on the next one.
 pub fn gather(pending: Intent, now: Intent) -> Intent {
-    Intent { dir: now.dir, fire: now.fire, ..crate::input::merge(now, pending) }
+    Intent { dir: now.dir, fire: now.fire, assist: now.assist, ..crate::input::merge(now, pending) }
 }
 
 /// What is left of `sent` for the following tick: held state only.
 pub fn held(sent: Intent) -> Intent {
-    Intent { dir: sent.dir, fire: sent.fire, ..Intent::default() }
+    Intent { dir: sent.dir, fire: sent.fire, assist: sent.assist, ..Intent::default() }
 }
 
 /// The lockstep datagram, sent every frame both ways: our inputs from tick `first` on (resent until acked, so a
@@ -231,6 +232,7 @@ mod tests {
             Intent { dir: Some(Dir::Left), fire: true, confirm: true, ..default() },
             Intent { nav: Some(Dir::Right), dir: Some(Dir::Up), back: true, start: true, pause: true, away: true, ..default() },
             Intent { dir: Some(Dir::Down), fire_pressed: true, ..default() },
+            Intent { dir: Some(Dir::Up), assist: true, ..default() },
         ];
         for i in samples {
             assert_eq!(unpack(pack(&i)), i);

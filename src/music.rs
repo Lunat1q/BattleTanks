@@ -172,6 +172,7 @@ pub fn pick(screen: Screen, mode: Mode, stage: usize, fight: Fight) -> &'static 
         | Screen::Play
         | Screen::StageSelect
         | Screen::Settings
+        | Screen::Controls
         | Screen::HiScores
         | Screen::Lan
         | Screen::Achievements

@@ -28,6 +28,8 @@ pub enum Screen {
     Results,
     GameOver,
     Settings,
+    /// SETTINGS -> CONTROLS: rebind pad and keyboard buttons.
+    Controls,
     /// City Run district map: pick an unlocked district.
     CityMap,
     /// Classic stage tiles: pick an unlocked stage.
@@ -200,6 +202,8 @@ pub struct StageRun {
     pub frozen: [f32; 2],
     /// Steel ring time left per base (classic: only `[0]`).
     pub shovel: [f32; 2],
+    /// Per player: seconds until touch controls' shell rescue works again (`tank::rescue`).
+    pub rescue: [f32; 2],
     /// Per side: player 1's base (bottom), player 2's (top, VERSUS only).
     pub base_alive: [bool; 2],
     /// Seconds in `Phase::Play` (pauses and banners excluded): the clear time.
@@ -278,11 +282,24 @@ pub struct Tank {
     pub odometer: f32,
     /// Side of the square hit box (16; City Run bosses are bigger).
     pub size: f32,
+    /// Its driver is on touch controls this tick (`Intent::assist`): corner slide and shell rescue.
+    pub assist: bool,
 }
 
 impl Tank {
     pub fn new(team: Team, dir: Dir, speed: f32) -> Self {
-        Tank { team, dir, want: None, speed, moving: false, blocked: false, slide: 0.0, odometer: 0.0, size: crate::geom::TILE }
+        Tank {
+            team,
+            dir,
+            want: None,
+            speed,
+            moving: false,
+            blocked: false,
+            slide: 0.0,
+            odometer: 0.0,
+            size: crate::geom::TILE,
+            assist: false,
+        }
     }
 }
 
@@ -478,6 +495,7 @@ pub fn plugin(app: &mut App) {
                 enemy::think,
                 boss::act,
                 tank::drive,
+                tank::rescue,
                 tank::fire,
                 combat::fly_bullets,
                 combat::resolve_hits,

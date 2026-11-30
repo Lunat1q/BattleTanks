@@ -280,6 +280,8 @@ fn put_run(w: &mut W, s: &StageRun) {
         .f32(s.frozen[1])
         .f32(s.shovel[0])
         .f32(s.shovel[1])
+        .f32(s.rescue[0])
+        .f32(s.rescue[1])
         .bool(s.base_alive[0])
         .bool(s.base_alive[1])
         .f32(s.clock);
@@ -298,6 +300,7 @@ fn get_run(r: &mut R) -> Option<StageRun> {
         freeze: r.f32()?,
         frozen: [r.f32()?, r.f32()?],
         shovel: [r.f32()?, r.f32()?],
+        rescue: [r.f32()?, r.f32()?],
         base_alive: [r.bool()?, r.bool()?],
         clock: r.f32()?,
     })

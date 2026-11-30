@@ -69,7 +69,7 @@ pub fn spawn_areas() -> [Rect; 5] {
 pub fn parse(src: &str) -> Result<(Terrain, [usize; 4]), String> {
     let mut counts = None;
     let mut rows = Vec::new();
-    for line in src.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with(';')) {
+    for line in src.lines().map(str::trim).filter(|l| !l.is_empty() && !l.starts_with(';') && !l.starts_with("opening")) {
         if let Some(rest) = line.strip_prefix("enemies") {
             let n: Vec<usize> =
                 rest.split_whitespace().map(|s| s.parse().map_err(|_| format!("bad count {s:?}"))).collect::<Result<_, _>>()?;
@@ -175,6 +175,11 @@ pub fn stage_count() -> usize {
     STAGES.len()
 }
 
+/// How many of a stage's first spawns are its weakest tanks: the `opening N` line, else 3 (one per spawn point).
+pub fn opening(src: &str) -> usize {
+    src.lines().find_map(|l| l.trim().strip_prefix("opening")?.trim().parse().ok()).unwrap_or(3)
+}
+
 /// Stage `n` (1-based). Past the last map the maps loop with tougher rosters.
 pub fn load(n: usize) -> Stage {
     let idx = (n.max(1) - 1) % STAGES.len();
@@ -191,9 +196,9 @@ pub fn load(n: usize) -> Stage {
     let mut roster: Vec<EnemyKind> = EnemyKind::ALL.iter().zip(counts).flat_map(|(&k, c)| std::iter::repeat_n(k, c)).collect();
     // Deterministic per stage, so a stage always plays the same.
     Rng::new(n as u64 * 7919).shuffle(&mut roster);
-    // The opening wave (one per spawn point) is the stage's weakest tanks, so nothing fast rushes in before
-    // players have moved.
-    for i in 0..3 {
+    // The opening wave (one per spawn point, or more where the file says `opening N`) is the stage's weakest
+    // tanks, so nothing fast rushes in before players have moved.
+    for i in 0..opening(STAGES[idx]).min(roster.len()) {
         let j = (i..roster.len()).min_by_key(|&j| roster[j].index()).unwrap();
         roster.swap(i, j);
     }
@@ -311,7 +316,8 @@ mod tests {
             let roster: Vec<usize> = load(n).roster.iter().map(|k| k.index()).collect();
             let mut sorted = roster.clone();
             sorted.sort();
-            assert_eq!(roster[..3], sorted[..3], "stage {n} opening wave");
+            let k = opening(source(n));
+            assert_eq!(roster[..k], sorted[..k], "stage {n} opening wave");
         }
     }
 
@@ -339,6 +345,13 @@ mod tests {
     fn bad_maps_are_rejected() {
         assert!(parse("enemies 10 0 0 0\n").is_err());
         assert!(parse("enemies 20 0 0 0\n.....\n").is_err());
+    }
+
+    #[test]
+    fn stage_7_opens_with_six_lights() {
+        // Owner: stage 7 was far too hard early on.
+        assert_eq!(opening(source(7)), 6);
+        assert!(load(7).roster[..6].iter().all(|&k| k == EnemyKind::Basic));
     }
 
     #[test]

@@ -9,6 +9,12 @@ pub const START_LIVES: u32 = 2; // spare tanks, so 3 tanks in total
 pub const CITY_START_LIVES: u32 = START_LIVES + 1;
 /// Seconds of play a player stays out before they may borrow a partner's spare tank.
 pub const BORROW_WAIT: f32 = 5.0;
+/// Touch controls' help (owner): a tank pushed into a wall edge slides up to this far sideways into an opening.
+pub const CORNER_SLIDE: f32 = 8.0;
+/// Touch controls' shell rescue: firing turns the tank to meet a shell coming at it from this close, at most once per
+/// `RESCUE_GAP` seconds (owner: full aim assist would be too much).
+pub const RESCUE_RANGE: f32 = 80.0;
+pub const RESCUE_GAP: f32 = 15.0;
 pub const EXTRA_LIFE_EVERY: u32 = 20_000;
 pub const POWERUP_POINTS: u32 = 500;
 pub const ENEMIES_PER_STAGE: usize = 20;

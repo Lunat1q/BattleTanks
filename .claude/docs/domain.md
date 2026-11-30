@@ -36,7 +36,7 @@ All numbers live in `src/rules.rs` unless noted.
 - Respawn shield 3 s; helmet 10 s. Hit by the other player → paralyzed 3 s (no move/fire), no damage — only with FRIENDLY FIRE on.
 - Fire on press, auto-repeat every 0.25 s while held, capped by bullets in flight.
 
-### Enemies (20 per stage, roster per stage file, shuffled deterministically per stage number; the first 3 spawns are the roster's weakest)
+### Enemies (20 per stage, roster per stage file, shuffled deterministically per stage number; the first 3 spawns are the roster's weakest, or as many as the file's `opening N` line says: stage 7 opens with 6 LIGHTs, owner: too hard early on)
 | Type (results label) | Speed | Bullet | HP | Points |
 |---|---|---|---|---|
 | Basic (LIGHT) | 30 | slow | 1 | 100 |
@@ -165,10 +165,26 @@ so enemies don't dither in a long blind lane (`no_dead_end_pockets`).
 | Fire / confirm | A (also X, RB, RT fire) | Space / F | Enter / Right Ctrl / Num 0 |
 | Back / leave slot | B | Backspace | Backspace |
 | Pause | Start | Esc | Esc |
+| Fullscreen | Settings | F11 / Alt+Enter | |
 
 A host that feeds its own gamepads can tag one as a **TV remote** (`TvRemote`): it has no Start, so Back also toggles
 pause in a stage. With `Platform::back_exits_title`, Back on the title with nobody joined quits.
-| Fullscreen | Settings | F11 / Alt+Enter | |
+
+**Rebinding** (`controls.rs`, SETTINGS → CONTROLS, saved in `controls.txt`): the pads' FIRE and PAUSE (one set for
+every pad) and, with `Platform::keyboard`, each keyboard layout's UP / DOWN / LEFT / RIGHT / FIRE / PAUSE. A on a row
+waits 5 s for the new button or key (D-pad buttons and keys outside a fixed list are ignored); the new one replaces
+the row's bindings, and another row of the same device that had it gets this row's old one (one keyboard for both
+layouts), so no action is left unbound. RESET DEFAULTS. Menus always confirm with A and go back with B (Backspace on
+keys), whatever is bound; keyboard menus confirm with the layout's FIRE. TV remotes and touch controls keep the
+default buttons (a remap could strand them without fire).
+
+**Touch help** (owner; a host tags its on-screen controls `TouchControls`, `Intent::assist`, carried over LAN):
+- Corner slide: a tank stopped by a wall edge with an opening up to 8 units (one cell) to one side slides towards it,
+  nearer side first (`tank::corner_slide`, `rules::CORNER_SLIDE`).
+- Shell rescue: firing while a hostile shell flies at the tank (its line through the tank's body, within 80 units),
+  but facing away or more than 2 units off its line, turns the tank to face it and lines it up if there is room, so
+  the shot cancels it; then 15 s before it helps again (`tank::rescue`, `rules::RESCUE_GAP`, `StageRun.rescue`).
+- Runs with touch help stay ranked (it makes touch about as good as a pad, not easier than one).
 
 ## Settings
 The title shows the build version (`Cargo.toml` `version`) bottom-right.
@@ -392,6 +408,7 @@ same rules, each machine draws it and plays its own sound and rumble.
 - City Run best times are local only (`scores.txt`), not in the cloud copy.
 - Grenade-killed spawning enemies leave their sparkle to finish (cosmetic).
 - Keyboard layouts share Esc and Backspace; both act for whoever is joined on the keyboard.
+- Pad bindings are one set for every pad, not per player; the title's hints still name the default keys.
 - Variable timestep (dt clamped 0.05 s) rather than fixed; fine at 60 fps vsync, revisit if behaviour drifts
   at very low frame rates.
 - No online play, no AI teammate, no level editor (maps are plain text). Network use: the world board (sending runs,

@@ -1,6 +1,7 @@
 //! Devices -> per-frame `Intent`. Controllers first; two keyboard layouts so two people can share
 //! one keyboard. Everything downstream reads `DeviceIntents` / `Intents`, never raw input.
 
+use crate::controls::Controls;
 use crate::game::{Rumble, Session};
 use crate::geom::Dir;
 use crate::settings::Settings;
@@ -38,6 +39,8 @@ pub struct Intent {
     pub nav: Option<Dir>,
     /// This player's app went to the background (LAN sessions, where it must reach both machines): pauses a stage.
     pub away: bool,
+    /// Touch controls: the stage helps the tank round corners and turns it to meet an incoming shell (`tank.rs`).
+    pub assist: bool,
 }
 
 /// Intent of every connected device this frame (title screen joins from these).
@@ -64,6 +67,7 @@ pub fn merge(a: Intent, b: Intent) -> Intent {
         pause: a.pause || b.pause,
         nav: a.nav.or(b.nav),
         away: a.away || b.away,
+        assist: a.assist || b.assist,
     }
 }
 
@@ -74,66 +78,81 @@ const STICK_DEAD_ZONE: f32 = 0.5;
 #[derive(Component)]
 pub struct TvRemote;
 
+/// A gamepad that is really on-screen touch controls (tagged by the host): it keeps its fixed layout (A fires) and
+/// gets the driving help (`Intent::assist`).
+#[derive(Component)]
+pub struct TouchControls;
+
 pub fn plugin(app: &mut App) {
-    app.init_resource::<DeviceIntents>().add_systems(PreUpdate, gather.after(bevy::input::InputSystems)).add_systems(PostUpdate, rumble);
+    app.init_resource::<DeviceIntents>()
+        .insert_resource(crate::controls::load())
+        .add_systems(PreUpdate, gather.after(bevy::input::InputSystems))
+        .add_systems(PostUpdate, rumble);
 }
 
-fn keys_dir(keys: &ButtonInput<KeyCode>, map: [KeyCode; 4], pressed: bool) -> Option<Dir> {
-    let check = |k| if pressed { keys.pressed(k) } else { keys.just_pressed(k) };
+fn keys_dir(keys: &ButtonInput<KeyCode>, moves: &[Vec<KeyCode>], pressed: bool) -> Option<Dir> {
+    let check = |k: &[KeyCode]| if pressed { keys.any_pressed(k.iter().copied()) } else { keys.any_just_pressed(k.iter().copied()) };
     // Latest-wins would be nicer; ponytail: fixed priority is fine for 4-way tanks.
-    Dir::ALL.into_iter().zip(map).find(|&(_, k)| check(k)).map(|(d, _)| d)
+    Dir::ALL.into_iter().zip(moves).find(|(_, k)| check(k)).map(|(d, _)| d)
 }
 
-fn keyboard(keys: &ButtonInput<KeyCode>, moves: [KeyCode; 4], fire: &[KeyCode], back: KeyCode) -> Intent {
+/// Keyboard layout 1 or 2 by its `controls::ROWS` (up, down, left, right, fire, pause from `first`). Backspace is
+/// always back.
+fn keyboard(keys: &ButtonInput<KeyCode>, controls: &Controls, first: usize) -> Intent {
+    let moves: Vec<Vec<KeyCode>> = (first..first + 4).map(|r| controls.keys(r)).collect();
+    let fire = controls.keys(first + 4);
     Intent {
-        dir: keys_dir(keys, moves, true),
+        dir: keys_dir(keys, &moves, true),
         fire: keys.any_pressed(fire.iter().copied()),
         fire_pressed: keys.any_just_pressed(fire.iter().copied()),
         confirm: keys.any_just_pressed(fire.iter().copied()),
-        back: keys.just_pressed(back),
-        start: keys.just_pressed(KeyCode::Escape),
+        back: keys.just_pressed(KeyCode::Backspace),
+        start: keys.any_just_pressed(controls.keys(first + 5)),
         pause: false,
-        nav: keys_dir(keys, moves, false),
+        nav: keys_dir(keys, &moves, false),
         away: false,
+        assist: false,
     }
 }
 
-fn pad_intent(pad: &Gamepad, remote: bool, last_stick: &mut Option<Dir>) -> Intent {
+/// A remote or touch controls keep the default buttons; other pads fire and pause by `controls`. A confirms and B
+/// goes back on every pad, so the menus always work.
+fn pad_intent(pad: &Gamepad, remote: bool, touch: bool, controls: &Controls, last_stick: &mut Option<Dir>) -> Intent {
     use GamepadButton::*;
     let dpad = [DPadUp, DPadDown, DPadLeft, DPadRight];
     let dpad_dir = Dir::ALL.into_iter().zip(dpad).find(|&(_, b)| pad.pressed(b)).map(|(d, _)| d);
     let stick = Dir::from_vec(pad.left_stick(), STICK_DEAD_ZONE);
     let stick_edge = if stick != *last_stick { stick } else { None };
     *last_stick = stick;
-    let fire = [South, West, RightTrigger, RightTrigger2];
+    let defaults = Controls::default();
+    let bound = if remote || touch { &defaults } else { controls };
+    let (fire, start) = (bound.pad(0), bound.pad(1));
     Intent {
         dir: dpad_dir.or(stick),
         fire: fire.iter().any(|&b| pad.pressed(b)),
         fire_pressed: fire.iter().any(|&b| pad.just_pressed(b)),
         confirm: pad.just_pressed(South),
         back: pad.just_pressed(East),
-        start: pad.just_pressed(Start),
+        start: start.iter().any(|&b| pad.just_pressed(b)),
         pause: remote && pad.just_pressed(East),
         nav: Dir::ALL.into_iter().zip(dpad).find(|&(_, b)| pad.just_pressed(b)).map(|(d, _)| d).or(stick_edge),
         away: false,
+        assist: touch,
     }
 }
 
 pub fn gather(
     keys: Res<ButtonInput<KeyCode>>,
-    pads: Query<(Entity, &Gamepad, Has<TvRemote>)>,
+    pads: Query<(Entity, &Gamepad, Has<TvRemote>, Has<TouchControls>)>,
+    controls: Res<Controls>,
     mut sticks: Local<HashMap<Entity, Option<Dir>>>,
     mut out: ResMut<DeviceIntents>,
 ) {
-    use KeyCode::*;
     out.0.clear();
-    out.0.push((Device::KeysLeft, keyboard(&keys, [KeyW, KeyS, KeyA, KeyD], &[Space, KeyF], Backspace)));
-    out.0.push((
-        Device::KeysRight,
-        keyboard(&keys, [ArrowUp, ArrowDown, ArrowLeft, ArrowRight], &[Enter, NumpadEnter, ControlRight, Numpad0], Backspace),
-    ));
-    for (e, pad, remote) in &pads {
-        out.0.push((Device::Pad(e), pad_intent(pad, remote, sticks.entry(e).or_default())));
+    out.0.push((Device::KeysLeft, keyboard(&keys, &controls, 2)));
+    out.0.push((Device::KeysRight, keyboard(&keys, &controls, 8)));
+    for (e, pad, remote, touch) in &pads {
+        out.0.push((Device::Pad(e), pad_intent(pad, remote, touch, &controls, sticks.entry(e).or_default())));
     }
 }
 

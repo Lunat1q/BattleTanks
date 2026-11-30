@@ -210,6 +210,13 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   ordered before `Sim`
 - [ ] Owner: VERSUS over LAN on two phones / phone + TV
 
+### M19 — Controls + touch help (v0.7.16) ✅
+- [x] SETTINGS > CONTROLS: rebind pad FIRE / PAUSE and both keyboard layouts (`controls.txt`), swaps on a clash,
+  menus keep A / B, remotes and touch keep their buttons
+- [x] Touch help (`TouchControls`, `Intent::assist` over LAN): corner slide up to a cell, shell rescue on fire (15 s gap)
+- [x] Stage 7 softened (owner: too hard early on): roster 8 / 4 / 6 / 2, `opening 6` (first six are LIGHTs)
+- [ ] Owner: feel of the touch help on the phone (slide distance, rescue range and gap in `rules.rs`)
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

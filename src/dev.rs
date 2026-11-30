@@ -90,6 +90,7 @@ fn run(
     if shot.stage == 0 && shot.city == 0 && *state.get() == Screen::Title {
         match std::env::var("BT_SCREEN").as_deref() {
             Ok("settings") => next.set(Screen::Settings),
+            Ok("controls") => next.set(Screen::Controls),
             Ok("hiscores") => next.set(Screen::HiScores),
             Ok("lan") => next.set(Screen::Lan),
             Ok("bunker") => next.set(Screen::Bunker),

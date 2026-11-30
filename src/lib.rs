@@ -11,6 +11,7 @@ mod city_brushes;
 #[cfg(test)]
 mod city_gen;
 mod city_map;
+mod controls;
 mod dev;
 mod game;
 mod geom;
@@ -32,7 +33,7 @@ pub use gfx::art_badges::{PX as BADGE_PX, pixels as badge_pixels};
 pub use gfx::art_promo::banner as paint_banner;
 pub use gfx::canvas;
 pub use gfx::icon::paint as paint_icon;
-pub use input::TvRemote;
+pub use input::{TouchControls, TvRemote};
 
 use bevy::prelude::*;
 use bevy::window::CursorOptions;

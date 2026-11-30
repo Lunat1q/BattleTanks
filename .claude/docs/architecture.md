@@ -41,7 +41,9 @@ src/
                       # minis, enemies) in bands bottom-up, redrawing any band that fails `sound` (way up, no pocket that
                       # needs backing down past the view's room, turrets free of steel in front and shootable)
   city_brushes/       # test-only street brushes per district theme (picked by name): mod.rs helpers, outer.rs 1-5, inner.rs 6-10
-  input.rs            # Device (pads, two keyboard layouts) -> Intent per frame (DeviceIntents); Rumble -> pad; TvRemote marker
+  input.rs            # Device (pads, two keyboard layouts) -> Intent per frame (DeviceIntents) by Controls; Rumble -> pad;
+                      # TvRemote / TouchControls markers (fixed buttons; touch sets Intent::assist)
+  controls.rs         # Controls: rebindable pad FIRE / PAUSE and keyboard keys per layout <-> controls.txt; bind swaps [pure]
   audio.rs            # synthesises WAVs at startup; plays Sfx messages (deduped per frame); BT_SHOT/BT_MUTE mute
   music.rs            # one track at a time: pick(screen, mode, stage, boss up) -> pool, next() (opener by stage, then shuffled) [pure]; pauses with the game;
                       # NAMES (OST titles) + Jukebox (the bunker's pick overrides the pool, then plays on down the list)
@@ -63,7 +65,8 @@ src/
                       # (a LAN joiner's own copy while linked)   [ADR 0018]
     cloud.rs          # Progress + achievements Record <-> the host's cloud copy (Platform::cloud_load / cloud_save): one sync at a
                       # time (Pull.want), at start, per City Run unlock and after new achievements; max / union merge
-    tank.rs           # player_control (intent -> want/trigger), drive (collisions, snap, ice), fire
+    tank.rs           # player_control (intent -> want/trigger), drive (collisions, snap, ice; corner_slide for touch),
+                      # rescue (touch: turn to meet an incoming shell, 15 s gap; incoming pure), fire
     enemy.rs          # think: choose_dir (pure) + random fire, freeze; turret_dir (up/down at the nearest player);
                       # VERSUS NPCs (Team::Npc): other base / nearest hostile, choose_dir_up for player 1's side
     boss.rs           # City Run district boss attacks: charge -> barrage (pure barrage), sentry guns it calls in;
@@ -109,7 +112,8 @@ src/
     play.rs           # Screen::Play: a card per mode (CLASSIC / CITY RUN / VERSUS) with a picture and progress (step pure)
     stages.rs         # Screen::StageSelect: 6x5 classic stage tiles with mini-maps, open ones only (step pure)
     city_map.rs       # district map: 10 dots + dotted roads, pick an unlocked district
-    settings.rs       # rows from settings::ITEMS + BACK; saves on every change
+    settings.rs       # rows from settings::ITEMS + CONTROLS + BACK; saves on every change
+    controls.rs       # Screen::Controls: a row per binding, A waits for the new button / key, RESET DEFAULTS
     hud.rs            # side panels: lives, score, power, enemy reserve icons (City Run: district track), stage flag
     screens.rs        # stage banner, pause menu (+ pad-lost note), results and game over screens
     tally.rs          # results / game over table; classic count-up (tally_view pure: rows, blips, time bonus, score)
@@ -142,7 +146,7 @@ Update          ├─ title / pause / results / game-over menus read DeviceInte
                 │  Won/Lost→next Screen) ─▶ ui pause_menu
                 │
                 └─ Sim (only: Screen::Stage, !Paused, phase != Intro), chained:
-                   spawn_enemies ─▶ versus::spawn_npcs ─▶ tick_timers ─▶ [city: scroll ─▶ wake ─▶ reinforce ─▶ watch ─▶ cull] ─▶ borrow_life ─▶ versus::respawn ─▶ player_control ─▶ enemy::think ─▶ boss::act ─▶ drive ─▶ fire
+                   spawn_enemies ─▶ versus::spawn_npcs ─▶ tick_timers ─▶ [city: scroll ─▶ wake ─▶ reinforce ─▶ watch ─▶ cull] ─▶ borrow_life ─▶ versus::respawn ─▶ player_control ─▶ enemy::think ─▶ boss::act ─▶ drive ─▶ rescue ─▶ fire
                    ─▶ fly_bullets ──Hit──▶ resolve_hits ─▶ powerup::pickup ─▶ check_end      (all write Feat ──▶ achieve::track)
                          │  │                    │
                          │  └── Terrain.dirty ───┼──────────────▶ gfx::world::sync_terrain (spawn/despawn chips)
@@ -162,7 +166,7 @@ HiScores: Pick (selectors) ──▶ ui::hiscores::fetch (worker thread: Platfor
 Achievements ◀──ACHIEVEMENTS / B──▶ Title (hosts with Platform::achieve) ◀──B── Bunker ◀──title COMBO (offline)
 GameOver / district Results ──A──▶ [Unlocks (new achievements, not in LAN)] ──A──▶ [Board] ──▶ Title / CityMap
 HiScores ◀──HI SCORES / B──▶ Title ◀──B / linked──▶ Lan (LAN CO-OP)
-Settings ◀──SETTINGS / B──▶ Title ──PLAY──▶ Play ──CLASSIC──▶ StageSelect ──A──▶ Stage ──all 20 killed──▶ Results ──tally, then A / 10 s──▶ Stage (n+1)
+Controls ◀──CONTROLS / B──▶ Settings ◀──SETTINGS / B──▶ Title ──PLAY──▶ Play ──CLASSIC──▶ StageSelect ──A──▶ Stage ──all 20 killed──▶ Results ──tally, then A / 10 s──▶ Stage (n+1)
                              ▲                │
                              │                └──base destroyed or everyone out──▶ GameOver ──A──▶ [Board ──A / B──▶] Title
                              └────────────── pause menu "QUIT TO TITLE" ◀──────────┘

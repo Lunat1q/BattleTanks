@@ -1,4 +1,4 @@
-//! Settings screen (from the title). Rows come from `settings::shown_items` plus BACK.
+//! Settings screen (from the title). Rows come from `settings::shown_items`, then CONTROLS (its own screen) and BACK.
 //! Any device can drive it; every change saves immediately. Turning EASY MODE on asks first (A yes, B no).
 
 use super::*;
@@ -44,8 +44,8 @@ fn spawn(mut commands: Commands, mut sel: ResMut<Sel>, mut asking: ResMut<Asking
     commands.spawn((screen_root(), DespawnOnExit(Screen::Settings))).with_children(|root| {
         root.spawn(heads.node("SETTINGS", Block::Trees, 8.0));
         root.spawn(Node { height: vh(2), ..default() });
-        for i in 0..=n {
-            root.spawn((text("", 4.0, INK), MenuLine(i)));
+        for i in 0..n + 2 {
+            root.spawn((text("", 3.6, INK), MenuLine(i)));
         }
         root.spawn(Node { height: vh(2), ..default() });
         root.spawn(text("left / right to change   B to go back", 2.6, DIM));
@@ -93,7 +93,7 @@ fn input(
     }
     let before = *settings;
     let rows = rows(&platform);
-    let n = rows.len() + 1;
+    let n = rows.len() + 2;
     let item = rows.get(sel.0).copied();
     match (i.nav, item) {
         (Some(Dir::Up), _) => sel.0 = (sel.0 + n - 1) % n,
@@ -104,6 +104,7 @@ fn input(
     if i.confirm {
         match item {
             Some(k) => settings.adjust(k, true),
+            None if sel.0 == rows.len() => next.set(Screen::Controls),
             None => next.set(Screen::Title),
         }
     }
@@ -137,6 +138,7 @@ fn refresh(
     for (mut t, mut color, MenuLine(i)) in &mut lines {
         let label = match rows.get(*i) {
             Some(&k) => format!("{}  < {} >", ITEMS[k], settings.value(k)),
+            None if *i == rows.len() => "CONTROLS".to_string(),
             None => "BACK".to_string(),
         };
         // Gold + leading marker: the usual "> x <" would clash with the value arrows.

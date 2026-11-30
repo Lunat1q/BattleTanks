@@ -19,6 +19,7 @@ pub fn player_control(
         let held = run.phase == Phase::Lost || paralyzed || spawning || run.frozen[i] > 0.0;
         let intent = if held { Intent::default() } else { session.intent(i, &devices) };
         tank.want = intent.dir;
+        tank.assist = intent.assist;
         gun.trigger = intent.fire_pressed || (intent.fire && gun.cooldown <= 0.0);
     }
 }
@@ -35,6 +36,31 @@ pub fn advance(pos: Vec2, dir: Dir, dist: f32, blocked: impl Fn(Vec2) -> bool) -
         if blocked(at(mid)) { hi = mid } else { lo = mid }
     }
     at(lo)
+}
+
+/// Touch help: a tank stopped by a wall edge, with an opening up to `rules::CORNER_SLIDE` to one side, slides
+/// towards it (at most `dist`), so a thumb that turned a little early or late still finds the gap. The nearer
+/// opening wins, then left / down.
+pub fn corner_slide(pos: Vec2, dir: Dir, dist: f32, blocked: impl Fn(Vec2) -> bool) -> Option<Vec2> {
+    let side = if dir.is_vertical() { Vec2::X } else { Vec2::Y };
+    (1..=rules::CORNER_SLIDE as i32).flat_map(|k| [-1.0, 1.0].map(|s| (k, s))).find_map(|(k, s)| {
+        let way_free = (1..=k).all(|j| !blocked(pos + side * s * j as f32));
+        (way_free && !blocked(pos + side * s * k as f32 + dir.vec())).then(|| pos + side * s * dist.min(k as f32))
+    })
+}
+
+/// The nearest shell (position, heading) flying at a tank at `pos` from within `range`, its line through the tank's
+/// body: the way to face it and how far its line runs beside the tank's centre.
+pub fn incoming(pos: Vec2, size: f32, shells: &[(Vec2, Dir)], range: f32) -> Option<(Dir, f32)> {
+    shells
+        .iter()
+        .filter_map(|&(b, d)| {
+            let along = (pos - b).dot(d.vec());
+            let beside = if d.is_vertical() { b.x - pos.x } else { b.y - pos.y };
+            (along > 0.0 && along < range && beside.abs() < size / 2.0 + 2.0).then_some((along, d, beside))
+        })
+        .min_by(|a, b| a.0.total_cmp(&b.0))
+        .map(|(_, d, beside)| (Dir::ALL.into_iter().find(|f| f.vec() == -d.vec()).unwrap_or(d), beside))
 }
 
 /// The view's edges stop a tank leaving it, but one the scrolling view left half outside may still move along or
@@ -98,7 +124,10 @@ pub fn drive(
         };
         tank.moving = go;
         let dist = if go { tank.speed * dt } else { 0.0 };
-        let new = advance(pos, tank.dir, dist, blocked);
+        let mut new = advance(pos, tank.dir, dist, blocked);
+        if tank.assist && tank.want.is_some() && new.distance(pos) < dist * 0.5 {
+            new = corner_slide(new, tank.dir, dist, blocked).unwrap_or(new);
+        }
         tank.blocked = go && new.distance(pos) < dist * 0.5;
         tank.odometer += new.distance(pos);
         tf.translation.x = new.x;
@@ -106,6 +135,51 @@ pub fn drive(
         if let Some(r) = rects.iter_mut().find(|(o, _)| *o == e) {
             r.1 = rect_at(new, size);
         }
+    }
+}
+
+/// Touch help (owner): a player on touch controls who fires while a shell is coming at them, but facing the wrong
+/// way or a little off its line, is turned (and lined up, if there is room) to shoot it down. Once per
+/// `rules::RESCUE_GAP` seconds.
+pub fn rescue(
+    session: Res<Session>,
+    terrain: Res<Terrain>,
+    mut run: ResMut<StageRun>,
+    mut tanks: Query<(Entity, &mut Tank, &mut Transform, &Gun), Without<Spawning>>,
+    bullets: Query<(&Bullet, &Transform), Without<Tank>>,
+    ids: Ids,
+) {
+    let versus = session.mode == Mode::Versus;
+    let rects: Vec<(Entity, Rect)> = tanks.iter().map(|(e, t, tf, _)| (e, rect_at(tf.translation.xy(), t.size))).collect();
+    for (e, mut tank, mut tf, gun) in tanks.iter_mut().sort_by_key::<Entity, _>(|e| order(&ids, *e)) {
+        let Team::Player(i) = tank.team else { continue };
+        if !tank.assist || !gun.trigger || run.rescue[i] > 0.0 {
+            continue;
+        }
+        if bullets.iter().filter(|(b, _)| b.owner == e).count() >= gun.stats.max_bullets {
+            continue;
+        }
+        let mut shells: Vec<(Entity, Vec2, Dir)> = bullets
+            .iter()
+            .filter(|(b, _)| super::combat::opposing(b.team, tank.team, versus))
+            .map(|(b, btf)| (b.owner, btf.translation.xy(), b.dir))
+            .collect();
+        shells.sort_by_key(|s| order(&ids, s.0)); // ties go the same way on every machine
+        let shells: Vec<(Vec2, Dir)> = shells.into_iter().map(|(_, p, d)| (p, d)).collect();
+        let pos = tf.translation.xy();
+        let Some((face, beside)) = incoming(pos, tank.size, &shells, rules::RESCUE_RANGE) else { continue };
+        if face == tank.dir && beside.abs() <= 2.0 {
+            continue; // the shot meets it anyway
+        }
+        tank.dir = face;
+        let lined = pos + if face.is_vertical() { Vec2::new(beside, 0.0) } else { Vec2::new(0.0, beside) };
+        let r = rect_at(lined, tank.size);
+        let swimmer = session.slots[i].as_ref().is_some_and(|s| s.level >= rules::SWIM_LEVEL);
+        if !terrain.blocks(r, swimmer) && !rects.iter().any(|(o, or)| *o != e && overlaps(*or, r)) {
+            tf.translation.x = lined.x;
+            tf.translation.y = lined.y;
+        }
+        run.rescue[i] = rules::RESCUE_GAP;
     }
 }
 
@@ -158,6 +232,32 @@ mod tests {
         assert!(leaves_view(rect_at(Vec2::new(50.0, 100.0), 16.0), now, 100.0, 308.0), "further out");
         let inside = rect_at(Vec2::new(50.0, 120.0), 16.0);
         assert!(leaves_view(rect_at(Vec2::new(50.0, 107.0), 16.0), inside, 100.0, 308.0), "edge still holds");
+    }
+
+    #[test]
+    fn corner_slide_finds_a_gap_a_cell_off() {
+        // Driving up into a wall at y >= 20 with a 16-wide gap at x 64..80; the tank is at x 64 (8 too far left).
+        let blocked = |p: Vec2| p.y + 8.0 > 20.0 && !(p.x - 8.0 >= 64.0 && p.x + 8.0 <= 80.0);
+        let p = Vec2::new(64.0, 12.0);
+        assert_eq!(corner_slide(p, Dir::Up, 1.5, blocked), Some(Vec2::new(65.5, 12.0)), "slides right, at most dist");
+        assert_eq!(corner_slide(Vec2::new(40.0, 12.0), Dir::Up, 1.5, blocked), None, "no gap within a cell");
+        let wall = |p: Vec2| p.y + 8.0 > 20.0;
+        assert_eq!(corner_slide(p, Dir::Up, 1.5, wall), None, "a plain wall stops it");
+    }
+
+    #[test]
+    fn incoming_shells_are_found_only_on_the_tanks_line() {
+        let tank = Vec2::new(100.0, 100.0);
+        // From the left, flying right, 5 units above the centre: face left, line 5 up.
+        assert_eq!(incoming(tank, 16.0, &[(Vec2::new(40.0, 105.0), Dir::Right)], 80.0), Some((Dir::Left, 5.0)));
+        // Flying away, too far, or passing beside: nothing.
+        assert_eq!(incoming(tank, 16.0, &[(Vec2::new(40.0, 100.0), Dir::Left)], 80.0), None);
+        assert_eq!(incoming(tank, 16.0, &[(Vec2::new(0.0, 100.0), Dir::Right)], 80.0), None);
+        assert_eq!(incoming(tank, 16.0, &[(Vec2::new(100.0, 40.0), Dir::Up)], 80.0).map(|x| x.0), Some(Dir::Down));
+        assert_eq!(incoming(tank, 16.0, &[(Vec2::new(115.0, 40.0), Dir::Up)], 80.0), None);
+        // The nearer of two wins.
+        let two = [(Vec2::new(100.0, 30.0), Dir::Up), (Vec2::new(150.0, 100.0), Dir::Left)];
+        assert_eq!(incoming(tank, 16.0, &two, 80.0).map(|x| x.0), Some(Dir::Right));
     }
 
     #[test]

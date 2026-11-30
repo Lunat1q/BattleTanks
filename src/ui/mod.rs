@@ -5,6 +5,7 @@ mod badge_rows;
 mod board;
 mod bunker;
 mod city_map;
+mod controls;
 mod draft;
 mod hiscores;
 mod hud;
@@ -31,7 +32,7 @@ pub const DIM: Color = Color::srgb(0.55, 0.58, 0.66);
 pub const RED: Color = Color::srgb(1.0, 0.36, 0.30);
 
 pub fn plugin(app: &mut App) {
-    app.init_resource::<HeadingCache>().add_plugins((
+    app.init_resource::<HeadingCache>().add_plugins(controls::plugin).add_plugins((
         title::plugin,
         hud::plugin,
         screens::plugin,

@@ -2,6 +2,12 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.7.16 (2026-11-30)
+- SETTINGS > CONTROLS: rebind the controller's FIRE and PAUSE, and every keyboard key
+- Touch controls help out: the tank slides round corners into gaps
+- On touch, firing at a shell coming at you turns you to shoot it down (once every 15 s)
+- Stage 7 is easier: more LIGHTs, fewer SCOUTs and HEAVYs, the first six all LIGHT
+
 ## 0.7.15 (2026-11-23)
 - No more black screen when the game restarts right after an update
 

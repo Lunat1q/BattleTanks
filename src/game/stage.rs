@@ -108,6 +108,7 @@ fn setup(
         freeze: 0.0,
         frozen: [0.0; 2],
         shovel: [0.0; 2],
+        rescue: [0.0; 2],
         base_alive: [true; 2],
         clock: 0.0,
     });
@@ -267,6 +268,7 @@ pub fn tick_timers(
     run.freeze = (run.freeze - dt).max(0.0);
     for side in 0..2 {
         run.frozen[side] = (run.frozen[side] - dt).max(0.0);
+        run.rescue[side] = (run.rescue[side] - dt).max(0.0);
         let left = run.shovel[side];
         if left > 0.0 {
             let left = (left - dt).max(0.0);
