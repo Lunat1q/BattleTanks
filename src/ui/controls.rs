@@ -1,50 +1,95 @@
-//! CONTROLS (SETTINGS -> CONTROLS): rebind the pads' FIRE / PAUSE and, on hosts with a keyboard, each keyboard
-//! layout's moves, FIRE and PAUSE. A on a row waits for the new button or key (5 s without one cancels); RESET
-//! DEFAULTS; B back. Saved on every change (`controls.txt`).
+//! CONTROLS (SETTINGS -> CONTROLS): a tab per device (CONTROLLER, and on hosts with a keyboard KEYS 1 / KEYS 2), a
+//! card with a row per action and its bindings as key caps, then a "+" cap while there is room. A on a cap waits for
+//! the new button or key (5 s; Backspace or a pad's B cancels), A on "+" adds one, X / Delete removes one; RESET puts
+//! the tab back to defaults. Every change saves at once (`controls.txt`).
 
 use super::*;
 use crate::Platform;
-use crate::controls::{self, Bind, Controls, GROUPS, ROWS};
+use crate::controls::{self, Bind, Controls, GROUPS, MAX_BINDS, ROWS, Refused};
 use crate::game::{Screen, Sfx};
 use crate::geom::Dir;
 use crate::input::{DeviceIntents, Intent, TouchControls, TvRemote, merge};
+use bevy::input::gamepad::GamepadButton;
 
 const WAIT: f32 = 5.0;
+const NOTE_SECS: f32 = 3.0;
+const CAP: Color = Color::srgb(0.17, 0.18, 0.22);
+const CAP_EDGE: Color = Color::srgb(0.09, 0.09, 0.11);
+const CAP_LIT: Color = Color::srgb(0.27, 0.23, 0.12);
+const CARD: Color = Color::srgb(0.06, 0.065, 0.08);
+const STEEL: Color = Color::srgb(0.34, 0.37, 0.44);
 
-#[derive(Resource, Default)]
-struct Sel(usize);
-
-/// Seconds left to press the new binding for the selected row.
-#[derive(Resource, Default)]
-struct Waiting(Option<f32>);
-
-/// `controls::ROWS` indices on screen; RESET DEFAULTS and BACK come after them.
-fn rows(platform: &Platform) -> Vec<usize> {
-    (0..ROWS.len()).filter(|&r| platform.keyboard || ROWS[r].0 == 0).collect()
+/// Cursor: `row` 0 = the tabs, 1..=n the tab's actions, n + 1 = RESET / BACK; `col` across that row.
+#[derive(Resource, Default, Clone, Copy, PartialEq, Hash)]
+struct Cursor {
+    tab: usize,
+    row: usize,
+    col: usize,
 }
+
+/// Seconds left to press the new binding for the cap under the cursor.
+#[derive(Resource, Default)]
+struct Capture(Option<f32>);
+
+/// A refusal shown in red for a few seconds.
+#[derive(Resource, Default)]
+struct Note(Option<(String, f32)>);
+
+#[derive(Component)]
+struct Panel;
 
 pub fn plugin(app: &mut App) {
-    app.init_resource::<Sel>()
-        .init_resource::<Waiting>()
+    app.init_resource::<Cursor>()
+        .init_resource::<Capture>()
+        .init_resource::<Note>()
         .add_systems(OnEnter(Screen::Controls), spawn)
-        .add_systems(Update, (input, refresh).chain().run_if(in_state(Screen::Controls)));
+        .add_systems(Update, (input, draw).chain().run_if(in_state(Screen::Controls)));
 }
 
-fn spawn(mut commands: Commands, mut sel: ResMut<Sel>, mut waiting: ResMut<Waiting>, platform: Res<Platform>, mut heads: Headings) {
-    let n = rows(&platform).len();
-    sel.0 = 0;
-    waiting.0 = None;
+fn tabs(platform: &Platform) -> usize {
+    if platform.keyboard { GROUPS.len() } else { 1 }
+}
+
+/// `controls::ROWS` indices of a tab's actions.
+fn actions(tab: usize) -> Vec<usize> {
+    (0..ROWS.len()).filter(|&r| ROWS[r].0 == tab).collect()
+}
+
+/// Caps in a row: its bindings, plus "+" while there is room.
+fn caps(controls: &Controls, r: usize) -> usize {
+    let n = controls.0[r].len();
+    n + usize::from(n < MAX_BINDS)
+}
+
+/// How many places the cursor has across `row`.
+fn width(controls: &Controls, cur: Cursor, tabs: usize) -> usize {
+    let acts = actions(cur.tab);
+    match cur.row {
+        0 => tabs,
+        r if r <= acts.len() => caps(controls, acts[r - 1]),
+        _ => 2,
+    }
+}
+
+fn spawn(mut commands: Commands, mut cur: ResMut<Cursor>, mut capture: ResMut<Capture>, mut note: ResMut<Note>, mut heads: Headings) {
+    // `BT_TAB`: the smoke hook's tab.
+    let tab = std::env::var("BT_TAB").ok().and_then(|t| t.parse().ok()).filter(|&t| t < GROUPS.len()).unwrap_or(0);
+    *cur = Cursor { tab, row: 1, col: 0 };
+    capture.0 = None;
+    note.0 = None;
     commands.spawn((screen_root(), DespawnOnExit(Screen::Controls))).with_children(|root| {
         root.spawn(heads.node("CONTROLS", Block::Trees, 7.0));
-        root.spawn(Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: vh(0.5), ..default() })
-            .with_children(|list| {
-                for i in 0..n + 2 {
-                    list.spawn((text("", 2.8, INK), MenuLine(i)));
-                }
-            });
-        root.spawn(text("A to change   B to go back\nmenus always take A / B; TV remotes and touch keep their buttons", 2.2, DIM))
-            .insert(TextLayout::justify(Justify::Center));
+        root.spawn((Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: vh(1.6), ..default() }, Panel));
     });
+}
+
+fn refusal(r: usize, b: Bind, why: Refused) -> String {
+    let thing = if ROWS[r].0 == 0 { "button" } else { "key" };
+    match why {
+        Refused::OnlyBindingOf(o) => format!("{} is {} {}'s only {thing}", b.name(), GROUPS[ROWS[o].0], ROWS[o].1),
+        Refused::Full => format!("{MAX_BINDS} is the most - change or remove one"),
+        Refused::Last => format!("{} needs at least one {thing}", ROWS[r].1),
+    }
 }
 
 fn input(
@@ -52,47 +97,86 @@ fn input(
     keys: Res<ButtonInput<KeyCode>>,
     pads: Query<&Gamepad, (Without<TvRemote>, Without<TouchControls>)>,
     time: Res<Time<Real>>,
-    mut controls: ResMut<Controls>,
-    mut sel: ResMut<Sel>,
-    mut waiting: ResMut<Waiting>,
     platform: Res<Platform>,
+    mut controls: ResMut<Controls>,
+    mut cur: ResMut<Cursor>,
+    mut capture: ResMut<Capture>,
+    mut note: ResMut<Note>,
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let rows = rows(&platform);
-    if let Some(left) = waiting.0 {
-        let r = rows[sel.0];
+    let dt = time.delta_secs();
+    note.0 = note.0.take().map(|(s, t)| (s, t - dt)).filter(|n| n.1 > 0.0);
+    let acts = actions(cur.tab);
+    let pad_pressed = |b: GamepadButton| pads.iter().any(|p| p.just_pressed(b));
+    if let Some(left) = capture.0 {
+        let r = acts[cur.row - 1];
         let got = if ROWS[r].0 == 0 {
             pads.iter().flat_map(|p| p.get_just_pressed().copied().collect::<Vec<_>>()).map(Bind::Pad).find(|b| b.known())
         } else {
             keys.get_just_pressed().copied().map(Bind::Key).find(|b| b.known())
         };
-        waiting.0 = match got {
+        let cancel = keys.just_pressed(KeyCode::Backspace) || (ROWS[r].0 != 0 && pad_pressed(GamepadButton::East));
+        capture.0 = match got {
             Some(b) => {
-                controls.bind(r, b);
-                controls::save(&controls);
-                sfx.write(Sfx::MenuPick);
+                let slot = (cur.col < controls.0[r].len()).then_some(cur.col);
+                match controls.set(r, slot, b) {
+                    Ok(()) => {
+                        controls::save(&controls);
+                        sfx.write(Sfx::MenuPick);
+                    }
+                    Err(why) => note.0 = Some((refusal(r, b, why), NOTE_SECS)),
+                }
                 None
             }
-            None => Some(left - time.delta_secs()).filter(|l| *l > 0.0),
+            None if cancel => None,
+            None => Some(left - dt).filter(|l| *l > 0.0),
         };
         return;
     }
+
     let i: Intent = devices.0.iter().map(|(_, i)| *i).fold(Intent::default(), merge);
-    let n = rows.len() + 2;
+    let tabs = tabs(&platform);
+    let top = if tabs > 1 { 0 } else { 1 };
     match i.nav {
-        Some(Dir::Up) => sel.0 = (sel.0 + n - 1) % n,
-        Some(Dir::Down) => sel.0 = (sel.0 + 1) % n,
+        Some(Dir::Up) if cur.row > top => cur.row -= 1,
+        Some(Dir::Down) if cur.row <= acts.len() => cur.row += 1,
+        Some(Dir::Left) if cur.col > 0 => cur.col -= 1,
+        Some(Dir::Right) => cur.col += 1,
         _ => {}
     }
+    if cur.row == 0 {
+        if matches!(i.nav, Some(Dir::Up)) {
+            cur.col = cur.tab; // stepping onto the tabs starts at the open one
+        }
+        cur.col = cur.col.min(tabs - 1);
+        cur.tab = cur.col;
+    }
+    cur.col = cur.col.min(width(&controls, *cur, tabs) - 1);
+
+    let on_cap = (1..=acts.len()).contains(&cur.row);
     if i.confirm {
-        if sel.0 < rows.len() {
-            waiting.0 = Some(WAIT);
-        } else if sel.0 == rows.len() {
-            *controls = Controls::default();
+        if on_cap {
+            capture.0 = Some(WAIT);
+        } else if cur.row > acts.len() && cur.col == 0 {
+            controls.reset_group(cur.tab);
             controls::save(&controls);
-        } else {
+            sfx.write(Sfx::MenuPick);
+        } else if cur.row > acts.len() {
             next.set(Screen::Settings);
+        }
+    }
+    if on_cap && (keys.just_pressed(KeyCode::Delete) || pad_pressed(GamepadButton::West)) {
+        let r = acts[cur.row - 1];
+        if let Some(&b) = controls.0[r].get(cur.col) {
+            match controls.remove(r, cur.col) {
+                Ok(()) => {
+                    controls::save(&controls);
+                    sfx.write(Sfx::MenuMove);
+                }
+                Err(why) => note.0 = Some((refusal(r, b, why), NOTE_SECS)),
+            }
+            cur.col = cur.col.min(caps(&controls, r) - 1);
         }
     }
     if i.back {
@@ -103,31 +187,149 @@ fn input(
     }
 }
 
-fn refresh(
-    controls: Res<Controls>,
-    sel: Res<Sel>,
-    waiting: Res<Waiting>,
-    platform: Res<Platform>,
-    mut lines: Query<(&mut Text, &mut TextColor, &MenuLine)>,
-) {
-    let rows = rows(&platform);
-    for (mut t, mut color, MenuLine(i)) in &mut lines {
-        let selected = sel.0 == *i;
-        let label = match rows.get(*i) {
-            Some(&r) => {
-                let (group, action) = ROWS[r];
-                let value = match waiting.0 {
-                    Some(left) if selected => {
-                        format!("press a {}... {}", if group == 0 { "button" } else { "key" }, left.ceil() as u32)
-                    }
-                    _ => format!("< {} >", controls.names(r)),
-                };
-                format!("{} {action}  {value}", GROUPS[group])
-            }
-            None if *i == rows.len() => "RESET DEFAULTS".to_string(),
-            None => "BACK".to_string(),
-        };
-        set_text(&mut t, if selected { format!("> {label}") } else { label });
-        color.0 = if selected { GOLD } else { INK };
+/// Face buttons in their usual colours, so the caps read like the pad.
+fn ink(b: Bind) -> Color {
+    match b {
+        Bind::Pad(GamepadButton::South) => Color::srgb(0.45, 0.88, 0.42),
+        Bind::Pad(GamepadButton::East) => Color::srgb(1.0, 0.42, 0.36),
+        Bind::Pad(GamepadButton::West) => Color::srgb(0.42, 0.64, 1.0),
+        Bind::Pad(GamepadButton::North) => Color::srgb(1.0, 0.84, 0.30),
+        _ => INK,
     }
+}
+
+/// A key cap: raised (thicker bottom edge), gold-rimmed under the cursor.
+fn cap(p: &mut ChildSpawnerCommands, label: &str, color: Color, lit: bool, ghost: bool) {
+    let edge = UiRect { left: vh(0.3), right: vh(0.3), top: vh(0.3), bottom: vh(0.9) };
+    let bg = if lit {
+        CAP_LIT
+    } else if ghost {
+        Color::NONE
+    } else {
+        CAP
+    };
+    p.spawn((
+        Node {
+            min_width: vh(7.5),
+            height: vh(5.4),
+            padding: UiRect::horizontal(vh(1.4)),
+            justify_content: JustifyContent::Center,
+            align_items: AlignItems::Center,
+            border: edge,
+            border_radius: BorderRadius::all(vh(0.9)),
+            ..default()
+        },
+        BackgroundColor(bg),
+        BorderColor::all(if lit {
+            GOLD
+        } else if ghost {
+            STEEL
+        } else {
+            CAP_EDGE
+        }),
+    ))
+    .with_child(text(label, 2.8, color));
+}
+
+/// Rebuilds the panel when anything on it changed.
+fn draw(
+    mut commands: Commands,
+    controls: Res<Controls>,
+    cur: Res<Cursor>,
+    capture: Res<Capture>,
+    note: Res<Note>,
+    platform: Res<Platform>,
+    panel: Query<Entity, With<Panel>>,
+    mut last: Local<Option<(Controls, Cursor, Option<u32>, Option<String>)>>,
+) {
+    let Ok(panel) = panel.single() else { return };
+    let now = (controls.clone(), *cur, capture.0.map(|l| l.ceil() as u32), note.0.as_ref().map(|n| n.0.clone()));
+    if last.as_ref() == Some(&now) {
+        return;
+    }
+    *last = Some(now);
+    let tabs = tabs(&platform);
+    let acts = actions(cur.tab);
+    let waiting = capture.0.map(|l| l.ceil() as u32);
+    commands.entity(panel).despawn_children().with_children(|p| {
+        if tabs > 1 {
+            p.spawn(Node { column_gap: vh(1.2), ..default() }).with_children(|row| {
+                for (t, name) in GROUPS.iter().enumerate().take(tabs) {
+                    let open = t == cur.tab;
+                    row.spawn((
+                        Node {
+                            padding: UiRect::axes(vh(2.4), vh(0.8)),
+                            border: UiRect::all(vh(0.4)),
+                            border_radius: BorderRadius::all(vh(1.0)),
+                            ..default()
+                        },
+                        BackgroundColor(if open { CAP_LIT } else { CARD }),
+                        BorderColor::all(if cur.row == 0 && open { GOLD } else { STEEL }),
+                    ))
+                    .with_child(text(*name, 3.0, if open { GOLD } else { DIM }));
+                }
+            });
+        }
+        p.spawn((
+            Node {
+                width: vh(96),
+                flex_direction: FlexDirection::Column,
+                row_gap: vh(1.0),
+                padding: UiRect::all(vh(2.4)),
+                border: UiRect::all(vh(0.5)),
+                border_radius: BorderRadius::all(vh(1.6)),
+                ..default()
+            },
+            BorderColor::all(STEEL),
+            BackgroundColor(CARD),
+        ))
+        .with_children(|card| {
+            for (k, &r) in acts.iter().enumerate() {
+                let here = cur.row == k + 1;
+                card.spawn(Node { column_gap: vh(1.2), align_items: AlignItems::Center, ..default() }).with_children(|line| {
+                    line.spawn((text(ROWS[r].1, 3.4, if here { GOLD } else { INK }), Node { width: vh(18), ..default() }));
+                    let binds = &controls.0[r];
+                    for col in 0..caps(&controls, r) {
+                        let lit = here && cur.col == col;
+                        match (binds.get(col), waiting.filter(|_| lit)) {
+                            (_, Some(_)) => cap(line, "?", GOLD, true, false),
+                            (Some(&b), None) => cap(line, &b.name(), ink(b), lit, false),
+                            (None, None) => cap(line, "+", DIM, lit, true),
+                        }
+                    }
+                });
+            }
+            card.spawn(Node { height: vh(0.8), ..default() });
+            card.spawn(Node { column_gap: vh(1.2), justify_content: JustifyContent::Center, ..default() }).with_children(|line| {
+                let bottom = cur.row > acts.len();
+                cap(line, &format!("RESET {}", GROUPS[cur.tab]), INK, bottom && cur.col == 0, false);
+                cap(line, "BACK", INK, bottom && cur.col == 1, false);
+            });
+        });
+        let fixed = if cur.tab == 0 {
+            "move: D-pad / left stick      menus: A confirm, B back"
+        } else {
+            "menus: FIRE confirms, Backspace goes back"
+        };
+        p.spawn(text(fixed, 2.3, DIM));
+        let thing = if cur.tab == 0 { "button" } else { "key" };
+        let (help, color) = if let Some(left) = waiting {
+            let action = acts.get(cur.row.wrapping_sub(1)).map_or("", |&r| ROWS[r].1);
+            let cancel = if cur.tab == 0 { "Backspace" } else { "Backspace or B" };
+            (format!("press a {thing} for {} {action} ... {left}      {cancel} cancels", GROUPS[cur.tab]), GOLD)
+        } else if let Some((s, _)) = &note.0 {
+            (s.clone(), RED)
+        } else {
+            let here = (1..=acts.len()).contains(&cur.row).then(|| acts[cur.row - 1]);
+            let (a, x, b) = if platform.keyboard { ("A / Space", "X / Delete", "B / Backspace") } else { ("A", "X", "B") };
+            let s = match here {
+                _ if cur.row == 0 => format!("left / right  pick a tab      {b} back"),
+                Some(r) if cur.col < controls.0[r].len() => format!("{a} change      {x} remove      {b} back"),
+                Some(_) => format!("{a} add a {thing}      {b} back"),
+                None => format!("{a} pick      {b} back"),
+            };
+            (s, DIM)
+        };
+        p.spawn(text(help, 2.6, color));
+    });
 }

@@ -3,7 +3,7 @@
 //! `settings` / `hiscores` / `city` (district map) / `results` / `gameover` (a
 //! made-up classic run, to look at the tally and the name entry)) or City Run
 //! district `BT_CITY`, saves a screenshot after `BT_SHOT_AT` seconds (default 7) and quits. `BT_VIEW=<units>` pins the
-//! City Run view that far up the map, to look at bastions and bosses. `BT_SCREEN=lan` the LAN CO-OP screen, `bunker` the secret bunker (`BT_TAB=1` OST, `2` sound test). In a stage,
+//! City Run view that far up the map, to look at bastions and bosses. `BT_SCREEN=lan` the LAN CO-OP screen, `bunker` the secret bunker (`BT_TAB=1` OST, `2` sound test), `controls` (`BT_TAB=1` / `2` the keyboard tabs). In a stage,
 //! `BT_PAUSE=1` opens the pause menu and `BT_FLYOUT=<secs>` fakes two unlocks that long before the shot (the achievement stars).
 //! `BT_VERSUS=<map>` starts a VERSUS round on that map (`BT_ARMY=<points>` per army, default 20, 0 = none); `BT_SCREEN=versus` shows a made-up VERSUS results screen,
 //! `versussetup` the VERSUS SETUP screen, `draft` the army draft.

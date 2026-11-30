@@ -1,18 +1,19 @@
-//! Rebindable controls (SETTINGS -> CONTROLS), saved to `controls.txt` next to `settings.txt`: the pad's FIRE and
-//! PAUSE buttons, and each keyboard layout's moves, FIRE and PAUSE. Menus keep A / B on a pad and Backspace on the
-//! keyboard whatever is bound, so nobody can lock themselves out. Pure apart from `load` / `save`.
+//! Rebindable controls (SETTINGS -> CONTROLS), saved to `controls.txt` next to `settings.txt`: the pads' FIRE and
+//! PAUSE, and each keyboard layout's moves, FIRE and PAUSE, each with up to `MAX_BINDS` buttons or keys. Menus keep
+//! A / B on a pad and Backspace on the keyboard whatever is bound, so nobody can lock themselves out. Pure apart
+//! from `load` / `save`.
 
 use bevy::input::gamepad::GamepadButton;
 use bevy::prelude::*;
 
 /// One bindable input.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Hash)]
 pub enum Bind {
     Key(KeyCode),
     Pad(GamepadButton),
 }
 
-/// The rows of the CONTROLS screen, in order: (group, action). Group 0 = any pad, 1 / 2 = keyboard layout.
+/// The bindable actions, in order: (group, action). Group 0 = every pad, 1 / 2 = keyboard layout.
 pub const ROWS: [(usize, &str); 14] = [
     (0, "FIRE"),
     (0, "PAUSE"),
@@ -30,9 +31,11 @@ pub const ROWS: [(usize, &str); 14] = [
     (2, "PAUSE"),
 ];
 pub const GROUPS: [&str; 3] = ["CONTROLLER", "KEYS 1", "KEYS 2"];
+/// Buttons or keys per action at most (the defaults' longest is 4).
+pub const MAX_BINDS: usize = 4;
 
-/// Bindings per row of `ROWS`.
-#[derive(Resource, Clone, PartialEq, Debug)]
+/// Bindings per action of `ROWS`, never empty.
+#[derive(Resource, Clone, PartialEq, Eq, Debug, Hash)]
 pub struct Controls(pub Vec<Vec<Bind>>);
 
 impl Default for Controls {
@@ -73,111 +76,71 @@ const PAD: [(GamepadButton, &str); 12] = {
         (RightTrigger2, "RT"),
         (Select, "SELECT"),
         (Start, "START"),
-        (LeftThumb, "LS"),
-        (RightThumb, "RS"),
+        (LeftThumb, "L STICK"),
+        (RightThumb, "R STICK"),
     ]
 };
 
-/// Keys that can be bound. ponytail: a fixed list (letters, digits, arrows, numpad, the usual modifiers); add a key
-/// here if someone misses it.
-const KEYS: [KeyCode; 68] = {
+/// Keys that can be bound besides letters and digits, with their names on screen. ponytail: a fixed list; add a
+/// key here if someone misses it. Backspace is left out on purpose: it is always back (and cancels a capture).
+const KEYS: [(KeyCode, &str); 32] = {
     use KeyCode::*;
     [
-        KeyA,
-        KeyB,
-        KeyC,
-        KeyD,
-        KeyE,
-        KeyF,
-        KeyG,
-        KeyH,
-        KeyI,
-        KeyJ,
-        KeyK,
-        KeyL,
-        KeyM,
-        KeyN,
-        KeyO,
-        KeyP,
-        KeyQ,
-        KeyR,
-        KeyS,
-        KeyT,
-        KeyU,
-        KeyV,
-        KeyW,
-        KeyX,
-        KeyY,
-        KeyZ,
-        Digit0,
-        Digit1,
-        Digit2,
-        Digit3,
-        Digit4,
-        Digit5,
-        Digit6,
-        Digit7,
-        Digit8,
-        Digit9,
-        ArrowUp,
-        ArrowDown,
-        ArrowLeft,
-        ArrowRight,
-        Space,
-        Enter,
-        Escape,
-        Tab,
-        ShiftLeft,
-        ShiftRight,
-        ControlLeft,
-        ControlRight,
-        AltLeft,
-        AltRight,
-        Numpad0,
-        Numpad1,
-        Numpad2,
-        Numpad3,
-        Numpad4,
-        Numpad5,
-        Numpad6,
-        Numpad7,
-        Numpad8,
-        Numpad9,
-        NumpadEnter,
-        Comma,
-        Period,
-        Slash,
-        Semicolon,
-        Quote,
-        BracketLeft,
-        BracketRight,
+        (ArrowUp, "UP"),
+        (ArrowDown, "DOWN"),
+        (ArrowLeft, "LEFT"),
+        (ArrowRight, "RIGHT"),
+        (Space, "SPACE"),
+        (Enter, "ENTER"),
+        (Escape, "ESC"),
+        (Tab, "TAB"),
+        (ShiftLeft, "L SHIFT"),
+        (ShiftRight, "R SHIFT"),
+        (ControlLeft, "L CTRL"),
+        (ControlRight, "R CTRL"),
+        (AltLeft, "L ALT"),
+        (AltRight, "R ALT"),
+        (Numpad0, "NUM 0"),
+        (Numpad1, "NUM 1"),
+        (Numpad2, "NUM 2"),
+        (Numpad3, "NUM 3"),
+        (Numpad4, "NUM 4"),
+        (Numpad5, "NUM 5"),
+        (Numpad6, "NUM 6"),
+        (Numpad7, "NUM 7"),
+        (Numpad8, "NUM 8"),
+        (Numpad9, "NUM 9"),
+        (NumpadEnter, "NUM ENTER"),
+        (Comma, ","),
+        (Period, "."),
+        (Slash, "/"),
+        (Semicolon, ";"),
+        (Quote, "'"),
+        (BracketLeft, "["),
+        (BracketRight, "]"),
     ]
 };
 
 impl Bind {
-    /// Bindable at all (the capture ignores anything else).
-    pub fn known(self) -> bool {
+    /// Letters and digits: "W", "7"; else the `KEYS` / `PAD` name. `None` = not bindable.
+    fn label(self) -> Option<String> {
         match self {
-            Bind::Key(k) => KEYS.contains(&k),
-            Bind::Pad(b) => PAD.iter().any(|(p, _)| *p == b),
+            Bind::Pad(b) => PAD.iter().find(|(p, _)| *p == b).map(|(_, n)| n.to_string()),
+            Bind::Key(k) => KEYS.iter().find(|(x, _)| *x == k).map(|(_, n)| n.to_string()).or_else(|| {
+                let s = format!("{k:?}");
+                s.strip_prefix("Key").or_else(|| s.strip_prefix("Digit")).filter(|c| c.len() == 1).map(str::to_string)
+            }),
         }
     }
 
-    /// Short name on screen: "A", "RT", "W", "SPACE", "UP", "NUMPAD0".
+    /// Bindable at all (the capture ignores anything else).
+    pub fn known(self) -> bool {
+        self.label().is_some()
+    }
+
+    /// Short name on screen: "A", "RT", "W", "SPACE", "R CTRL".
     pub fn name(self) -> String {
-        match self {
-            Bind::Pad(b) => PAD.iter().find(|(p, _)| *p == b).map_or("?", |(_, n)| n).to_string(),
-            Bind::Key(k) => {
-                let s = format!("{k:?}");
-                ["Key", "Digit", "Arrow"]
-                    .iter()
-                    .fold(s, |s, p| s.strip_prefix(p).map_or(s.clone(), str::to_string))
-                    .to_uppercase()
-                    .replace("CONTROL", "CTRL")
-                    .replace("NUMPAD", "NUM")
-                    .replace("ESCAPE", "ESC")
-            }
-        }
+        self.label().unwrap_or_else(|| "?".into())
     }
 
     /// The word in `controls.txt` (the enum name).
@@ -189,16 +152,30 @@ impl Bind {
     }
 
     fn from_word(w: &str) -> Option<Bind> {
-        KEYS.iter().map(|&k| Bind::Key(k)).chain(PAD.iter().map(|&(b, _)| Bind::Pad(b))).find(|b| b.word() == w)
+        let pads = PAD.iter().map(|&(b, _)| Bind::Pad(b));
+        let named = KEYS.iter().map(|&(k, _)| Bind::Key(k));
+        use KeyCode::*;
+        let plain = [
+            KeyA, KeyB, KeyC, KeyD, KeyE, KeyF, KeyG, KeyH, KeyI, KeyJ, KeyK, KeyL, KeyM, KeyN, KeyO, KeyP, KeyQ, KeyR, KeyS, KeyT, KeyU,
+            KeyV, KeyW, KeyX, KeyY, KeyZ, Digit0, Digit1, Digit2, Digit3, Digit4, Digit5, Digit6, Digit7, Digit8, Digit9,
+        ]
+        .map(Bind::Key);
+        pads.chain(named).chain(plain).find(|b| b.word() == w)
     }
 }
 
-impl Controls {
-    /// Row `r`'s bindings as names: "A X RB RT".
-    pub fn names(&self, r: usize) -> String {
-        self.0[r].iter().map(|b| b.name()).collect::<Vec<_>>().join(" ")
-    }
+/// Why a change was refused.
+#[derive(PartialEq, Debug)]
+pub enum Refused {
+    /// Taking the input would leave this action (a `ROWS` index) with nothing.
+    OnlyBindingOf(usize),
+    /// The action already has `MAX_BINDS`.
+    Full,
+    /// The last binding of an action can't go.
+    Last,
+}
 
+impl Controls {
     pub fn keys(&self, r: usize) -> Vec<KeyCode> {
         self.0[r].iter().filter_map(|b| if let Bind::Key(k) = b { Some(*k) } else { None }).collect()
     }
@@ -207,27 +184,62 @@ impl Controls {
         self.0[r].iter().filter_map(|b| if let Bind::Pad(p) = b { Some(*p) } else { None }).collect()
     }
 
-    /// Bind row `r` to `b` alone. Another row of the same device (pad rows, or either keyboard layout: one keyboard)
-    /// that had `b` gets `r`'s old first binding instead, so no action is left without one.
-    pub fn bind(&mut self, r: usize, b: Bind) {
-        let old = self.0[r].first().copied();
+    /// Put `b` on action `r`: in place of binding `slot`, or added after the others (`None`). Another action of the
+    /// same device (the pad actions, or both keyboard layouts: one keyboard) that has `b` gets the replaced binding
+    /// in its place, or just loses `b` when adding; refused if that would leave it with nothing.
+    pub fn set(&mut self, r: usize, slot: Option<usize>, b: Bind) -> Result<(), Refused> {
+        if self.0[r].contains(&b) {
+            return Ok(());
+        }
+        if slot.is_none() && self.0[r].len() >= MAX_BINDS {
+            return Err(Refused::Full);
+        }
+        let old = slot.and_then(|i| self.0[r].get(i).copied());
         let pad = |i: usize| ROWS[i].0 == 0;
+        let mut next = self.clone();
         for i in (0..ROWS.len()).filter(|&i| i != r && pad(i) == pad(r)) {
-            if let Some(at) = self.0[i].iter().position(|x| *x == b) {
-                match old.filter(|o| !self.0[i].contains(o)) {
-                    Some(o) => self.0[i][at] = o,
-                    None => _ = self.0[i].remove(at),
-                }
+            let Some(at) = next.0[i].iter().position(|x| *x == b) else { continue };
+            match old.filter(|o| !next.0[i].contains(o)) {
+                Some(o) => next.0[i][at] = o,
+                None => _ = next.0[i].remove(at),
+            }
+            if next.0[i].is_empty() {
+                return Err(Refused::OnlyBindingOf(i));
             }
         }
-        self.0[r] = vec![b];
+        match slot.filter(|&i| i < next.0[r].len()) {
+            Some(i) => next.0[r][i] = b,
+            None => next.0[r].push(b),
+        }
+        *self = next;
+        Ok(())
+    }
+
+    /// Drop binding `i` of action `r`, unless it is the last one.
+    pub fn remove(&mut self, r: usize, i: usize) -> Result<(), Refused> {
+        if self.0[r].len() <= 1 {
+            return Err(Refused::Last);
+        }
+        let last = self.0[r].len() - 1;
+        self.0[r].remove(i.min(last));
+        Ok(())
+    }
+
+    /// Back to the defaults for one group (pad, keys 1, keys 2).
+    pub fn reset_group(&mut self, g: usize) {
+        let d = Controls::default();
+        for r in (0..ROWS.len()).filter(|&r| ROWS[r].0 == g) {
+            self.0[r] = d.0[r].clone();
+        }
     }
 
     /// `row=Word Word` lines; a missing or bad row keeps its default.
     pub fn parse(text: &str) -> Self {
         let mut c = Controls::default();
         for (k, v) in text.lines().filter_map(|l| l.split_once('=')) {
-            let binds: Vec<Bind> = v.split_whitespace().filter_map(Bind::from_word).collect();
+            let mut binds: Vec<Bind> = v.split_whitespace().filter_map(Bind::from_word).collect();
+            binds.dedup();
+            binds.truncate(MAX_BINDS);
             if let Some(r) = k.trim().parse::<usize>().ok().filter(|&r| r < ROWS.len() && !binds.is_empty()) {
                 c.0[r] = binds;
             }
@@ -259,40 +271,73 @@ pub fn save(c: &Controls) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use Bind::{Key, Pad};
+    use GamepadButton::*;
+    use KeyCode::*;
 
     #[test]
     fn controls_round_trip_and_bad_lines_keep_defaults() {
         let mut c = Controls::default();
-        c.bind(0, Bind::Pad(GamepadButton::RightTrigger2));
-        c.bind(2, Bind::Key(KeyCode::KeyI));
+        c.set(0, Some(0), Pad(North)).unwrap();
+        c.set(2, None, Key(KeyI)).unwrap();
         assert_eq!(Controls::parse(&c.serialize()), c);
-        let bad = Controls::parse("0=Nonsense\n99=KeyW\n1=\n");
-        assert_eq!(bad, Controls::default());
+        assert_eq!(Controls::parse("0=Nonsense\n99=KeyW\n1=\n"), Controls::default());
+        assert_eq!(Controls::parse("1=Start Start North").0[1], [Pad(Start), Pad(North)], "duplicates dropped");
     }
 
     #[test]
-    fn binding_a_taken_input_swaps_it_and_never_leaves_a_row_empty() {
+    fn actions_take_several_bindings() {
         let mut c = Controls::default();
-        c.bind(2, Bind::Key(KeyCode::KeyS)); // KEYS 1 UP takes S from DOWN
-        assert_eq!(c.keys(2), [KeyCode::KeyS]);
-        assert_eq!(c.keys(3), [KeyCode::KeyW], "DOWN got UP's old key");
-        c.bind(1, Bind::Pad(GamepadButton::South)); // pad PAUSE takes A from FIRE
-        assert_eq!(c.pad(0), [GamepadButton::Start, GamepadButton::West, GamepadButton::RightTrigger, GamepadButton::RightTrigger2]);
-        c.bind(6, Bind::Key(KeyCode::Enter)); // KEYS 1 FIRE takes Enter from KEYS 2 FIRE (same keyboard)
-        assert_eq!(c.keys(12), [KeyCode::Space, KeyCode::NumpadEnter, KeyCode::ControlRight, KeyCode::Numpad0]);
-        assert!(c.0.iter().all(|r| !r.is_empty()));
-        // Pads and keys never touch each other.
-        c.bind(0, Bind::Pad(GamepadButton::North));
-        assert_eq!(c.keys(6), [KeyCode::Enter]);
+        c.set(6, None, Key(KeyJ)).unwrap(); // KEYS 1 FIRE: Space, F, J
+        assert_eq!(c.keys(6), [Space, KeyF, KeyJ]);
+        c.set(6, Some(1), Key(KeyK)).unwrap(); // F -> K
+        assert_eq!(c.keys(6), [Space, KeyK, KeyJ]);
+        c.remove(6, 0).unwrap();
+        assert_eq!(c.keys(6), [KeyK, KeyJ]);
+        c.set(6, None, Key(KeyL)).unwrap();
+        c.set(6, None, Key(KeyM)).unwrap();
+        assert_eq!(c.set(6, None, Key(KeyN)), Err(Refused::Full));
+        assert_eq!(c.remove(2, 0), Err(Refused::Last), "UP keeps its one key");
+        assert_eq!(c.set(6, None, Key(KeyK)), Ok(()), "already there: nothing changes");
+        assert_eq!(c.keys(6), [KeyK, KeyJ, KeyL, KeyM]);
+    }
+
+    #[test]
+    fn a_taken_input_moves_over_without_leaving_an_action_empty() {
+        let mut c = Controls::default();
+        // Replacing: UP's W becomes S, so DOWN gets W in return.
+        c.set(2, Some(0), Key(KeyS)).unwrap();
+        assert_eq!((c.keys(2), c.keys(3)), (vec![KeyS], vec![KeyW]));
+        // Adding: FIRE 1 takes Enter from FIRE 2 (one keyboard), which keeps its other keys.
+        c.set(6, None, Key(Enter)).unwrap();
+        assert_eq!(c.keys(12), [NumpadEnter, ControlRight, Numpad0]);
+        // Adding a key that is another action's only one is refused.
+        assert_eq!(c.set(6, None, Key(KeyA)), Err(Refused::OnlyBindingOf(4)));
+        assert_eq!(c.keys(4), [KeyA]);
+        // Pads and keys never touch each other; pad PAUSE taking A leaves FIRE its other three.
+        c.set(1, None, Pad(South)).unwrap();
+        assert_eq!(c.pad(0), [West, RightTrigger, RightTrigger2]);
+        assert_eq!(c.keys(6), [Space, KeyF, Enter]);
+    }
+
+    #[test]
+    fn reset_touches_one_group() {
+        let mut c = Controls::default();
+        c.set(0, Some(0), Pad(North)).unwrap();
+        c.set(2, Some(0), Key(KeyI)).unwrap();
+        c.reset_group(1);
+        assert_eq!(c.keys(2), [KeyW]);
+        assert_eq!(c.pad(0)[0], North);
     }
 
     #[test]
     fn names_read_short() {
-        assert_eq!(Controls::default().names(0), "A X RB RT");
-        assert_eq!(Controls::default().names(8), "UP");
-        assert_eq!(Bind::Key(KeyCode::KeyW).name(), "W");
-        assert_eq!(Bind::Key(KeyCode::Digit7).name(), "7");
-        assert_eq!(Bind::Key(KeyCode::ControlRight).name(), "CTRLRIGHT");
-        assert!(!Bind::Pad(GamepadButton::DPadUp).known(), "the D-pad stays movement");
+        assert_eq!(Key(KeyW).name(), "W");
+        assert_eq!(Key(Digit7).name(), "7");
+        assert_eq!(Key(ControlRight).name(), "R CTRL");
+        assert_eq!(Key(NumpadEnter).name(), "NUM ENTER");
+        assert_eq!(Pad(RightTrigger2).name(), "RT");
+        assert!(!Pad(DPadUp).known(), "the D-pad stays movement");
+        assert!(!Key(Backspace).known(), "Backspace is always back");
     }
 }

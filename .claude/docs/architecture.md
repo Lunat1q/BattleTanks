@@ -43,7 +43,7 @@ src/
   city_brushes/       # test-only street brushes per district theme (picked by name): mod.rs helpers, outer.rs 1-5, inner.rs 6-10
   input.rs            # Device (pads, two keyboard layouts) -> Intent per frame (DeviceIntents) by Controls; Rumble -> pad;
                       # TvRemote / TouchControls markers (fixed buttons; touch sets Intent::assist)
-  controls.rs         # Controls: rebindable pad FIRE / PAUSE and keyboard keys per layout <-> controls.txt; bind swaps [pure]
+  controls.rs         # Controls: up to 4 pad buttons / keys per action <-> controls.txt; set (replace / add, clashes move over), remove [pure]
   audio.rs            # synthesises WAVs at startup; plays Sfx messages (deduped per frame); BT_SHOT/BT_MUTE mute
   music.rs            # one track at a time: pick(screen, mode, stage, boss up) -> pool, next() (opener by stage, then shuffled) [pure]; pauses with the game;
                       # NAMES (OST titles) + Jukebox (the bunker's pick overrides the pool, then plays on down the list)
@@ -113,7 +113,7 @@ src/
     stages.rs         # Screen::StageSelect: 6x5 classic stage tiles with mini-maps, open ones only (step pure)
     city_map.rs       # district map: 10 dots + dotted roads, pick an unlocked district
     settings.rs       # rows from settings::ITEMS + CONTROLS + BACK; saves on every change
-    controls.rs       # Screen::Controls: a row per binding, A waits for the new button / key, RESET DEFAULTS
+    controls.rs       # Screen::Controls: tabs per device, a card of actions with key caps (+ to add), A captures, X / Delete removes, RESET
     hud.rs            # side panels: lives, score, power, enemy reserve icons (City Run: district track), stage flag
     screens.rs        # stage banner, pause menu (+ pad-lost note), results and game over screens
     tally.rs          # results / game over table; classic count-up (tally_view pure: rows, blips, time bonus, score)

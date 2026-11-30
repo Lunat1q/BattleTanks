@@ -170,13 +170,16 @@ so enemies don't dither in a long blind lane (`no_dead_end_pockets`).
 A host that feeds its own gamepads can tag one as a **TV remote** (`TvRemote`): it has no Start, so Back also toggles
 pause in a stage. With `Platform::back_exits_title`, Back on the title with nobody joined quits.
 
-**Rebinding** (`controls.rs`, SETTINGS → CONTROLS, saved in `controls.txt`): the pads' FIRE and PAUSE (one set for
-every pad) and, with `Platform::keyboard`, each keyboard layout's UP / DOWN / LEFT / RIGHT / FIRE / PAUSE. A on a row
-waits 5 s for the new button or key (D-pad buttons and keys outside a fixed list are ignored); the new one replaces
-the row's bindings, and another row of the same device that had it gets this row's old one (one keyboard for both
-layouts), so no action is left unbound. RESET DEFAULTS. Menus always confirm with A and go back with B (Backspace on
-keys), whatever is bound; keyboard menus confirm with the layout's FIRE. TV remotes and touch controls keep the
-default buttons (a remap could strand them without fire).
+**Rebinding** (`controls.rs`, SETTINGS → CONTROLS, saved in `controls.txt`): a tab per device: CONTROLLER (FIRE,
+PAUSE: one set for every pad) and, with `Platform::keyboard`, KEYS 1 / KEYS 2 (UP, DOWN, LEFT, RIGHT, FIRE, PAUSE).
+A card shows each action's bindings as key caps (face buttons in their colours), up to 4, then a "+" cap. A on a cap
+waits 5 s for the new button or key (Backspace, or a pad's B for keys, cancels; D-pad buttons, Backspace and keys
+outside a fixed list are ignored), A on "+" adds one, X / Delete removes one (never the last). An input another action
+of the same device has (one keyboard for both layouts) moves over: replacing gives that action the replaced binding,
+adding just takes it, and a change that would leave an action with nothing is refused with a red note. RESET puts
+the tab back to defaults. Menus always confirm with A and go back with B (Backspace on keys), whatever is bound;
+keyboard menus confirm with the layout's FIRE. TV remotes and touch controls keep the default buttons (a remap could
+strand them without fire).
 
 **Touch help** (owner; a host tags its on-screen controls `TouchControls`, `Intent::assist`, carried over LAN):
 - Corner slide: a tank stopped by a wall edge with an opening up to 8 units (one cell) to one side slides towards it,
