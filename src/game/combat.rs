@@ -207,7 +207,7 @@ pub fn resolve_hits(
                 let points = enemy.rank.points(enemy.kind);
                 // On the kill, not the first hit (owner: a HEAVY dropped its power-up on the first of four hits).
                 if enemy.bonus || enemy.rank == Rank::Mini {
-                    powerup::spawn_random(&mut commands, &mut rng, &mut sfx, view.bottom, &terrain, city);
+                    powerup::spawn_random(&mut commands, &mut rng, &mut sfx, view.bottom, &terrain, reach.as_deref().filter(|_| city));
                 }
                 if let Some(slot) = session.slots[p].as_mut() {
                     match enemy.rank {
@@ -243,7 +243,7 @@ pub fn resolve_hits(
                 dead.push(hit.target);
                 commands.entity(hit.target).try_despawn();
                 if enemy.bonus {
-                    powerup::spawn_random(&mut commands, &mut rng, &mut sfx, 0.0, &terrain, false);
+                    powerup::spawn_random(&mut commands, &mut rng, &mut sfx, 0.0, &terrain, None);
                 }
                 if let Some(s) = by.side().and_then(|side| session.slots[side].as_mut()) {
                     s.kills[enemy.kind.index()] += 1;

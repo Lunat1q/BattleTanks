@@ -47,14 +47,22 @@ const CITY_POWERS: [rules::PowerKind; 5] =
     [rules::PowerKind::Helmet, rules::PowerKind::Clock, rules::PowerKind::Star, rules::PowerKind::Grenade, rules::PowerKind::Tank];
 
 /// Drops a power-up in the view (`bottom` up) where a tank can drive. Earlier drops stay (owner: a second bonus kill
-/// took away the first drop).
-pub fn spawn_random(commands: &mut Commands, rng: &mut Rng, sfx: &mut MessageWriter<Sfx>, bottom: f32, ter: &Terrain, city: bool) {
+/// took away the first drop). `city`: the district's `Reach`, so a City Run drop lands only where a star-0 tank can
+/// get to (owner: one landed between steel and water in district 7).
+pub fn spawn_random(
+    commands: &mut Commands,
+    rng: &mut Rng,
+    sfx: &mut MessageWriter<Sfx>,
+    bottom: f32,
+    ter: &Terrain,
+    city: Option<&super::city::Reach>,
+) {
     let lift = Vec2::new(0.0, (bottom / CELL).ceil() * CELL);
     let (kind, pos) = match city {
-        false => (rng.pick(&rules::PowerKind::ALL), classic_spot(rng, ter)),
-        true => {
+        None => (rng.pick(&rules::PowerKind::ALL), classic_spot(rng, ter)),
+        Some(reach) => {
             // ponytail: 40 random tries, then the view centre; fine for maps that aren't mostly wall.
-            let open = (0..40).map(|_| random_spot(rng) + lift).find(|&p| !ter.blocks_tank(rect_at(p, TILE)));
+            let open = (0..40).map(|_| random_spot(rng) + lift).find(|&p| !ter.blocks_tank(rect_at(p, TILE)) && reach.ok(p));
             (rng.pick(&CITY_POWERS), open.unwrap_or(lift + Vec2::splat(104.0)))
         }
     };

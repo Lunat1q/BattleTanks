@@ -94,6 +94,9 @@ pub fn parse(src: &str) -> Result<(Terrain, [usize; 4]), String> {
         }
     }
     ter.set_base_ring(Tile::Brick);
+    let fit: Vec<bool> = (0..CELLS * CELLS).map(|i| fits(&ter, i % CELLS, i / CELLS, &hard_wall)).collect();
+    let reach: Vec<bool> = steps(&ter, (8, 0), hard_wall).iter().map(Option::is_some).collect();
+    flood_pockets(&mut ter, &fit, &reach);
     Ok((ter, counts.ok_or("missing `enemies` line")?))
 }
 
@@ -133,6 +136,27 @@ pub fn paint(rows: &[Vec<char>]) -> Result<Terrain, String> {
 /// Steel and water: what a tank can never get through (bricks can be shot away).
 pub fn hard_wall(_: usize, _: usize, t: Tile) -> bool {
     matches!(t, Tile::Steel | Tile::Water)
+}
+
+/// Land a tank fits on but can never drive to (sealed by steel, water or wall; bricks count as open) turns to water.
+/// Owner: a drop landed between steel and water, out of reach without star 3; no map should have such land. Cells a
+/// reachable tank can cover stay as they are. `fits` / `reach` are over 8-unit cells (`y * CELLS + x`): where a tank's
+/// bottom-left cell fits / gets to. Secret cores are left alone (a map with one in a pocket fails its tests).
+pub fn flood_pockets(ter: &mut Terrain, fits: &[bool], reach: &[bool]) {
+    let covers = |grid: &dyn Fn(usize) -> bool, x: usize, y: usize| {
+        (0..2).any(|dx| (0..2).any(|dy| x >= dx && y >= dy && grid((y - dy) * CELLS + x - dx)))
+    };
+    for y in 0..fits.len() / CELLS {
+        for x in 0..CELLS {
+            if covers(&|i| fits[i] && !reach[i], x, y) && !covers(&|i| reach[i], x, y) {
+                for (sx, sy) in [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| (x * 2 + dx, y * 2 + dy)) {
+                    if !matches!(ter.get(sx, sy), Tile::Steel | Tile::Water | Tile::Wall | Tile::Gate | Tile::Secret) {
+                        ter.set(sx, sy, Tile::Water);
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// A 16x16 tank fits with its bottom-left at 8-unit cell `(x, y)`; `wall(cx, cy, tile)` says which cells it can't enter.
@@ -331,7 +355,8 @@ mod tests {
     #[test]
     fn half_rows_are_mirrored_and_spawns_cleared() {
         let row = "#@~%-........";
-        let src = format!("enemies 20 0 0 0\n{}", format!("{row}\n").repeat(26));
+        // Two open rows on top, so the corner spawn isn't sealed in by the steel and water columns (it would flood).
+        let src = format!("enemies 20 0 0 0\n{}{}", ".............\n".repeat(2), format!("{row}\n").repeat(24));
         let (ter, counts) = parse(&src).unwrap();
         assert_eq!(counts, [20, 0, 0, 0]);
         assert_eq!(ter.get(0, 30), Tile::Brick);
@@ -352,6 +377,16 @@ mod tests {
         // Owner: stage 7 was far too hard early on.
         assert_eq!(opening(source(7)), 6);
         assert!(load(7).roster[..6].iter().all(|&k| k == EnemyKind::Basic));
+    }
+
+    #[test]
+    fn no_land_out_of_reach() {
+        // Owner (City Run, district 7): no land a star-0 tank fits on but can never get to; stage 13 had some.
+        for (name, ter) in stages() {
+            let r = reachable(&ter, (8, 0));
+            let bad = (0..CELLS * CELLS).find(|&i| fits(&ter, i % CELLS, i / CELLS, &hard_wall) && !r[i]);
+            assert_eq!(bad.map(|i| (i % CELLS, i / CELLS)), None, "{name}");
+        }
     }
 
     #[test]

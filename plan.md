@@ -220,6 +220,8 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 ### M20 — Owner's tuning (unreleased)
 - [x] HEAVY 3 HP (was 4); City Run district 7 mix 4 / 3 / 3 / 2 (was 3 / 3 / 3 / 3: fewer HEAVYs)
 - [x] City Run: nothing wakes or drops behind a shut fortress wall; turrets stop enemy shells (no shots through the notch)
+- [x] No land out of reach: sealed pockets flood at load (districts 3, 5, 7, 10, stage 13); City Run drops only on
+  reachable cells (owner: a drop between steel and water in district 7)
 - [ ] Owner: feel on the couch
 
 ## Current state

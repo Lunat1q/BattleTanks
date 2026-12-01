@@ -329,11 +329,12 @@ mod tests {
     #[test]
     fn no_drop_into_a_sealed_pocket() {
         // Owner's report: district 5, left edge just above a bastion, steel all round; a reinforcement dropped
-        // there (x 8 is a drop column) and spun for good. Open ground, so only the reach check keeps it out.
+        // there (x 8 is a drop column) and spun for good. Now flooded at load (`levels::flood_pockets`); the reach
+        // check would keep it out anyway.
         let d = city_map::load(5);
         let reach = Reach::new(&d);
         let pocket = Vec2::new(8.0, 464.0);
-        assert!(!d.terrain.blocks_tank(rect_at(pocket, 16.0)));
+        assert!(d.terrain.blocks_tank(rect_at(pocket, 16.0)), "the pocket is water now");
         assert!(!reach.ok(pocket));
         assert!(reach.ok(Vec2::new(104.0, 8.0)), "the start is reachable");
     }

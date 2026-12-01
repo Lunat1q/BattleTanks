@@ -155,6 +155,10 @@ row 2 or lower) is at least 30 cells long, straight down being 22, so a scout ca
 (`no_quick_run_from_a_top_spawn_to_the_backline`); most stages put a brick row across the lower half for this.
 **No sealed centre (tested):** with map cols 11–14 walled in the lower half, both corner spawns still get round to a
 player spawn, so a player parked over the base can't hold every enemy off (`a_tank_in_the_centre_lane_cannot_seal_the_field`).
+**No land out of reach (all maps, City Run too):** land where a tank fits but a star-0 tank can never drive to from
+ player 1's start (sealed by steel, water or fortress wall; bricks count as open) turns to water when the map loads
+ (`levels::flood_pockets`; owner: a drop landed in such a spot in district 7). Tested on every stage and district;
+ 8-unit specks no tank fits on stay as drawn.
 **No pockets (tested):** walking out of any dead end (bricks open, spawns exempt) reaches a junction within 4 cells,
 so enemies don't dither in a long blind lane (`no_dead_end_pockets`).
 
@@ -276,7 +280,8 @@ can't be read is never written.
 - **Respawns**: a lost (or borrowed) tank comes back at the bottom of the view near its start column, on the
   nearest open spot from which it can drive on to the top without going below the view (`city_map::climbable`,
   tested on every view of every district).
-- Power-ups: no shovel; grenade only destroys ordinary tanks and sentries. Drops land on open ground in view.
+- Power-ups: no shovel; grenade only destroys ordinary tanks and sentries. Drops land on open ground in view that a
+  star-0 tank can drive to from the start (gates open; `city::Reach`, owner: one landed between steel and water).
 - Difficulty per district: enemy mix (`mix` line; district 7 has 4 / 3 / 3 / 2, owner: two HEAVYs at its start were too much), more bastions (3→8) and turrets per wall (2→6), more minis
   (2→5), faster turret/boss fire.
 - Map rule (tested): from the start, every mini-boss and the boss is reachable with gates open, and closing any one
@@ -458,4 +463,5 @@ same rules, each machine draws it and plays its own sound and rumble.
 | A flashing HEAVY dropped its power-up on the first hit; a second bonus kill took away the first drop (owner) | classic rule: drop on first hit, one power-up on the field | drop on the kill, drops pile up (`combat::tests`) |
 | LAN: a few resyncs a minute in every mode, no player at fault; dumps showed one machine starting play a tick later | `advance_phase` (Intro → Play) and the pause menu were unordered against `Sim`, whose run condition reads the phase and the pause | `StageFlow` set, ordered before `Sim`; LAN smoke now 360 hash checks, no resync |
 | City Run: enemies appeared behind a shut fortress wall and shot players through a turret's notch (owner) | placed enemies woke on being in view, reinforcements dropped at the view top past the wall, enemy shells passed through enemies | `CityRun::shut_wall`: wake and drops wait in front of it; turrets stop enemy shells (`combat::shields`) |
+| City Run drop landed between steel and water, out of reach without star 3 (owner, district 7) | City Run drops checked only for open ground; districts 3, 5, 7, 10 and stage 13 had sealed land | `levels::flood_pockets` at load + City Run drops on `Reach` cells; `no_land_out_of_reach` tests |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

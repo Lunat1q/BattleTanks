@@ -216,8 +216,12 @@ pub fn parse(src: &str, seed: u64) -> Result<District, String> {
     for s in &mut secrets {
         s.1 = rng.pick(&SECRET_POWERS);
     }
-    ter.dirty.clear();
-    Ok(District { mix, terrain: ter, spawns, gates, stashes, secrets })
+    let mut d = District { mix, terrain: ter, spawns, gates, stashes, secrets };
+    let (fits, _) = fit_grid(&d, &[]);
+    let reach = reachable(&d, (8, 0), &[]);
+    crate::levels::flood_pockets(&mut d.terrain, &fits, &reach);
+    d.terrain.dirty.clear();
+    Ok(d)
 }
 
 pub fn weighted(mix: &[usize; 4], rng: &mut Rng) -> EnemyKind {
@@ -371,6 +375,22 @@ mod tests {
             for s in d.spawns.iter().filter(|s| s.rank != Rank::Turret) {
                 let (x, y) = cell_of(s);
                 assert!(reach[y * CELLS + x], "district {n}: {:?} at {} unreachable", s.rank, s.pos);
+            }
+        }
+    }
+
+    #[test]
+    fn no_land_out_of_reach() {
+        // Owner: a drop landed between steel and water in district 7, out of reach without star 3.
+        for n in 1..=CITY_DISTRICTS {
+            let d = load(n);
+            let reach = reachable(&d, (8, 0), &[]);
+            let (fits, _) = fit_grid(&d, &[]);
+            let bad = (0..fits.len()).find(|&i| fits[i] && !reach[i]).map(|i| (i % CELLS, i / CELLS));
+            assert_eq!(bad, None, "district {n}: land a tank fits on but can't reach");
+            for &(pos, _) in d.stashes.iter().chain(&d.secrets) {
+                let (x, y) = (((pos.x - 8.0) / 8.0) as usize, ((pos.y - 8.0) / 8.0) as usize);
+                assert!(reach[y * CELLS + x], "district {n}: stash at {pos} out of reach");
             }
         }
     }
