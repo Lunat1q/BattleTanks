@@ -217,9 +217,10 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [x] Stage 7 softened (owner: too hard early on): roster 8 / 4 / 6 / 2, `opening 6` (first six are LIGHTs)
 - [ ] Owner: feel of the touch help on the phone (slide distance, rescue range and gap in `rules.rs`)
 
-### M20 — Owner's tuning (unreleased)
+### M20 — Owner's tuning (v0.7.17)
 - [x] HEAVY 3 HP (was 4); City Run district 7 mix 4 / 3 / 3 / 2 (was 3 / 3 / 3 / 3: fewer HEAVYs)
-- [x] City Run: nothing wakes or drops behind a shut fortress wall; turrets stop enemy shells (no shots through the notch)
+- [x] City Run: nothing wakes behind a shut fortress wall, no reinforcements while one is in view (owner: too many,
+  too often at the fortress); turrets stop enemy shells (no shots through the notch)
 - [x] No land out of reach: sealed pockets flood at load (districts 3, 5, 7, 10, stage 13); City Run drops only on
   reachable cells (owner: a drop between steel and water in district 7)
 - [ ] Owner: feel on the couch

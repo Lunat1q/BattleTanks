@@ -249,8 +249,8 @@ can't be read is never written.
 - No base. Enemies hunt the nearest player. Placed enemies wake (sparkle) once fully in view, but one wholly above a
   fortress wall whose gate is still shut waits until it opens (owner); every 5th placed
   enemy carries a power-up. Reinforcements drop in at the top every 7 s − 0.35·district − 1 s in 2P (≥ 2.5 s),
-  capped like classic (4 / 6 on screen), until the boss appears. With a shut wall in view they drop just in front of
-  it, never behind it.
+  capped like classic (4 / 6 on screen), until the boss appears. None drop while a fortress wall with a shut gate
+  is in view (owner: they swamped the turret fight); the fortress's placed guards still wake.
   A drop spot must be free of tanks and of placed enemies not yet awake, and one a tank can drive to from the start
   (gates open; sealed pockets in the street art are skipped, tested).
 - **Bastions**: a full-width fortress wall (`=`, unbreakable even at star 3) with turrets and an orange gate (`G`).
@@ -462,6 +462,6 @@ same rules, each machine draws it and plays its own sound and rumble.
 | City Run: a player kept respawning in a pocket, unable to get out or even die (owner, district 7) | respawn took the first open spot at the bottom of the view; that one's only way out ran down through brick, under the view | respawns only on `city_map::climbable` cells (no going down to get up) |
 | A flashing HEAVY dropped its power-up on the first hit; a second bonus kill took away the first drop (owner) | classic rule: drop on first hit, one power-up on the field | drop on the kill, drops pile up (`combat::tests`) |
 | LAN: a few resyncs a minute in every mode, no player at fault; dumps showed one machine starting play a tick later | `advance_phase` (Intro → Play) and the pause menu were unordered against `Sim`, whose run condition reads the phase and the pause | `StageFlow` set, ordered before `Sim`; LAN smoke now 360 hash checks, no resync |
-| City Run: enemies appeared behind a shut fortress wall and shot players through a turret's notch (owner) | placed enemies woke on being in view, reinforcements dropped at the view top past the wall, enemy shells passed through enemies | `CityRun::shut_wall`: wake and drops wait in front of it; turrets stop enemy shells (`combat::shields`) |
+| City Run: enemies appeared behind a shut fortress wall and shot players through a turret's notch (owner) | placed enemies woke on being in view, reinforcements dropped at the view top past the wall, enemy shells passed through enemies | `CityRun::shut_wall`: placed enemies above it wait, no drops while it is in view; turrets stop enemy shells (`combat::shields`) |
 | City Run drop landed between steel and water, out of reach without star 3 (owner, district 7) | City Run drops checked only for open ground; districts 3, 5, 7, 10 and stage 13 had sealed land | `levels::flood_pockets` at load + City Run drops on `Reach` cells; `no_land_out_of_reach` tests |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

@@ -176,14 +176,12 @@ fn reinforce(
     if city.reinforce_in > 0.0 || normal >= rules::max_enemies(session.players()) {
         return;
     }
-    // From the top edge, or just in front of a shut wall in view: never behind it.
-    let mut y = (view.top() / 8.0).floor() * 8.0 - 8.0;
-    if let Some((bottom, _)) = city.shut_wall() {
-        y = y.min((bottom / 8.0).floor() * 8.0 - 8.0);
-    }
-    if y - 8.0 < view.bottom {
+    // None while a shut fortress wall is in view: dropped behind it they shot through its notches, dropped in front
+    // of it they swamped the turret fight (owner). The fortress's own placed guards are enough.
+    if city.shut_wall().is_some_and(|(bottom, _)| bottom < view.top()) {
         return;
     }
+    let y = (view.top() / 8.0).floor() * 8.0 - 8.0;
     let start = rng.below(5) as usize;
     let free = (0..5).map(|i| [104.0, 8.0, 200.0, 56.0, 152.0][(start + i) % 5]).map(|x| Vec2::new(x, y)).find(|&p| {
         let spot = rect_at(p, 16.0);

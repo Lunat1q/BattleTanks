@@ -2,6 +2,14 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.7.17 (2026-11-30)
+- HEAVY tanks go down in 3 hits, not 4
+- City Run Harbour (district 7) has fewer HEAVYs
+- No enemies appear behind a fortress wall until its gate opens
+- No reinforcements drop in while you fight a fortress
+- Enemies behind a fortress can't shoot through its turrets any more
+- No more unreachable ground: power-ups always land where you can drive
+
 ## 0.7.16 (2026-11-30)
 - SETTINGS > CONTROLS: rebind controller and keyboard, up to 4 buttons or keys per action
 - Touch controls help out: the tank slides round corners into gaps
