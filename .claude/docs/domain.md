@@ -36,7 +36,7 @@ All numbers live in `src/rules.rs` unless noted.
 - Respawn shield 3 s; helmet 10 s. Hit by the other player → paralyzed 3 s (no move/fire), no damage — only with FRIENDLY FIRE on.
 - Fire on press, auto-repeat every 0.25 s while held, capped by bullets in flight.
 
-### Enemies (20 per stage, roster per stage file, shuffled deterministically per stage number; the first 3 spawns are the roster's weakest, or as many as the file's `opening N` line says: stage 7 opens with 6 LIGHTs and has a single HEAVY, owner: too hard early on)
+### Enemies (20 per stage, roster per stage file, shuffled deterministically per stage number; the first 3 spawns are the roster's weakest, or as many as the file's `opening N` line says: stage 7 opens with 6 LIGHTs, owner: too hard early on)
 | Type (results label) | Speed | Bullet | HP | Points |
 |---|---|---|---|---|
 | Basic (LIGHT) | 30 | slow | 1 | 100 |
@@ -277,7 +277,7 @@ can't be read is never written.
   nearest open spot from which it can drive on to the top without going below the view (`city_map::climbable`,
   tested on every view of every district).
 - Power-ups: no shovel; grenade only destroys ordinary tanks and sentries. Drops land on open ground in view.
-- Difficulty per district: enemy mix (`mix` line), more bastions (3→8) and turrets per wall (2→6), more minis
+- Difficulty per district: enemy mix (`mix` line; district 7 has 4 / 3 / 3 / 2, owner: two HEAVYs at its start were too much), more bastions (3→8) and turrets per wall (2→6), more minis
   (2→5), faster turret/boss fire.
 - Map rule (tested): from the start, every mini-boss and the boss is reachable with gates open, and closing any one
   gate cuts the boss off (`city_map::tests`).

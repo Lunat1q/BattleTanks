@@ -218,7 +218,7 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [ ] Owner: feel of the touch help on the phone (slide distance, rescue range and gap in `rules.rs`)
 
 ### M20 — Owner's tuning (unreleased)
-- [x] HEAVY 3 HP (was 4); stage 7 roster 9 / 4 / 6 / 1 (one HEAVY)
+- [x] HEAVY 3 HP (was 4); City Run district 7 mix 4 / 3 / 3 / 2 (was 3 / 3 / 3 / 3: fewer HEAVYs)
 - [x] City Run: nothing wakes or drops behind a shut fortress wall; turrets stop enemy shells (no shots through the notch)
 - [ ] Owner: feel on the couch
 
