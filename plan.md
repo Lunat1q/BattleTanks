@@ -217,6 +217,11 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [x] Stage 7 softened (owner: too hard early on): roster 8 / 4 / 6 / 2, `opening 6` (first six are LIGHTs)
 - [ ] Owner: feel of the touch help on the phone (slide distance, rescue range and gap in `rules.rs`)
 
+### M20 — Owner's tuning (unreleased)
+- [x] HEAVY 3 HP (was 4); stage 7 roster 9 / 4 / 6 / 1 (one HEAVY)
+- [x] City Run: nothing wakes or drops behind a shut fortress wall; turrets stop enemy shells (no shots through the notch)
+- [ ] Owner: feel on the couch
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

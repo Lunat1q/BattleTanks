@@ -1,6 +1,6 @@
 ; Stage 7 - Checkerboard
-; Softened (owner: too hard early on): more LIGHTs, the first 6 spawns are the weakest
-enemies 8 4 6 2
+; Softened (owner: too hard early on): more LIGHTs, one HEAVY, the first 6 spawns are the weakest
+enemies 9 4 6 1
 opening 6
 .............
 .............

@@ -27,6 +27,20 @@ pub struct CityRun {
     pub(crate) secrets: Vec<(Vec2, PowerKind)>,
 }
 
+impl CityRun {
+    /// Bottom and top (field units) of the lowest fortress wall whose gate is still shut.
+    pub(crate) fn shut_wall(&self) -> Option<(f32, f32)> {
+        let rows =
+            |g: &Vec<(usize, usize)>| Some((g.iter().map(|c| c.1).min()? as f32 * 4.0, (g.iter().map(|c| c.1).max()? + 1) as f32 * 4.0));
+        self.gates.iter().zip(&self.guards).filter(|&(_, &n)| n > 0).filter_map(|(g, _)| rows(g)).min_by(|a, b| a.0.total_cmp(&b.0))
+    }
+
+    /// Wholly above a shut wall: it waits for the gate (owner: enemies appeared behind the fortress).
+    fn behind(&self, s: &Spawn) -> bool {
+        self.shut_wall().is_some_and(|(_, top)| s.pos.y - s.rank.size() / 2.0 >= top)
+    }
+}
+
 /// Cells a tank can drive to from the start (`city_map::reachable`, gates open). Reinforcements drop only there:
 /// district 5 had a pocket sealed by steel above a bastion, and a tank dropped into it could never get out.
 /// Fixed per district, so it stays out of `CityRun` (and the LAN snapshot).
@@ -128,7 +142,8 @@ fn scroll(mut view: ResMut<View>, time: Res<Time>, terrain: Res<Terrain>, tanks:
 }
 
 fn wake(mut commands: Commands, mut city: ResMut<CityRun>, view: Res<View>, session: Res<Session>, mut rng: ResMut<Rng>) {
-    while city.pending.first().is_some_and(|s| s.pos.y + s.rank.size() / 2.0 <= view.top()) {
+    // Bottom first, so once one waits behind a wall, so does everything above it.
+    while city.pending.first().is_some_and(|s| s.pos.y + s.rank.size() / 2.0 <= view.top() && !city.behind(s)) {
         let s = city.pending.remove(0);
         let e = spawn_enemy(&mut commands, s.kind, s.rank, s.pos, s.bonus, session.stage, &mut rng);
         match s.rank {
@@ -161,7 +176,14 @@ fn reinforce(
     if city.reinforce_in > 0.0 || normal >= rules::max_enemies(session.players()) {
         return;
     }
-    let y = (view.top() / 8.0).floor() * 8.0 - 8.0;
+    // From the top edge, or just in front of a shut wall in view: never behind it.
+    let mut y = (view.top() / 8.0).floor() * 8.0 - 8.0;
+    if let Some((bottom, _)) = city.shut_wall() {
+        y = y.min((bottom / 8.0).floor() * 8.0 - 8.0);
+    }
+    if y - 8.0 < view.bottom {
+        return;
+    }
     let start = rng.below(5) as usize;
     let free = (0..5).map(|i| [104.0, 8.0, 200.0, 56.0, 152.0][(start + i) % 5]).map(|x| Vec2::new(x, y)).find(|&p| {
         let spot = rect_at(p, 16.0);
@@ -267,6 +289,41 @@ mod tests {
         assert_eq!(scroll_to(10.0, &[300.0], 1000.0, true, 1000.0), 10.0, "boss holds the camera");
         assert_eq!(scroll_to(10.0, &[], 1000.0, false, 1000.0), 10.0);
         assert_eq!(scroll_to(10.0, &[300.0], 1000.0, false, 2.0), 12.0, "after a boss the view glides, no jump");
+    }
+
+    #[test]
+    fn nothing_wakes_behind_a_shut_gate() {
+        let d = city_map::load(1);
+        let mut guards = vec![0; d.gates.len()];
+        for b in d.spawns.iter().filter_map(|s| s.bastion) {
+            guards[b] += 1;
+        }
+        let mut city = CityRun {
+            mix: d.mix,
+            pending: d.spawns,
+            turrets: Vec::new(),
+            guards,
+            gates: d.gates,
+            boss: None,
+            boss_down: false,
+            reinforce_in: 0.0,
+            secrets: Vec::new(),
+        };
+        let (bottom, top) = city.shut_wall().expect("district 1 has a bastion");
+        assert!(top > bottom);
+        let above = city.pending.iter().find(|s| s.pos.y - s.rank.size() / 2.0 >= top).expect("enemies past the wall").clone();
+        let low = (0..city.gates.len()).find(|&b| city.gates[b].iter().any(|c| c.1 as f32 * 4.0 == bottom)).unwrap();
+        let turret = city.pending.iter().find(|s| s.bastion == Some(low)).expect("a turret").clone();
+        assert!(city.behind(&above), "waits while the gate is shut");
+        assert!(!city.behind(&turret), "the wall's own turrets wake");
+        city.guards[low] = 0;
+        let next = city.shut_wall();
+        assert!(next.is_none_or(|(b, _)| b > bottom), "the next wall up, if any");
+        assert_eq!(
+            city.behind(&above),
+            next.is_some_and(|(_, t)| above.pos.y - above.rank.size() / 2.0 >= t),
+            "released once its gate opens"
+        );
     }
 
     #[test]

@@ -34,6 +34,12 @@ pub fn can_hit(shooter: Team, target: Team, friendly_fire: bool, versus: bool) -
     }
 }
 
+/// Does a tank of `rank` stop a shell from `shooter` it can't hurt? Enemy shells pass through enemies, but a turret
+/// fills its notch in the fortress wall: through it, enemies behind the wall shot players in front (owner).
+pub fn shields(shooter: Team, rank: Option<Rank>) -> bool {
+    shooter == Team::Enemy && rank == Some(Rank::Turret)
+}
+
 /// Do two bullets cancel each other? Only across sides (players against enemies; in VERSUS, side against side).
 pub fn opposing(a: Team, b: Team, versus: bool) -> bool {
     if versus { a.side() != b.side() } else { matches!(a, Team::Enemy) != matches!(b, Team::Enemy) }
@@ -54,7 +60,7 @@ pub fn fly_bullets(
     session: Res<Session>,
     bases: Query<(&Base, &Transform), Without<Bullet>>,
     mut bullets: Query<(Entity, &mut Bullet, &mut Transform)>,
-    tanks: Query<(Entity, &Tank, &Transform), (Without<Bullet>, Without<Spawning>)>,
+    tanks: Query<(Entity, &Tank, &Transform, Option<&Enemy>), (Without<Bullet>, Without<Spawning>)>,
     mut hits: MessageWriter<Hit>,
     mut fx: MessageWriter<Fx>,
     mut sfx: MessageWriter<Sfx>,
@@ -65,10 +71,10 @@ pub fn fly_bullets(
 ) {
     let dt = time.delta_secs().min(0.05);
     // Spawn order throughout: the first tank a shell touches takes the hit, and earlier shells chip bricks first.
-    let targets: Vec<(Entity, Team, Rect)> = tanks
+    let targets: Vec<(Entity, Team, Rect, Option<Rank>)> = tanks
         .iter()
         .sort_by_key::<Entity, _>(|e| order(&ids, *e))
-        .map(|(e, t, tf)| (e, t.team, rect_at(tf.translation.xy(), t.size)))
+        .map(|(e, t, tf, en)| (e, t.team, rect_at(tf.translation.xy(), t.size), en.map(|en| en.rank)))
         .collect();
     let versus = session.mode == Mode::Versus;
     let bases: Vec<(usize, Vec2)> = bases.iter().map(|(b, tf)| (b.0, tf.translation.xy())).collect();
@@ -83,11 +89,12 @@ pub fn fly_bullets(
         for _ in 0..steps {
             pos += b.dir.vec() * (total / steps as f32);
             let r = rect_at(pos, BULLET_SIZE);
-            if let Some(&(t, _, _)) = targets
-                .iter()
-                .find(|(t, team, tr)| *t != b.owner && can_hit(b.team, *team, settings.friendly_fire, versus) && overlaps(r, *tr))
-            {
-                hits.write(Hit { target: t, by: b.team, shooter: b.owner });
+            if let Some(&(t, team, _, _)) = targets.iter().find(|(t, team, tr, rank)| {
+                *t != b.owner && (can_hit(b.team, *team, settings.friendly_fire, versus) || shields(b.team, *rank)) && overlaps(r, *tr)
+            }) {
+                if can_hit(b.team, team, settings.friendly_fire, versus) {
+                    hits.write(Hit { target: t, by: b.team, shooter: b.owner });
+                }
                 gone = true;
                 break;
             }
@@ -375,7 +382,15 @@ mod tests {
         assert!(opposing(Team::Npc(0), Team::Player(1), true) && !opposing(Team::Npc(1), Team::Player(1), true));
     }
 
-    /// Power-ups on the field after `hits` player shells on a flashing HEAVY (4 HP), with one drop already lying there.
+    #[test]
+    fn turrets_stop_enemy_shells() {
+        assert!(shields(Team::Enemy, Some(Rank::Turret)));
+        assert!(!shields(Team::Enemy, Some(Rank::Normal)), "other enemies still let shells through");
+        assert!(!shields(Team::Player(0), Some(Rank::Turret)), "players' shells hit it instead");
+        assert!(!shields(Team::Enemy, None));
+    }
+
+    /// Power-ups on the field after `hits` player shells on a flashing HEAVY (3 HP), with one drop already lying there.
     fn drops_after(hits: usize) -> (usize, bool) {
         use bevy::ecs::system::RunSystemOnce;
         let mut app = App::new();
@@ -390,8 +405,8 @@ mod tests {
         let enemy = Enemy {
             kind: EnemyKind::Armor,
             rank: Rank::Normal,
-            hp: 4,
-            max_hp: 4,
+            hp: EnemyKind::Armor.hp(),
+            max_hp: EnemyKind::Armor.hp(),
             bonus: true,
             turn_in: 1.0,
             fire_in: 1.0,
@@ -410,8 +425,8 @@ mod tests {
     #[test]
     fn a_flashing_heavy_drops_on_the_kill_and_leaves_earlier_drops() {
         // Owner: a HEAVY dropped its power-up on the first hit, and a second drop took away the first.
-        assert_eq!(drops_after(3), (1, true), "nothing until it dies");
-        assert_eq!(drops_after(4), (2, true), "the kill drops one, the old one stays");
+        assert_eq!(drops_after(2), (1, true), "nothing until it dies");
+        assert_eq!(drops_after(3), (2, true), "the kill drops one, the old one stays");
     }
 
     #[test]

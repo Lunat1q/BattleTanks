@@ -36,17 +36,17 @@ All numbers live in `src/rules.rs` unless noted.
 - Respawn shield 3 s; helmet 10 s. Hit by the other player → paralyzed 3 s (no move/fire), no damage — only with FRIENDLY FIRE on.
 - Fire on press, auto-repeat every 0.25 s while held, capped by bullets in flight.
 
-### Enemies (20 per stage, roster per stage file, shuffled deterministically per stage number; the first 3 spawns are the roster's weakest, or as many as the file's `opening N` line says: stage 7 opens with 6 LIGHTs, owner: too hard early on)
+### Enemies (20 per stage, roster per stage file, shuffled deterministically per stage number; the first 3 spawns are the roster's weakest, or as many as the file's `opening N` line says: stage 7 opens with 6 LIGHTs and has a single HEAVY, owner: too hard early on)
 | Type (results label) | Speed | Bullet | HP | Points |
 |---|---|---|---|---|
 | Basic (LIGHT) | 30 | slow | 1 | 100 |
 | Fast (SCOUT) | 54 | slow | 1 | 200 |
 | Power (GUNNER) | 40 | fast | 1 | 300 |
-| Armor (HEAVY) | 32 | medium | 4 | 400 |
+| Armor (HEAVY) | 32 | medium | 3 | 400 |
 
 - Spawn points top-left/centre/right in turn; skip an occupied one. Interval 3.2 s − 0.06·stage − 0.4 in 2P (≥ 1 s).
 - At most 4 on the field (1P) / 6 (2P). Enemies #4, #11, #18 flash red and drop a power-up when destroyed (a
-  HEAVY after its fourth hit, not the first; owner).
+  HEAVY after its third hit, not the first; owner).
 - AI: on a timer (0.8–3 s; scouts 1.4–4 s so they don't jitter) or when blocked, 45 % head for a target (base 65 %, nearest player 35 %) along the longer
   axis, else weighted wander (down 40 %, left/right 20 % each, up 20 %); never re-picks a blocked heading.
   Fires every 0.4–1.6 s, and right away half the time it gets blocked. Enemy bullets pass through enemies.
@@ -242,13 +242,16 @@ can't be read is never written.
   open a secret. Breaking into the core makes the power-up pop out (sound + debris); it then stays put like a stash.
   Each district also has 9 plain look-alike 4x4 brick blocks (3 per secret), so a lone brick block is no tell.
   All players out → game over → back to the map to retry.
-- No base. Enemies hunt the nearest player. Placed enemies wake (sparkle) once fully in view; every 5th placed
+- No base. Enemies hunt the nearest player. Placed enemies wake (sparkle) once fully in view, but one wholly above a
+  fortress wall whose gate is still shut waits until it opens (owner); every 5th placed
   enemy carries a power-up. Reinforcements drop in at the top every 7 s − 0.35·district − 1 s in 2P (≥ 2.5 s),
-  capped like classic (4 / 6 on screen), until the boss appears.
+  capped like classic (4 / 6 on screen), until the boss appears. With a shut wall in view they drop just in front of
+  it, never behind it.
   A drop spot must be free of tanks and of placed enemies not yet awake, and one a tank can drive to from the start
   (gates open; sealed pockets in the street art are skipped, tested).
 - **Bastions**: a full-width fortress wall (`=`, unbreakable even at star 3) with turrets and an orange gate (`G`).
-  When every turret of a bastion is destroyed the gate opens; a dead turret's spot becomes wall.
+  When every turret of a bastion is destroyed the gate opens; a dead turret's spot becomes wall. A live turret stops
+  enemy shells (they pass through other enemies), so nothing behind the wall shoots through its notch.
 - **Turrets** never move, aim up or down at the nearest player (never sideways into their own wall),
   HP 2 + d/3, 500 pts. **Mini-bosses** 24×24, HP 8 + d, 2 bullets,
   1000 pts, drop a power-up; **boss** 32×32 at the map top, HP 20 + 3d, 3 bullets, 5000 pts. While a mini-boss or
@@ -454,4 +457,5 @@ same rules, each machine draws it and plays its own sound and rumble.
 | City Run: a player kept respawning in a pocket, unable to get out or even die (owner, district 7) | respawn took the first open spot at the bottom of the view; that one's only way out ran down through brick, under the view | respawns only on `city_map::climbable` cells (no going down to get up) |
 | A flashing HEAVY dropped its power-up on the first hit; a second bonus kill took away the first drop (owner) | classic rule: drop on first hit, one power-up on the field | drop on the kill, drops pile up (`combat::tests`) |
 | LAN: a few resyncs a minute in every mode, no player at fault; dumps showed one machine starting play a tick later | `advance_phase` (Intro → Play) and the pause menu were unordered against `Sim`, whose run condition reads the phase and the pause | `StageFlow` set, ordered before `Sim`; LAN smoke now 360 hash checks, no resync |
+| City Run: enemies appeared behind a shut fortress wall and shot players through a turret's notch (owner) | placed enemies woke on being in view, reinforcements dropped at the view top past the wall, enemy shells passed through enemies | `CityRun::shut_wall`: wake and drops wait in front of it; turrets stop enemy shells (`combat::shields`) |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

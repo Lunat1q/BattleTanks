@@ -114,7 +114,7 @@ impl EnemyKind {
         }
     }
     pub fn hp(self) -> u32 {
-        if self == EnemyKind::Armor { 4 } else { 1 }
+        if self == EnemyKind::Armor { 3 } else { 1 }
     }
     pub fn points(self) -> u32 {
         (self.index() as u32 + 1) * 100
@@ -407,7 +407,7 @@ mod tests {
     fn bosses_grow_with_the_district() {
         assert!(Rank::Boss.hp(EnemyKind::Power, 10) > Rank::Boss.hp(EnemyKind::Power, 1));
         assert!(Rank::Mini.hp(EnemyKind::Armor, 1) > EnemyKind::Armor.hp());
-        assert_eq!(Rank::Normal.hp(EnemyKind::Armor, 9), 4);
+        assert_eq!(Rank::Normal.hp(EnemyKind::Armor, 9), 3);
         assert_eq!(Rank::Turret.speed(EnemyKind::Power), 0.0);
         assert!(Rank::Boss.fire_gap(10).1 < Rank::Boss.fire_gap(1).1);
         assert!(reinforce_interval(1, 1) > reinforce_interval(10, 2));
@@ -418,7 +418,7 @@ mod tests {
     fn enemy_points_and_hp() {
         assert_eq!(EnemyKind::Basic.points(), 100);
         assert_eq!(EnemyKind::Armor.points(), 400);
-        assert_eq!(EnemyKind::Armor.hp(), 4);
+        assert_eq!(EnemyKind::Armor.hp(), 3);
     }
 
     #[test]
