@@ -2,6 +2,10 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.7.20 (2026-12-05)
+- City Run: the boss's sentry guns are red
+- City Run: Harbour a bit longer; Rail Yards and both Citadel districts shorter
+
 ## 0.7.19 (2026-12-05)
 - Out of tanks in co-op: a countdown and a filling bar show when you can borrow one
 

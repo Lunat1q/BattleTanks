@@ -230,8 +230,8 @@ before it (no gaps; same rule as classic stages). A host with a cloud copy (`Pla
 none on the exe) syncs it at start and after each new unlock: the higher count wins on both sides, and a cloud that
 can't be read is never written.
 
-- A district is 15 screens tall (district 1) up to ~24 (district 10); district 7 (Harbour) is cut to 380 rows (~15
-  screens, 4 bastions, 4 mini-bosses, 76 placed enemies; owner: way too long). Only one field-sized slice is visible: the
+- A district is 15 screens tall (district 1) up to ~20 (district 6); owner's heights for the last four (0.7.20):
+  district 7 (Harbour) 460 rows, 8 480, 9 500, 10 520, bastions / mini-bosses / placed enemies scaled with height. Only one field-sized slice is visible: the
   `View`. It follows the lead player (kept at 55 % height) but keeps the trailing tank in view with 16 units (one
   tank) of room below it, so a tank in a notch can still back out, and never scrolls back down. Tanks can't leave the view
   (one the view left half outside may still move along or back in); bullets pop at its edges. The view rises at most
@@ -270,7 +270,7 @@ can't be read is never written.
 - **Boss attacks** (`game/boss.rs`): first 4 s after it wakes, then every 8 − 0.35d s (`boss_barrage_gap`) the boss
   stops and its row and column glow red for 1.2 s (`BOSS_CHARGE`, a rising whine), then a **barrage**: three shells
   each way along them (a 24-unit band, 0.75 × its shell speed). From 2/3 HP down each barrage also calls in
-  **sentries** up to 1 + d/5 alive: orange guns on reachable open ground at least 24 units from every tank, with a
+  **sentries** up to 1 + d/5 alive: red guns on reachable open ground at least 24 units from every tank, with a
   red pulsing square and the spawn twinkle as warning. A sentry never moves, fires all four ways at once every
   1.6–2.6 s (quarter turn per volley), HP 2 + d/4, 200 pts, no board kill (any number can appear); grenades destroy
   them, and they all blow up with the boss.

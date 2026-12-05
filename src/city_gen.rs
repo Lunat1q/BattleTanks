@@ -26,10 +26,10 @@ const PLANS: [Plan; 10] = [
     Plan { name: "Old Town", mix: [5, 3, 2, 1], height: 465, turrets: &[4, 4, 4, 4, 4], minis: 3, enemies: 100 },
     Plan { name: "Ironworks", mix: [4, 3, 3, 1], height: 497, turrets: &[4, 4, 4, 4, 4], minis: 4, enemies: 108 },
     Plan { name: "Frost Park", mix: [3, 3, 3, 2], height: 523, turrets: &[4, 4, 4, 4, 4, 4], minis: 6, enemies: 106 },
-    Plan { name: "Harbour", mix: [4, 3, 3, 2], height: 380, turrets: &[4, 4, 6, 6], minis: 4, enemies: 76 },
-    Plan { name: "Rail Yards", mix: [2, 3, 4, 3], height: 568, turrets: &[4, 4, 6, 6, 6, 6, 6], minis: 5, enemies: 118 },
-    Plan { name: "Citadel Gate", mix: [1, 3, 4, 4], height: 600, turrets: &[4, 4, 4, 6, 6, 6, 6], minis: 7, enemies: 124 },
-    Plan { name: "The Citadel", mix: [1, 2, 4, 5], height: 616, turrets: &[4, 4, 4, 6, 6, 6, 6, 6], minis: 7, enemies: 110 },
+    Plan { name: "Harbour", mix: [4, 3, 3, 2], height: 460, turrets: &[4, 4, 4, 6, 6], minis: 4, enemies: 92 },
+    Plan { name: "Rail Yards", mix: [2, 3, 4, 3], height: 480, turrets: &[4, 4, 6, 6, 6, 6], minis: 4, enemies: 100 },
+    Plan { name: "Citadel Gate", mix: [1, 3, 4, 4], height: 500, turrets: &[4, 4, 4, 6, 6, 6], minis: 6, enemies: 103 },
+    Plan { name: "The Citadel", mix: [1, 2, 4, 5], height: 520, turrets: &[4, 4, 4, 6, 6, 6, 6], minis: 6, enemies: 93 },
 ];
 
 const START: usize = 6;

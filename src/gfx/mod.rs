@@ -111,7 +111,7 @@ pub fn rank_color(rank: Rank, kind: EnemyKind, hp: u32, max_hp: u32) -> Color {
         Rank::Turret => Color::srgb(0.88, 0.56, 0.50),
         Rank::Mini => Color::srgb(0.56, 0.48, 1.0),
         Rank::Boss => Color::srgb(0.92, 0.24, 0.32),
-        Rank::Sentry => Color::srgb(1.0, 0.55, 0.2),
+        Rank::Sentry => Color::srgb(1.0, 0.16, 0.12),
     };
     full.mix(&Color::srgb(0.78, 0.78, 0.80), 0.6 * (1.0 - hp as f32 / max_hp.max(1) as f32))
 }

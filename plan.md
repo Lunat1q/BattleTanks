@@ -237,6 +237,11 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   5 s wait was invisible behind `OUT`); smoke `BT_OUT=<secs>`
 - [ ] Owner: readable on the TV / phone?
 
+### M23 — District heights + red sentries (v0.7.20)
+- [x] Owner's heights: district 7 380 -> 460 rows, 8 568 -> 480, 9 600 -> 500, 10 616 -> 520; bastions, minis and
+  placed enemies scaled with height; `CITY_FACTS` and the score server's `CityRules.Facts` updated
+- [x] Boss sentry guns red (were orange; owner)
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a
