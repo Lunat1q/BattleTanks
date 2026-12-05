@@ -84,6 +84,14 @@ fn run(
         info!("smoke: two unlocks {lead} s before the shot");
         rec.news = vec!["first_blood", "stage_1"];
     }
+    // HUD only: player 2 shown out with this much borrow wait left (the tank stays on the field).
+    let out = std::env::var("BT_OUT").ok().and_then(|v| v.parse::<f32>().ok());
+    if let Some(s) =
+        out.filter(|_| *state.get() == Screen::Stage && shot.t > shot.at - 0.5).and_then(|w| session.slots[1].as_mut().map(|s| (s, w)))
+    {
+        s.0.out = true;
+        s.0.out_wait = s.1;
+    }
     if *state.get() == Screen::Stage && shot.t > shot.at - 0.9 && std::env::var("BT_PAUSE").is_ok() {
         paused.0 = true;
     }

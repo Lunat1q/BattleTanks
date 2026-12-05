@@ -2,9 +2,12 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.7.19 (2026-12-05)
+- Out of tanks in co-op: a countdown and a filling bar show when you can borrow one
+
 ## 0.7.18 (2026-12-04)
-- City Run Harbour (district 7) is 30 % shorter: fewer streets, fortresses, mini-bosses and enemies
-- SETTINGS > CONTROLS: STICK DEAD ZONE for the controller's left stick (raise it if your tank turns by itself)
+- City Run Harbour (district 7) is 30 % shorter: fewer streets, fortresses and enemies
+- SETTINGS > CONTROLS: STICK DEAD ZONE (raise it if your tank turns by itself)
 
 ## 0.7.17 (2026-11-30)
 - HEAVY tanks go down in 3 hits, not 4

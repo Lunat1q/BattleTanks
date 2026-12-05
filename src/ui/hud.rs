@@ -31,7 +31,8 @@ const TRACK_VH: f32 = 44.0;
 const FIELD_VH: f32 = crate::geom::FIELD / VIEW_HEIGHT * 100.0;
 
 pub fn plugin(app: &mut App) {
-    app.add_systems(OnEnter(Screen::Stage), spawn).add_systems(Update, (refresh, refresh_track).run_if(in_state(Screen::Stage)));
+    app.add_systems(OnEnter(Screen::Stage), spawn)
+        .add_systems(Update, (refresh, refresh_track, refresh_borrow).run_if(in_state(Screen::Stage)));
 }
 
 fn player_block(p: &mut ChildSpawnerCommands, i: usize, gfx: &Gfx, session: &Session) {
@@ -51,8 +52,64 @@ fn player_block(p: &mut ChildSpawnerCommands, i: usize, gfx: &Gfx, session: &Ses
             });
             b.spawn((text("", 3.6, INK), Hud::Score(i)));
             b.spawn((text("", 2.8, DIM), Hud::Level(i)));
+            // Space kept even when hidden, so the panel doesn't jump as it comes and goes.
+            b.spawn((Node { width: vh(16), height: vh(0.9), ..default() }, BackgroundColor(Color::NONE), BorrowBar(i))).with_children(
+                |bar| {
+                    bar.spawn((Node { width: percent(0), height: percent(100), ..default() }, BackgroundColor(Color::NONE), BorrowFill(i)));
+                },
+            );
         },
     );
+}
+
+/// The wait for a partner's spare tank: a bar under the out player's line, filling in their colour, gold when ready.
+#[derive(Component)]
+struct BorrowBar(usize);
+#[derive(Component)]
+struct BorrowFill(usize);
+
+/// An out player's line (classic / City Run) and the borrow bar's fill 0..=1; no bar when the partner has no spare.
+fn borrow_status(wait: f32, partner_spare: bool) -> (String, Option<f32>) {
+    match (partner_spare, wait > 0.0) {
+        (false, _) => ("OUT".into(), None),
+        (true, true) => (format!("BORROW IN {}", wait.ceil()), Some(1.0 - wait / crate::rules::BORROW_WAIT)),
+        (true, false) => ("A: BORROW A TANK".into(), Some(1.0)),
+    }
+}
+
+/// The partner has a spare tank `p` could borrow (once the wait is over).
+fn partner_spare(session: &Session, p: usize) -> bool {
+    session.mode != Mode::Versus && session.slots[1 - p].as_ref().is_some_and(|s| s.lives > 0)
+}
+
+/// Ready lines blink gold / white so the moment to press A is hard to miss.
+fn blink_on(t: f32) -> bool {
+    (t * 2.5).fract() < 0.5
+}
+
+fn refresh_borrow(
+    session: Res<Session>,
+    time: Res<Time<Real>>,
+    mut bars: Query<(&mut BackgroundColor, &BorrowBar), Without<BorrowFill>>,
+    mut fills: Query<(&mut Node, &mut BackgroundColor, &BorrowFill), Without<BorrowBar>>,
+) {
+    let fill_of =
+        |p: usize| session.slots[p].as_ref().filter(|s| s.out).and_then(|s| borrow_status(s.out_wait, partner_spare(&session, p)).1);
+    for (mut bg, bar) in &mut bars {
+        bg.set_if_neq(BackgroundColor(if fill_of(bar.0).is_some() { DIM.with_alpha(0.35) } else { Color::NONE }));
+    }
+    for (mut n, mut bg, fill) in &mut fills {
+        let f = fill_of(fill.0).unwrap_or(0.0);
+        n.width = percent(f * 100.0);
+        let color = if f < 1.0 {
+            player_color(fill.0)
+        } else if blink_on(time.elapsed_secs()) {
+            GOLD
+        } else {
+            INK
+        };
+        bg.set_if_neq(BackgroundColor(color));
+    }
 }
 
 fn spawn(mut commands: Commands, gfx: Res<Gfx>, session: Res<Session>) {
@@ -165,22 +222,31 @@ fn refresh_track(
 fn refresh(
     session: Res<Session>,
     run: Option<Res<StageRun>>,
-    mut texts: Query<(&mut Text, &Hud)>,
+    time: Res<Time<Real>>,
+    mut texts: Query<(&mut Text, &mut TextColor, &Hud)>,
     mut icons: Query<(&mut Visibility, &EnemyIcon)>,
 ) {
     let Some(run) = run else { return };
     let versus = session.mode == Mode::Versus;
-    for (mut t, hud) in &mut texts {
+    let blink = blink_on(time.elapsed_secs());
+    for (mut t, mut color, hud) in &mut texts {
         let s = match *hud {
             // VERSUS: unlimited tanks, so the count is of those lost.
             Hud::Lives(i) if versus => session.slots[i].as_ref().map(|s| format!("LOST {}", s.deaths)),
             Hud::Lives(i) => session.slots[i].as_ref().map(|s| format!("x {}", s.lives)),
             Hud::Score(i) => session.slots[i].as_ref().map(|s| format!("{:>7}", s.score)),
-            Hud::Level(i) => session.slots[i].as_ref().map(|s| match s.out {
-                true if versus => format!("BACK IN {}", (s.out_wait + crate::rules::SPAWN_TIME).ceil().max(1.0)),
-                true if session.can_borrow(i) => "A: BORROW A TANK".into(),
-                true => "OUT".into(),
-                false => format!("POWER {}", s.level),
+            Hud::Level(i) => session.slots[i].as_ref().map(|s| {
+                let (line, c) = match s.out {
+                    true if versus => (format!("BACK IN {}", (s.out_wait + crate::rules::SPAWN_TIME).ceil().max(1.0)), INK),
+                    true => match borrow_status(s.out_wait, partner_spare(&session, i)) {
+                        (line, Some(f)) if f >= 1.0 => (line, if blink { GOLD } else { INK }),
+                        (line, Some(_)) => (line, INK),
+                        (line, None) => (line, DIM),
+                    },
+                    false => (format!("POWER {}", s.level), DIM),
+                };
+                color.set_if_neq(TextColor(c));
+                line
             }),
             Hud::Stage => Some(session.stage.to_string()),
             Hud::Hi => Some(if versus { String::new() } else { format!("HI {}", session.hi_score) }),
@@ -203,5 +269,15 @@ mod tests {
         assert_eq!(track_pct(100.0, 400.0), 25.0);
         assert_eq!(track_pct(900.0, 400.0), 100.0, "clamped at the top");
         assert_eq!(track_pct(10.0, 0.0), 0.0);
+    }
+
+    #[test]
+    fn borrow_wait_counts_down_then_says_press_a() {
+        let full = crate::rules::BORROW_WAIT;
+        assert_eq!(borrow_status(full, true), ("BORROW IN 5".into(), Some(0.0)));
+        assert_eq!(borrow_status(full / 2.0, true), ("BORROW IN 3".into(), Some(0.5)));
+        assert_eq!(borrow_status(0.0, true), ("A: BORROW A TANK".into(), Some(1.0)));
+        assert_eq!(borrow_status(-3.0, true), ("A: BORROW A TANK".into(), Some(1.0)));
+        assert_eq!(borrow_status(2.0, false), ("OUT".into(), None), "no spare to give: no countdown");
     }
 }

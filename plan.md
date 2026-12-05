@@ -232,6 +232,11 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [ ] Owner: does a higher dead zone stop the stray turns? If not, it is the diagonal (two axes near equal): add
   hysteresis in `Dir::from_vec`
 
+### M22 — Borrow wait on the HUD (v0.7.19)
+- [x] Out player's line counts down `BORROW IN n` over a filling bar, then `A: BORROW A TANK` blinks gold (owner: the
+  5 s wait was invisible behind `OUT`); smoke `BT_OUT=<secs>`
+- [ ] Owner: readable on the TV / phone?
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a
