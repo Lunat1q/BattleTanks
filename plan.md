@@ -225,6 +225,13 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   reachable cells (owner: a drop between steel and water in district 7)
 - [ ] Owner: feel on the couch
 
+### M21 — Owner's reports (v0.7.18)
+- [x] City Run district 7 (Harbour) 30 % shorter (owner: way too long): height 542 -> 380, bastions 6 -> 4, minis
+  6 -> 4, placed enemies 108 -> 76; `CITY_FACTS` and the score server's `CityRules.Facts` updated
+- [x] SETTINGS > CONTROLS: STICK DEAD ZONE (owner: the stick sometimes turned the tank the wrong way)
+- [ ] Owner: does a higher dead zone stop the stray turns? If not, it is the diagonal (two axes near equal): add
+  hysteresis in `Dir::from_vec`
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

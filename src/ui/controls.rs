@@ -1,7 +1,8 @@
 //! CONTROLS (SETTINGS -> CONTROLS): a tab per device (CONTROLLER, and on hosts with a keyboard KEYS 1 / KEYS 2), a
 //! card with a row per action and its bindings as key caps, then a "+" cap while there is room. A on a cap waits for
 //! the new button or key (5 s; Backspace or a pad's B cancels), A on "+" adds one, X / Delete removes one; RESET puts
-//! the tab back to defaults. Every change saves at once (`controls.txt`).
+//! the tab back to defaults. The CONTROLLER tab also has STICK DEAD ZONE (left / right or A steps it). Every change
+//! saves at once (`controls.txt`).
 
 use super::*;
 use crate::Platform;
@@ -19,7 +20,8 @@ const CAP_LIT: Color = Color::srgb(0.27, 0.23, 0.12);
 const CARD: Color = Color::srgb(0.06, 0.065, 0.08);
 const STEEL: Color = Color::srgb(0.34, 0.37, 0.44);
 
-/// Cursor: `row` 0 = the tabs, 1..=n the tab's actions, n + 1 = RESET / BACK; `col` across that row.
+/// Cursor: `row` 0 = the tabs, 1..=n the tab's actions, then the dead zone row (CONTROLLER only), then RESET / BACK;
+/// `col` across that row.
 #[derive(Resource, Default, Clone, Copy, PartialEq, Hash)]
 struct Cursor {
     tab: usize,
@@ -55,6 +57,16 @@ fn actions(tab: usize) -> Vec<usize> {
     (0..ROWS.len()).filter(|&r| ROWS[r].0 == tab).collect()
 }
 
+/// Rows between the tabs and RESET / BACK: the actions, plus the dead zone on the CONTROLLER tab.
+fn body(tab: usize) -> usize {
+    actions(tab).len() + usize::from(tab == 0)
+}
+
+/// The cursor is on the dead zone row.
+fn on_dead_zone(cur: Cursor) -> bool {
+    cur.tab == 0 && cur.row == body(0)
+}
+
 /// Caps in a row: its bindings, plus "+" while there is room.
 fn caps(controls: &Controls, r: usize) -> usize {
     let n = controls.0[r].len();
@@ -67,6 +79,7 @@ fn width(controls: &Controls, cur: Cursor, tabs: usize) -> usize {
     match cur.row {
         0 => tabs,
         r if r <= acts.len() => caps(controls, acts[r - 1]),
+        r if r <= body(cur.tab) => 1,
         _ => 2,
     }
 }
@@ -138,9 +151,14 @@ fn input(
     let i: Intent = devices.0.iter().map(|(_, i)| *i).fold(Intent::default(), merge);
     let tabs = tabs(&platform);
     let top = if tabs > 1 { 0 } else { 1 };
+    let rows = body(cur.tab);
     match i.nav {
         Some(Dir::Up) if cur.row > top => cur.row -= 1,
-        Some(Dir::Down) if cur.row <= acts.len() => cur.row += 1,
+        Some(Dir::Down) if cur.row <= rows => cur.row += 1,
+        Some(d @ (Dir::Left | Dir::Right)) if on_dead_zone(*cur) => {
+            controls.step_dead_zone(d == Dir::Right);
+            controls::save(&controls);
+        }
         Some(Dir::Left) if cur.col > 0 => cur.col -= 1,
         Some(Dir::Right) => cur.col += 1,
         _ => {}
@@ -158,11 +176,19 @@ fn input(
     if i.confirm {
         if on_cap {
             capture.0 = Some(WAIT);
-        } else if cur.row > acts.len() && cur.col == 0 {
+        } else if on_dead_zone(*cur) {
+            // A steps up and wraps round, like a settings row.
+            if controls.1 >= controls::DEAD_ZONE_MAX {
+                controls.1 = controls::DEAD_ZONE_MIN;
+            } else {
+                controls.step_dead_zone(true);
+            }
+            controls::save(&controls);
+        } else if cur.row > rows && cur.col == 0 {
             controls.reset_group(cur.tab);
             controls::save(&controls);
             sfx.write(Sfx::MenuPick);
-        } else if cur.row > acts.len() {
+        } else if cur.row > rows {
             next.set(Screen::Settings);
         }
     }
@@ -299,9 +325,16 @@ fn draw(
                     }
                 });
             }
+            if cur.tab == 0 {
+                let here = on_dead_zone(*cur);
+                card.spawn(Node { column_gap: vh(1.2), align_items: AlignItems::Center, ..default() }).with_children(|line| {
+                    line.spawn((text("STICK DEAD ZONE", 3.4, if here { GOLD } else { INK }), Node { width: vh(36), ..default() }));
+                    cap(line, &format!("< {}% >", controls.1), INK, here, false);
+                });
+            }
             card.spawn(Node { height: vh(0.8), ..default() });
             card.spawn(Node { column_gap: vh(1.2), justify_content: JustifyContent::Center, ..default() }).with_children(|line| {
-                let bottom = cur.row > acts.len();
+                let bottom = cur.row > body(cur.tab);
                 cap(line, &format!("RESET {}", GROUPS[cur.tab]), INK, bottom && cur.col == 0, false);
                 cap(line, "BACK", INK, bottom && cur.col == 1, false);
             });
@@ -324,6 +357,7 @@ fn draw(
             let (a, x, b) = if platform.keyboard { ("A / Space", "X / Delete", "B / Backspace") } else { ("A", "X", "B") };
             let s = match here {
                 _ if cur.row == 0 => format!("left / right  pick a tab      {b} back"),
+                _ if on_dead_zone(*cur) => format!("left / right  change - raise it if the tank turns by itself      {b} back"),
                 Some(r) if cur.col < controls.0[r].len() => format!("{a} change      {x} remove      {b} back"),
                 Some(_) => format!("{a} add a {thing}      {b} back"),
                 None => format!("{a} pick      {b} back"),

@@ -181,7 +181,9 @@ waits 5 s for the new button or key (Backspace, or a pad's B for keys, cancels; 
 outside a fixed list are ignored), A on "+" adds one, X / Delete removes one (never the last). An input another action
 of the same device has (one keyboard for both layouts) moves over: replacing gives that action the replaced binding,
 adding just takes it, and a change that would leave an action with nothing is refused with a red note. RESET puts
-the tab back to defaults. Menus always confirm with A and go back with B (Backspace on keys), whatever is bound;
+the tab back to defaults. The CONTROLLER tab also has **STICK DEAD ZONE** (15-90 % of full tilt in steps of 5, default
+50 %, `dz=` in `controls.txt`; left/right or A changes it, RESET CONTROLLER restores it): how far the left stick must
+tilt before it moves the tank (owner: a worn stick turned the tank by itself). Remotes and touch keep 50 %. Menus always confirm with A and go back with B (Backspace on keys), whatever is bound;
 keyboard menus confirm with the layout's FIRE. TV remotes and touch controls keep the default buttons (a remap could
 strand them without fire).
 
@@ -226,7 +228,8 @@ before it (no gaps; same rule as classic stages). A host with a cloud copy (`Pla
 none on the exe) syncs it at start and after each new unlock: the higher count wins on both sides, and a cloud that
 can't be read is never written.
 
-- A district is 15 screens tall (district 1) up to ~24 (district 10). Only one field-sized slice is visible: the
+- A district is 15 screens tall (district 1) up to ~24 (district 10); district 7 (Harbour) is cut to 380 rows (~15
+  screens, 4 bastions, 4 mini-bosses, 76 placed enemies; owner: way too long). Only one field-sized slice is visible: the
   `View`. It follows the lead player (kept at 55 % height) but keeps the trailing tank in view with 16 units (one
   tank) of room below it, so a tank in a notch can still back out, and never scrolls back down. Tanks can't leave the view
   (one the view left half outside may still move along or back in); bullets pop at its edges. The view rises at most

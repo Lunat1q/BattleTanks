@@ -71,8 +71,6 @@ pub fn merge(a: Intent, b: Intent) -> Intent {
     }
 }
 
-const STICK_DEAD_ZONE: f32 = 0.5;
-
 /// A gamepad that is really a TV remote (tagged by a host that feeds its own gamepads): it has no Start, so Back
 /// doubles as pause.
 #[derive(Component)]
@@ -121,11 +119,11 @@ fn pad_intent(pad: &Gamepad, remote: bool, touch: bool, controls: &Controls, las
     use GamepadButton::*;
     let dpad = [DPadUp, DPadDown, DPadLeft, DPadRight];
     let dpad_dir = Dir::ALL.into_iter().zip(dpad).find(|&(_, b)| pad.pressed(b)).map(|(d, _)| d);
-    let stick = Dir::from_vec(pad.left_stick(), STICK_DEAD_ZONE);
-    let stick_edge = if stick != *last_stick { stick } else { None };
-    *last_stick = stick;
     let defaults = Controls::default();
     let bound = if remote || touch { &defaults } else { controls };
+    let stick = Dir::from_vec(pad.left_stick(), bound.dead_zone());
+    let stick_edge = if stick != *last_stick { stick } else { None };
+    *last_stick = stick;
     let (fire, start) = (bound.pad(0), bound.pad(1));
     Intent {
         dir: dpad_dir.or(stick),

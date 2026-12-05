@@ -1,5 +1,6 @@
 //! Rebindable controls (SETTINGS -> CONTROLS), saved to `controls.txt` next to `settings.txt`: the pads' FIRE and
-//! PAUSE, and each keyboard layout's moves, FIRE and PAUSE, each with up to `MAX_BINDS` buttons or keys. Menus keep
+//! PAUSE, and each keyboard layout's moves, FIRE and PAUSE, each with up to `MAX_BINDS` buttons or keys, plus the pads'
+//! left-stick dead zone. Menus keep
 //! A / B on a pad and Backspace on the keyboard whatever is bound, so nobody can lock themselves out. Pure apart
 //! from `load` / `save`.
 
@@ -34,31 +35,40 @@ pub const GROUPS: [&str; 3] = ["CONTROLLER", "KEYS 1", "KEYS 2"];
 /// Buttons or keys per action at most (the defaults' longest is 4).
 pub const MAX_BINDS: usize = 4;
 
-/// Bindings per action of `ROWS`, never empty.
+/// Left-stick dead zone in percent of full tilt: default (the old fixed 0.5), range and step on the CONTROLS screen.
+pub const DEAD_ZONE: u8 = 50;
+pub const DEAD_ZONE_MIN: u8 = 15;
+pub const DEAD_ZONE_MAX: u8 = 90;
+pub const DEAD_ZONE_STEP: u8 = 5;
+
+/// Bindings per action of `ROWS` (never empty), then the pads' left-stick dead zone in percent.
 #[derive(Resource, Clone, PartialEq, Eq, Debug, Hash)]
-pub struct Controls(pub Vec<Vec<Bind>>);
+pub struct Controls(pub Vec<Vec<Bind>>, pub u8);
 
 impl Default for Controls {
     fn default() -> Self {
         use Bind::{Key, Pad};
         use GamepadButton::*;
         use KeyCode::*;
-        Controls(vec![
-            vec![Pad(South), Pad(West), Pad(RightTrigger), Pad(RightTrigger2)],
-            vec![Pad(Start)],
-            vec![Key(KeyW)],
-            vec![Key(KeyS)],
-            vec![Key(KeyA)],
-            vec![Key(KeyD)],
-            vec![Key(Space), Key(KeyF)],
-            vec![Key(Escape)],
-            vec![Key(ArrowUp)],
-            vec![Key(ArrowDown)],
-            vec![Key(ArrowLeft)],
-            vec![Key(ArrowRight)],
-            vec![Key(Enter), Key(NumpadEnter), Key(ControlRight), Key(Numpad0)],
-            vec![Key(Escape)],
-        ])
+        Controls(
+            vec![
+                vec![Pad(South), Pad(West), Pad(RightTrigger), Pad(RightTrigger2)],
+                vec![Pad(Start)],
+                vec![Key(KeyW)],
+                vec![Key(KeyS)],
+                vec![Key(KeyA)],
+                vec![Key(KeyD)],
+                vec![Key(Space), Key(KeyF)],
+                vec![Key(Escape)],
+                vec![Key(ArrowUp)],
+                vec![Key(ArrowDown)],
+                vec![Key(ArrowLeft)],
+                vec![Key(ArrowRight)],
+                vec![Key(Enter), Key(NumpadEnter), Key(ControlRight), Key(Numpad0)],
+                vec![Key(Escape)],
+            ],
+            DEAD_ZONE,
+        )
     }
 }
 
@@ -215,6 +225,17 @@ impl Controls {
         Ok(())
     }
 
+    /// Dead zone as a stick length (0..1).
+    pub fn dead_zone(&self) -> f32 {
+        f32::from(self.1) / 100.0
+    }
+
+    /// One step up (`true`) or down, within range.
+    pub fn step_dead_zone(&mut self, up: bool) {
+        let d = if up { self.1.saturating_add(DEAD_ZONE_STEP) } else { self.1.saturating_sub(DEAD_ZONE_STEP) };
+        self.1 = d.clamp(DEAD_ZONE_MIN, DEAD_ZONE_MAX);
+    }
+
     /// Drop binding `i` of action `r`, unless it is the last one.
     pub fn remove(&mut self, r: usize, i: usize) -> Result<(), Refused> {
         if self.0[r].len() <= 1 {
@@ -231,12 +252,19 @@ impl Controls {
         for r in (0..ROWS.len()).filter(|&r| ROWS[r].0 == g) {
             self.0[r] = d.0[r].clone();
         }
+        if g == 0 {
+            self.1 = d.1;
+        }
     }
 
-    /// `row=Word Word` lines; a missing or bad row keeps its default.
+    /// `row=Word Word` lines and `dz=N`; a missing or bad row keeps its default.
     pub fn parse(text: &str) -> Self {
         let mut c = Controls::default();
         for (k, v) in text.lines().filter_map(|l| l.split_once('=')) {
+            if k.trim() == "dz" {
+                c.1 = v.trim().parse().unwrap_or(DEAD_ZONE).clamp(DEAD_ZONE_MIN, DEAD_ZONE_MAX);
+                continue;
+            }
             let mut binds: Vec<Bind> = v.split_whitespace().filter_map(Bind::from_word).collect();
             binds.dedup();
             binds.truncate(MAX_BINDS);
@@ -248,7 +276,9 @@ impl Controls {
     }
 
     pub fn serialize(&self) -> String {
-        self.0.iter().enumerate().map(|(r, b)| format!("{r}={}\n", b.iter().map(|b| b.word()).collect::<Vec<_>>().join(" "))).collect()
+        let rows: String =
+            self.0.iter().enumerate().map(|(r, b)| format!("{r}={}\n", b.iter().map(|b| b.word()).collect::<Vec<_>>().join(" "))).collect();
+        format!("{rows}dz={}\n", self.1)
     }
 }
 
@@ -283,6 +313,22 @@ mod tests {
         assert_eq!(Controls::parse(&c.serialize()), c);
         assert_eq!(Controls::parse("0=Nonsense\n99=KeyW\n1=\n"), Controls::default());
         assert_eq!(Controls::parse("1=Start Start North").0[1], [Pad(Start), Pad(North)], "duplicates dropped");
+    }
+
+    #[test]
+    fn dead_zone_saves_steps_within_range_and_resets_with_the_pad() {
+        let mut c = Controls::default();
+        assert_eq!(c.dead_zone(), 0.5);
+        c.step_dead_zone(true);
+        assert_eq!(Controls::parse(&c.serialize()).1, 55);
+        assert_eq!(Controls::parse("dz=3").1, DEAD_ZONE_MIN);
+        assert_eq!(Controls::parse("dz=junk").1, DEAD_ZONE);
+        (0..20).for_each(|_| c.step_dead_zone(true));
+        assert_eq!(c.1, DEAD_ZONE_MAX);
+        c.reset_group(1);
+        assert_eq!(c.1, DEAD_ZONE_MAX, "keys reset leaves the pad alone");
+        c.reset_group(0);
+        assert_eq!(c.1, DEAD_ZONE);
     }
 
     #[test]
