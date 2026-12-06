@@ -21,7 +21,7 @@ use steps::{HQ_LOST, LOST, NAG, OWN_HQ, PRAISE, STUNNED};
 const LEAD_AT: f32 = 40.0;
 /// At most this many of his enemies at once.
 const MAX_FOES: usize = 4;
-/// Seconds between his enemies, and from the last one to the power-up (they've stopped twinkling by then).
+/// Seconds between his enemies on a step without power-ups.
 const FOE_GAP: f32 = 1.6;
 const PRAISE_TIME: f32 = 1.6;
 const YELL_TIME: f32 = 3.0;
@@ -74,9 +74,10 @@ impl Drill {
         }
     }
 
-    /// The step is under way (false while the recruits still drive up to its station).
-    pub fn begun(&self) -> bool {
-        self.begun
+    /// The recruits still drive up to the step's station. Read off the view, not `begun`: that drops for a frame
+    /// between two steps on one station, which flashed the road arrow and DRIVE ON.
+    pub fn on_the_road(&self, view_bottom: f32) -> bool {
+        view_bottom < STATIONS[STEPS[self.step].at].bottom
     }
 
     fn yell(&mut self, line: &'static str, mood: Mood) {
@@ -200,7 +201,7 @@ fn run(
         return;
     }
     if !d.begun {
-        if view.bottom < station.bottom {
+        if d.on_the_road(view.bottom) {
             return; // still driving up to the station
         }
         d.begun = true;
@@ -233,14 +234,15 @@ fn run(
         Goal::Reach(at) | Goal::Run(at, _) => on(at),
         Goal::Clear(powers, list) => {
             d.spawn_in -= dt;
-            let at = station.foes[d.sent % station.foes.len().max(1)];
-            let free = !tanks.iter().any(|(t, tf)| overlaps(rect_at(at, 16.0), rect_at(tf.translation.xy(), t.size)));
-            if d.sent < list.len() && d.spawn_in <= 0.0 && foes.iter().count() < MAX_FOES && free {
+            // Stations with power-ups only have no enemy spots: never index those.
+            let free = |at: Vec2| !tanks.iter().any(|(t, tf)| overlaps(rect_at(at, 16.0), rect_at(tf.translation.xy(), t.size)));
+            let spot = foe_spot(station, d.sent).filter(|&at| free(at));
+            if let Some(at) = spot.filter(|_| d.sent < list.len() && d.spawn_in <= 0.0 && foes.iter().count() < MAX_FOES) {
                 let bonus = list == &steps::EXAM[..] && d.sent == 2;
                 let e = spawn_enemy(&mut commands, list[d.sent], Rank::Normal, at, bonus, 1, &mut rng);
                 commands.entity(e).insert(Foe);
                 d.sent += 1;
-                d.spawn_in = FOE_GAP;
+                d.spawn_in = foe_gap(powers.is_empty(), d.sent == list.len());
             }
             if d.sent == list.len() && d.spawn_in <= 0.0 && items.is_empty() && d.items < powers.len() {
                 let at = station.items[d.items % station.items.len()];
@@ -274,6 +276,22 @@ fn run(
         d.praise = PRAISE_TIME;
         sfx.write(Sfx::MenuPick);
     }
+}
+
+/// Seconds until the next enemy, or after the last one until the power-up. With a power-up (grenade, clock) they all
+/// come at once and it appears as they stop twinkling, so they're still there to use it on (owner: a gap each and
+/// the first ones were dead before it showed).
+fn foe_gap(no_powers: bool, last: bool) -> f32 {
+    match (no_powers, last) {
+        (true, _) => FOE_GAP,
+        (false, false) => 0.0,
+        (false, true) => rules::SPAWN_TIME,
+    }
+}
+
+/// Where the step's next enemy comes in; `None` on a station without enemy spots.
+fn foe_spot(station: &steps::Station, sent: usize) -> Option<Vec2> {
+    station.foes.get(sent % station.foes.len().max(1)).copied()
 }
 
 fn mark(commands: &mut Commands, at: Vec2) {

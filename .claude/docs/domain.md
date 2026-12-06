@@ -117,14 +117,17 @@ shows DRILL n / 24, the OBJECTIVE and his TEMPER bar (full after 10 outbursts). 
 - **The road** (owner: one reused screen felt thin): each screen is a station. The view follows the recruits up (lead tank 40 units
   above its bottom, City Run's trailing rule, never back down) but stops at the current step's station; the step begins once the
   view is there. Meanwhile the objective says DRIVE ON and a gold arrow bobs at the top of the view.
+- The strip of road the camera shows under the view (it is 224 units tall, the field 208) is covered by a dark margin and
+  the field's edge line: nobody can drive back down there, and under HQ it looked like a gap (owner).
 - **Targets** (owner: the red flag looked sloppy): a glowing gold square (drawn over trees) with a gold arrow bobbing over it;
   any recruit's tank centred on it (within 6 units) meets the goal.
 - Stations and steps (any player can do each): 1 start: two talks (A: CONTINUE), drive to a target, shoot through a full-width
   brick wall to one; 2 go round a steel bar, cross the water at its one gap; 3 hide in the trees, stop on a target on the ice;
   4 pick up a helmet, then run a corridor under three wall guns (turrets, gone after the step) while it lasts; 5 pick up three
   stars, then break into a steel vault; 6 pick up a fourth star, swim to an island; 7 the enemy range: stars taken back, then
-  one enemy each (LIGHT, SCOUT, GUNNER, HEAVY), three LIGHTs and a grenade (it appears once they are all out), two SCOUTs + a
-  LIGHT and a clock; 8 HQ's screen (HQ appears with it, ringed at its bottom middle; before that enemies hunt the recruits): a
+  one enemy each (LIGHT, SCOUT, GUNNER, HEAVY), three LIGHTs and a grenade, two SCOUTs + a LIGHT and a clock (enemies enter
+  at the screen's top corners, then its top middle, away from the recruits; with a grenade / clock all three come at once
+  and it appears as they stop twinkling, so they're still there to use it on: owner); 8 HQ's screen (HQ appears with it, ringed at its bottom middle; before that enemies hunt the recruits): a
   shovel, an extra tank, the final exam: six tanks from the top corners, the third flashes and its drop lands on the screen.
   Power-ups appear one at a time on the station's spots. Each goal met: a short grudging praise, then the next. Last: a
   graduation line by how often he got angry, A: DISMISSED (gold banner) and back to the title.
@@ -512,4 +515,7 @@ same rules, each machine draws it and plays its own sound and rumble.
 | City Run drop landed between steel and water, out of reach without star 3 (owner, district 7) | City Run drops checked only for open ground; districts 3, 5, 7, 10 and stage 13 had sealed land | `levels::flood_pockets` at load + City Run drops on `Reach` cells; `no_land_out_of_reach` tests |
 | BOOT CAMP's right panel jumped up and down nonstop on the talk steps (owner) | the blinking `A: CONTINUE` switched between text and an empty string; an empty line has no height, so the centred column re-laid out on every blink | the line keeps its text, hidden by alpha, no blink |
 | BOOT CAMP's arrow drew under steel and water as a child of the target, though its z was above them | (not chased) the child sprite sorted by a z its parent's didn't reach | one free arrow entity that follows the target |
+| BOOT CAMP crashed silently as the view reached the gun corridor (0.8.1, owner) | the helmet step is a `Clear` step; it looked up an enemy spot on a station with none (index out of bounds) | `foe_spot` returns `None` there; test over every `Clear` step |
+| BOOT CAMP's road arrow flickered at the top middle between steps (owner) | it showed while the step hadn't begun, and `begun` drops for a frame on every step change | `Drill::on_the_road`: read off the view's position, not `begun` |
+| BOOT CAMP's new bottom edge line flickered (owner) | the line and the dark margin under it were two sprites at the same z: their draw order swapped per frame | the line a little in front (`z::TREES + 0.75`) |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

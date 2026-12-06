@@ -92,3 +92,45 @@ fn the_general_talks_in_lines_that_fit_and_ends_by_mood() {
     assert_eq!((d.step, d.anger, d.line().0), (3, 9, STUNNED), "a restart keeps his anger and what he's yelling");
     assert!(on_target(Vec2::new(24.0, 48.0), Vec2::new(24.0, 52.0)) && !on_target(Vec2::new(24.0, 48.0), Vec2::new(24.0, 56.0)));
 }
+
+#[test]
+fn power_up_only_stations_have_no_enemy_spot_and_dont_crash() {
+    // 0.8.1 crashed on the helmet step: station 3 has no enemy spots and `run` indexed them anyway.
+    for (i, step) in STEPS.iter().enumerate() {
+        let s = &STATIONS[step.at];
+        if let Goal::Clear(_, list) = step.goal {
+            for sent in 0..=list.len() {
+                assert_eq!(foe_spot(s, sent).is_some(), !s.foes.is_empty(), "step {i}");
+            }
+        }
+    }
+}
+
+#[test]
+fn a_new_step_on_the_same_station_is_not_on_the_road() {
+    // `begun` drops for a frame between steps; the road arrow / DRIVE ON flashed with it.
+    let mut d = Drill { step: 2, ..default() };
+    let here = STATIONS[STEPS[2].at].bottom;
+    assert!(!d.on_the_road(here));
+    d.restart(3);
+    assert_eq!(STEPS[3].at, STEPS[2].at);
+    assert!(!d.on_the_road(here));
+    d.restart(4);
+    assert!(d.on_the_road(here), "station 1 is a screen up");
+}
+
+#[test]
+fn power_up_enemies_come_together_from_the_top_and_the_power_up_waits_for_them() {
+    // Owner: enemies at mid-height were shot as they appeared, and the grenade / clock came after they were dead.
+    for (i, step) in STEPS.iter().enumerate() {
+        let Goal::Clear(powers, list) = step.goal else { continue };
+        let s = &STATIONS[step.at];
+        assert!(s.foes.iter().all(|p| p.y + 8.0 >= s.bottom + FIELD - 8.0), "step {i}: enemies enter at the top");
+        if !powers.is_empty() && !list.is_empty() {
+            assert!(list.len() <= s.foes.len(), "step {i}: a spot each, so they all come at once");
+        }
+    }
+    assert_eq!(foe_gap(false, false), 0.0);
+    assert_eq!(foe_gap(false, true), rules::SPAWN_TIME);
+    assert_eq!(foe_gap(true, true), FOE_GAP);
+}

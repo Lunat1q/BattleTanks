@@ -257,6 +257,10 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [x] The drill is a road of 8 screens, one station each, the view stops at the step's station (owner: drive from drill to
   drill, a more varied map); new drills: helmet run past wall guns, three stars break a steel vault, a fourth to swim to
   an island; HQ and the exam on the top screen (`Terrain::base_y`, enemies aim at the HQ entity)
+- [x] Owner's reports: crash at the helmet step (no enemy spot on its station), road arrow flicker between steps,
+  enemy range enemies entering at mid-height beside the recruits (now the top corners / middle), grenade and clock
+  appearing after their enemies were dead (now all at once, the power-up as they stop twinkling), the road strip
+  under HQ's screen (a margin covers it)
 - [ ] Owner: try the road on the couch (pace, the gun corridor, co-op)
 
 ## Current state

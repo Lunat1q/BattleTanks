@@ -73,7 +73,9 @@ pub const STATIONS: [Station; 8] = [
     station(3, &[v(104.0, 696.0), v(152.0, 696.0)], &[]),
     station(4, &[v(40.0, 896.0), v(168.0, 896.0)], &[]),
     station(5, &[v(72.0, 1104.0), v(136.0, 1104.0)], &[]),
-    station(6, &[v(88.0, 1320.0), v(120.0, 1320.0)], &[v(24.0, 1352.0), v(184.0, 1352.0)]),
+    // Enemies come in at the top (corners, then the middle), away from the recruits (owner: they were shot as they
+    // appeared at mid-height).
+    station(6, &[v(88.0, 1320.0), v(120.0, 1320.0)], &[v(8.0, 1448.0), v(200.0, 1448.0), v(104.0, 1448.0)]),
     // HQ's screen: the map's top; HQ sits at its bottom middle (`Terrain::base_pos`).
     station(7, &[v(72.0, 1512.0), v(136.0, 1512.0)], &[v(8.0, 1656.0), v(200.0, 1656.0)]),
 ];

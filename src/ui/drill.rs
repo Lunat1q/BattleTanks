@@ -22,6 +22,10 @@ struct Temper;
 /// The arrow bobbing over the target (one target at a time).
 #[derive(Component)]
 struct TargetArrow;
+/// Covers the strip of road the camera shows under the view (224 tall, the field 208): it can't be driven back to,
+/// and under HQ it looked like a gap (owner). `.0` = the field-edge line, else the dark margin.
+#[derive(Component)]
+struct Curtain(bool);
 /// The arrow at the top of the view while the recruits drive on to the next station.
 #[derive(Component)]
 struct RoadArrow;
@@ -42,7 +46,7 @@ const FIELD_VH: f32 = crate::geom::FIELD / VIEW_HEIGHT * 100.0;
 pub fn plugin(app: &mut App) {
     app.init_resource::<Typing>()
         .add_systems(OnEnter(Screen::Stage), spawn)
-        .add_systems(Update, (refresh, targets).run_if(in_state(Screen::Stage)).run_if(resource_exists::<Drill>));
+        .add_systems(Update, (refresh, targets).after(crate::game::Sim).run_if(in_state(Screen::Stage)).run_if(resource_exists::<Drill>));
 }
 
 /// How much of `line` shows after `t` seconds of typing.
@@ -65,6 +69,11 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, mut heads
         RoadArrow,
         DespawnOnExit(Screen::Stage),
     ));
+    for (edge, color) in [(false, Color::srgb(0.035, 0.04, 0.055)), (true, Color::srgb(0.22, 0.25, 0.30))] {
+        let h = if edge { 2.0 } else { 10.0 };
+        let sprite = Sprite { color, custom_size: Some(Vec2::new(crate::geom::FIELD + 4.0, h)), ..default() };
+        commands.spawn((sprite, Transform::default(), Curtain(edge), DespawnOnExit(Screen::Stage)));
+    }
     let panel = || Node {
         flex_grow: 1.0,
         flex_basis: px(0),
@@ -117,6 +126,7 @@ fn refresh(
     time: Res<Time<Real>>,
     drill: Res<Drill>,
     run: Res<StageRun>,
+    view: Res<View>,
     gfx: Res<Gfx>,
     mut typing: ResMut<Typing>,
     mut portrait: Query<(&mut ImageNode, &mut UiTransform), With<Portrait>>,
@@ -144,7 +154,7 @@ fn refresh(
         tf.translation = Val2::new(vh(dx), vh(dy));
     }
     let step = &STEPS[drill.step];
-    let driving = !drill.begun() && run.phase == Phase::Play;
+    let driving = drill.on_the_road(view.bottom) && run.phase == Phase::Play;
     for (mut s, mut color, speech, step_line, task, hint) in &mut texts {
         if speech {
             set_text(&mut s, typed(line, typing.t).to_string());
@@ -181,8 +191,15 @@ fn targets(
     added: Query<Entity, Added<Mark>>,
     mut marks: Query<(&mut Transform, &mut Sprite), (With<Mark>, Without<TargetArrow>, Without<RoadArrow>)>,
     mut arrow: Query<(&mut Transform, &mut Visibility), (With<TargetArrow>, Without<RoadArrow>)>,
-    mut road: Query<(&mut Transform, &mut Visibility), With<RoadArrow>>,
+    mut road: Query<(&mut Transform, &mut Visibility), (With<RoadArrow>, Without<Curtain>)>,
+    mut curtains: Query<(&mut Transform, &Curtain), (Without<Mark>, Without<TargetArrow>, Without<RoadArrow>)>,
 ) {
+    for (mut tf, c) in &mut curtains {
+        // The margin from 10 under the view's bottom, the edge line just under it (as the floor's border) and in front:
+        // at one z the two swapped order every frame and the line flickered.
+        let (y, z) = if c.0 { (1.0, 0.75) } else { (5.0, 0.7) };
+        tf.translation = Vec3::new(crate::geom::FIELD / 2.0, view.bottom - y, z::TREES + z);
+    }
     for e in &added {
         commands.entity(e).insert(Sprite { image: gfx.target.clone(), color: GLOW, custom_size: Some(Vec2::splat(16.0)), ..default() });
     }
@@ -202,7 +219,7 @@ fn targets(
     }
 
     if let Ok((mut tf, mut vis)) = road.single_mut() {
-        let driving = !drill.begun() && run.phase == Phase::Play;
+        let driving = drill.on_the_road(view.bottom) && run.phase == Phase::Play;
         *vis = if driving { Visibility::Visible } else { Visibility::Hidden };
         tf.translation = Vec3::new(crate::geom::FIELD / 2.0, view.top() - 10.0 - bob, z::TREES + 0.6);
     }
