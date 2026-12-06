@@ -78,7 +78,7 @@ fn setup(
         (terrain, Vec::new())
     } else if session.mode == Mode::Drill {
         commands.remove_resource::<super::city::CityRun>();
-        commands.spawn((Base(0), Transform::from_translation(BASE_POS.extend(0.0)), DespawnOnExit(Screen::Stage)));
+        // HQ comes with its screen, the road's last (`drill::run`).
         super::drill::start(&mut commands);
         (levels::drill(), Vec::new())
     } else if session.mode == Mode::Versus {

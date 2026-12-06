@@ -71,6 +71,9 @@ pub struct Gfx {
     pub gold_star: Handle<Image>,
     pub ring: Handle<Image>,
     pub flag: Handle<Image>,
+    /// BOOT CAMP: the square to drive onto and the arrow over it.
+    pub target: Handle<Image>,
+    pub arrow: Handle<Image>,
     /// BOOT CAMP's general, by `drill::Mood` (stern, angry, pleased).
     pub general: [Handle<Image>; 3],
     pub powerups: Vec<Handle<Image>>,
@@ -163,6 +166,8 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         gold_star: add(art_icons::gold_star()),
         ring: add(art_icons::ring()),
         flag: add(art_icons::flag()),
+        target: add(art_icons::target()),
+        arrow: add(art_icons::arrow()),
         general: [Mood::Stern, Mood::Angry, Mood::Pleased].map(|m| add(art_general::general(m))),
         powerups: PowerKind::ALL.iter().map(|&k| add(art_icons::powerup(k))).collect(),
         badges: (0..crate::achieve::LIST.len()).map(|i| [add(art_badges::badge(i, false)), add(art_badges::badge(i, true))]).collect(),

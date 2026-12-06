@@ -162,7 +162,8 @@ pub fn apply(world: &mut World, bytes: &[u8]) -> Option<()> {
     world.resource_mut::<Paused>().0 = paused;
     world.resource_mut::<View>().bottom = bottom;
     world.insert_resource(run);
-    let mut terrain = Terrain { tiles, rows, dirty: Vec::new() };
+    // No BOOT CAMP over LAN, so base 0 is where every other mode has it.
+    let mut terrain = Terrain { tiles, rows, dirty: Vec::new(), base_y: 0 };
     terrain.dirty = terrain.cells().collect(); // the renderer redraws every cell
     world.insert_resource(terrain);
     match city {

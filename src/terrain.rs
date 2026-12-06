@@ -52,6 +52,8 @@ pub struct Terrain {
     pub(crate) rows: usize,
     /// Sub-cells changed since the renderer last looked.
     pub dirty: Vec<(usize, usize)>,
+    /// Sub-cell row where base 0 and its ring start: 0, but BOOT CAMP's HQ sits on its tall map's top screen.
+    pub base_y: usize,
 }
 
 impl Default for Terrain {
@@ -62,7 +64,7 @@ impl Default for Terrain {
 
 impl Terrain {
     pub fn new(rows: usize) -> Self {
-        Terrain { tiles: vec![Tile::Empty; SUBS * rows], rows, dirty: Vec::new() }
+        Terrain { tiles: vec![Tile::Empty; SUBS * rows], rows, dirty: Vec::new(), base_y: 0 }
     }
 
     pub fn rows(&self) -> usize {
@@ -212,10 +214,15 @@ impl Terrain {
         self.set_ring(0, t);
     }
 
-    /// The ring of base `side`: 0 bottom, 1 the VERSUS top base (the bottom ring turned 180 degrees).
+    /// Centre of base 0 (`base_y` up from the classic spot).
+    pub fn base_pos(&self) -> bevy::math::Vec2 {
+        bevy::math::Vec2::new(104.0, self.base_y as f32 * SUB + 8.0)
+    }
+
+    /// The ring of base `side`: 0 bottom (`base_y` up), 1 the VERSUS top base (the bottom ring turned 180 degrees).
     pub fn set_ring(&mut self, side: usize, t: Tile) {
         for (x, y) in Terrain::base_ring() {
-            let (x, y) = if side == 0 { (x, y) } else { (SUBS - 1 - x, SUBS - 1 - y) };
+            let (x, y) = if side == 0 { (x, y + self.base_y) } else { (SUBS - 1 - x, SUBS - 1 - y) };
             self.set(x, y, t);
         }
     }

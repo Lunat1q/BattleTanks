@@ -7,7 +7,7 @@
 //! `BT_PAUSE=1` opens the pause menu and `BT_FLYOUT=<secs>` fakes two unlocks that long before the shot (the achievement stars).
 //! `BT_VERSUS=<map>` starts a VERSUS round on that map (`BT_ARMY=<points>` per army, default 20, 0 = none); `BT_SCREEN=versus` shows a made-up VERSUS results screen,
 //! `versussetup` the VERSUS SETUP screen, `draft` the army draft.
-//! `BT_DRILL=<step>` starts BOOT CAMP at that step (1 = the start; `BT_ANGER=<n>` sets the general's temper); `BT_BOSS=<district>` a bunker boss test
+//! `BT_DRILL=<step>` starts BOOT CAMP at that step, on its station (1 = the start; `BT_ANGER=<n>` sets the general's temper); `BT_BOSS=<district>` a bunker boss test
 //! (`BT_BOSS_TEST=1` also shows the bunker's BOSSES tab: `BT_SCREEN=bunker BT_TAB=3`).
 //! Inert unless `BT_SHOT` is set.
 
@@ -64,6 +64,8 @@ fn run(
     mut progress: ResMut<crate::game::progress::Progress>,
     mut paused: ResMut<crate::game::Paused>,
     drill: Option<ResMut<crate::game::drill::Drill>>,
+    terrain: Option<Res<crate::terrain::Terrain>>,
+    mut tanks: Query<(&crate::game::Tank, &mut Transform)>,
 ) {
     shot.t += time.delta_secs();
     shot.frames += 1;
@@ -94,6 +96,15 @@ fn run(
     }
     if let Some(mut d) = drill.filter(|d| d.step == 0 && shot.drill > 1) {
         d.step = (shot.drill - 1).min(crate::game::drill::STEPS.len() - 1);
+        // On to that step's station: the view and the tanks, at its bottom.
+        use crate::game::drill::{STATIONS, STEPS};
+        view.bottom = STATIONS[STEPS[d.step].at].bottom;
+        for (tank, mut tf) in &mut tanks {
+            if let (crate::game::Team::Player(i), Some(ter)) = (tank.team, terrain.as_deref()) {
+                let at = crate::game::stage::respawn_point(crate::game::stage::PLAYER_SPAWNS[i], view.bottom, ter, None);
+                tf.translation = at.extend(tf.translation.z);
+            }
+        }
         // `BT_ANGER=<n>`: the general's temper (on the last step, 4+ shows his angry face).
         d.anger = std::env::var("BT_ANGER").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
     }

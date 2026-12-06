@@ -48,9 +48,23 @@ const STAGES: &[&str] = &[
     include_str!("../levels/30.txt"),
 ];
 
-/// BOOT CAMP's field (`game::drill`); its `enemies` line is unused, the general sends his own.
+/// BOOT CAMP's tall map (`game::drill`): rows of 26 cells, top first, a whole number of screens; HQ and its ring sit
+/// at the bottom middle of the top screen. Sealed land stays: the general's steel vault and island are meant to be
+/// out of reach until the stars say otherwise.
 pub fn drill() -> Terrain {
-    parse(include_str!("../levels/drill.txt")).unwrap_or_else(|e| panic!("levels/drill.txt: {e}")).0
+    let rows: Vec<Vec<char>> = include_str!("../levels/drill.txt")
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with(';'))
+        .enumerate()
+        .map(|(n, l)| row(l, n))
+        .collect::<Result<_, _>>()
+        .unwrap_or_else(|e| panic!("levels/drill.txt: {e}"));
+    assert!(rows.len().is_multiple_of(CELLS), "levels/drill.txt: {} rows, want whole screens of {CELLS}", rows.len());
+    let mut ter = paint(&rows).unwrap_or_else(|e| panic!("levels/drill.txt: {e}"));
+    ter.base_y = (rows.len() - CELLS) * 2;
+    ter.set_base_ring(Tile::Brick);
+    ter
 }
 
 pub struct Stage {
@@ -115,9 +129,9 @@ pub fn row(line: &str, n: usize) -> Result<Vec<char>, String> {
     }
 }
 
-/// 26 rows of 26 cells (row 0 is the top) as a classic-sized terrain.
+/// Rows of 26 cells (row 0 is the top) as terrain that tall: 26 rows = a classic field.
 pub fn paint(rows: &[Vec<char>]) -> Result<Terrain, String> {
-    let mut ter = Terrain::default();
+    let mut ter = Terrain::new(rows.len() * 2);
     for (r, row) in rows.iter().enumerate() {
         for (c, ch) in row.iter().enumerate() {
             let tile = match ch {
@@ -129,7 +143,7 @@ pub fn paint(rows: &[Vec<char>]) -> Result<Terrain, String> {
                 '-' => Tile::Ice,
                 other => return Err(format!("unknown cell {other:?} at row {}", r + 1)),
             };
-            let (x, y) = (c * 2, (CELLS - 1 - r) * 2);
+            let (x, y) = (c * 2, (rows.len() - 1 - r) * 2);
             for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
                 ter.set(x + dx, y + dy, tile);
             }
@@ -167,7 +181,7 @@ pub fn flood_pockets(ter: &mut Terrain, fits: &[bool], reach: &[bool]) {
 /// A 16x16 tank fits with its bottom-left at 8-unit cell `(x, y)`; `wall(cx, cy, tile)` says which cells it can't enter.
 pub fn fits(ter: &Terrain, x: usize, y: usize, wall: &impl Fn(usize, usize, Tile) -> bool) -> bool {
     let open = |cx: usize, cy: usize| (0..2).all(|dx| (0..2).all(|dy| !wall(cx, cy, ter.get(cx * 2 + dx, cy * 2 + dy))));
-    x < CELLS - 1 && y < CELLS - 1 && (0..2).all(|dx| (0..2).all(|dy| open(x + dx, y + dy)))
+    x < CELLS - 1 && y < ter.rows() / 2 - 1 && (0..2).all(|dx| (0..2).all(|dy| open(x + dx, y + dy)))
 }
 
 /// The four cells next to `(x, y)` (fewer at the field's low edges).
@@ -176,8 +190,9 @@ pub fn neighbours(x: usize, y: usize) -> impl Iterator<Item = (usize, usize)> {
 }
 
 /// Tank-sized breadth-first fill over cells from `from`: steps to each cell (`y * CELLS + x`), `None` where it can't get.
+/// Covers the whole terrain, however tall.
 pub fn steps(ter: &Terrain, from: (usize, usize), wall: impl Fn(usize, usize, Tile) -> bool) -> Vec<Option<u32>> {
-    let mut dist = vec![None; CELLS * CELLS];
+    let mut dist = vec![None; CELLS * (ter.rows() / 2)];
     if !fits(ter, from.0, from.1, &wall) {
         return dist;
     }

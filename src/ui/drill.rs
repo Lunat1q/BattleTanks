@@ -1,10 +1,10 @@
 //! BOOT CAMP's panels in place of the HUD (`game::drill`): the general's portrait and his words typed out on the
-//! left (red and shaking when angry), the drill step, the objective and his temper on the right; the flags on the
-//! field.
+//! left (red and shaking when angry), the drill step, the objective and his temper on the right; on the field the
+//! glowing target with its arrow, and an arrow up the road while the recruits drive on to the next station.
 
 use super::*;
 use crate::game::drill::{Drill, Goal, Mark, Mood, STEPS};
-use crate::game::{Mode, Screen, Session};
+use crate::game::{Mode, Phase, Screen, Session, StageRun, View};
 use crate::gfx::{Gfx, VIEW_HEIGHT, z};
 
 #[derive(Component)]
@@ -19,6 +19,12 @@ struct Task;
 struct Hint;
 #[derive(Component)]
 struct Temper;
+/// The arrow bobbing over the target (one target at a time).
+#[derive(Component)]
+struct TargetArrow;
+/// The arrow at the top of the view while the recruits drive on to the next station.
+#[derive(Component)]
+struct RoadArrow;
 
 /// The line being typed out and how long it has been typing.
 #[derive(Resource, Default)]
@@ -36,7 +42,7 @@ const FIELD_VH: f32 = crate::geom::FIELD / VIEW_HEIGHT * 100.0;
 pub fn plugin(app: &mut App) {
     app.init_resource::<Typing>()
         .add_systems(OnEnter(Screen::Stage), spawn)
-        .add_systems(Update, (refresh, flags).run_if(in_state(Screen::Stage)).run_if(resource_exists::<Drill>));
+        .add_systems(Update, (refresh, targets).run_if(in_state(Screen::Stage)).run_if(resource_exists::<Drill>));
 }
 
 /// How much of `line` shows after `t` seconds of typing.
@@ -50,6 +56,15 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, mut heads
         return;
     }
     *typing = Typing::default();
+    let arrow = || Sprite { image: gfx.arrow.clone(), color: GLOW, custom_size: Some(Vec2::splat(12.0)), ..default() };
+    commands.spawn((arrow(), Transform::default(), Visibility::Hidden, TargetArrow, DespawnOnExit(Screen::Stage)));
+    commands.spawn((
+        arrow(),
+        Transform::from_rotation(Quat::from_rotation_z(std::f32::consts::PI)),
+        Visibility::Hidden,
+        RoadArrow,
+        DespawnOnExit(Screen::Stage),
+    ));
     let panel = || Node {
         flex_grow: 1.0,
         flex_basis: px(0),
@@ -101,6 +116,7 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, mut heads
 fn refresh(
     time: Res<Time<Real>>,
     drill: Res<Drill>,
+    run: Res<StageRun>,
     gfx: Res<Gfx>,
     mut typing: ResMut<Typing>,
     mut portrait: Query<(&mut ImageNode, &mut UiTransform), With<Portrait>>,
@@ -128,6 +144,7 @@ fn refresh(
         tf.translation = Val2::new(vh(dx), vh(dy));
     }
     let step = &STEPS[drill.step];
+    let driving = !drill.begun() && run.phase == Phase::Play;
     for (mut s, mut color, speech, step_line, task, hint) in &mut texts {
         if speech {
             set_text(&mut s, typed(line, typing.t).to_string());
@@ -135,11 +152,13 @@ fn refresh(
         } else if step_line {
             set_text(&mut s, format!("DRILL {} / {}", drill.step + 1, STEPS.len()));
         } else if task {
-            set_text(&mut s, step.task.to_string());
+            set_text(&mut s, if driving { "DRIVE ON".into() } else { step.task.to_string() });
         } else if hint {
-            let blink = (t * 2.5).fract() < 0.6;
-            let show = step.goal == Goal::Talk && typed(line, typing.t).len() == line.len() && blink;
-            set_text(&mut s, if show { "A: CONTINUE".into() } else { String::new() });
+            // Always there, shown or not by its alpha: an empty line has no height, so the centred panel jumped
+            // up and down with every blink (owner).
+            set_text(&mut s, "A: CONTINUE".into());
+            let show = step.goal == Goal::Talk && typed(line, typing.t).len() == line.len();
+            color.0 = INK.with_alpha(if show { 0.75 + 0.25 * (t * 4.0).sin() } else { 0.0 });
         }
     }
     if let Ok(mut n) = temper.single_mut() {
@@ -147,21 +166,45 @@ fn refresh(
     }
 }
 
-/// The flag to drive onto: drawn where the step put it, bobbing so it's hard to miss.
-fn flags(
+/// Gold, past 1.0 so it blooms where the host has bloom.
+const GLOW: Color = Color::srgb(1.6, 1.25, 0.35);
+
+/// The target: a glowing square (over trees too, so the tree step's shows) with an arrow bobbing over it; the road
+/// arrow at the top of the view while the step waits for its station.
+fn targets(
     mut commands: Commands,
     gfx: Res<Gfx>,
     time: Res<Time>,
+    drill: Res<Drill>,
+    run: Res<StageRun>,
+    view: Res<View>,
     added: Query<Entity, Added<Mark>>,
-    mut all: Query<&mut Transform, With<Mark>>,
+    mut marks: Query<(&mut Transform, &mut Sprite), (With<Mark>, Without<TargetArrow>, Without<RoadArrow>)>,
+    mut arrow: Query<(&mut Transform, &mut Visibility), (With<TargetArrow>, Without<RoadArrow>)>,
+    mut road: Query<(&mut Transform, &mut Visibility), With<RoadArrow>>,
 ) {
     for e in &added {
-        commands.entity(e).insert(Sprite { image: gfx.flag.clone(), custom_size: Some(Vec2::splat(16.0)), ..default() });
+        commands.entity(e).insert(Sprite { image: gfx.target.clone(), color: GLOW, custom_size: Some(Vec2::splat(16.0)), ..default() });
     }
-    let s = 1.0 + 0.12 * (time.elapsed_secs() * 6.0).sin();
-    for mut tf in &mut all {
-        tf.translation.z = z::POWERUP;
-        tf.scale = Vec3::splat(s);
+    let t = time.elapsed_secs();
+    let k = 0.5 + 0.5 * (t * 5.0).sin();
+    let glow = Color::srgb(1.0 + 0.9 * k, 0.75 + 0.7 * k, 0.15 + 0.3 * k);
+    let bob = (t * 6.0).sin().abs() * 3.0;
+    let mut over = None;
+    for (mut tf, mut sprite) in &mut marks {
+        tf.translation.z = z::TREES + 0.5;
+        sprite.color = glow;
+        over = Some(tf.translation + Vec3::new(0.0, 15.0 + bob, 0.1));
+    }
+    if let Ok((mut tf, mut vis)) = arrow.single_mut() {
+        *vis = if over.is_some() { Visibility::Visible } else { Visibility::Hidden };
+        tf.translation = over.unwrap_or(tf.translation);
+    }
+
+    if let Ok((mut tf, mut vis)) = road.single_mut() {
+        let driving = !drill.begun() && run.phase == Phase::Play;
+        *vis = if driving { Visibility::Visible } else { Visibility::Hidden };
+        tf.translation = Vec3::new(crate::geom::FIELD / 2.0, view.top() - 10.0 - bob, z::TREES + 0.6);
     }
 }
 

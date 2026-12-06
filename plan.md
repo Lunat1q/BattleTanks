@@ -252,6 +252,13 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [ ] Owner: try BOOT CAMP on the couch (wording, pace, the field)
 - [ ] Owner: boss tests with two players (difficulty per district)
 
+### M25 — BOOT CAMP road (v0.8.1)
+- [x] Owner's reports: `A: CONTINUE` made the right panel jump (fixed); glowing target square + arrow instead of the red flag
+- [x] The drill is a road of 8 screens, one station each, the view stops at the step's station (owner: drive from drill to
+  drill, a more varied map); new drills: helmet run past wall guns, three stars break a steel vault, a fourth to swim to
+  an island; HQ and the exam on the top screen (`Terrain::base_y`, enemies aim at the HQ entity)
+- [ ] Owner: try the road on the couch (pace, the gun corridor, co-op)
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

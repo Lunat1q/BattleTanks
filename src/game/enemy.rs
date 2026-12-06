@@ -66,13 +66,15 @@ pub fn think(
     time: Res<Time>,
     run: Res<StageRun>,
     session: Res<Session>,
-    base: Query<(), With<Base>>,
+    base: Query<&Transform, (With<Base>, Without<Tank>)>,
     mut rng: ResMut<Rng>,
     players: Query<(&Transform, &Tank), (Without<Enemy>, Without<Spawning>)>,
     mut enemies: Query<(&Transform, &mut Tank, &mut Gun, &mut Enemy), Without<Spawning>>,
     ids: Ids,
 ) {
     let dt = time.delta_secs();
+    // Classic has one base (BOOT CAMP's sits on its top screen); VERSUS NPCs aim at theirs below, City Run has none.
+    let base_at = base.iter().next().map(|tf| tf.translation.xy());
     // Spawn order: on a tie for nearest (an enemy halfway between the two players) the first one wins.
     let player_pos: Vec<Vec2> = players
         .iter()
@@ -125,9 +127,9 @@ pub fn think(
                     (near.filter(|_| rng.chance(0.4)).unwrap_or(base), side == 0)
                 }
                 // Mostly the base; sometimes the nearest player. No base (City Run): always the players.
-                _ => match nearest {
-                    Some(p) if base.is_empty() || rng.chance(0.35) => (p, false),
-                    _ => (BASE_POS, false),
+                _ => match (nearest, base_at) {
+                    (Some(p), b) if b.is_none() || rng.chance(0.35) => (p, false),
+                    (_, b) => (b.unwrap_or(BASE_POS), false),
                 },
             };
             let roll = rng.f32();

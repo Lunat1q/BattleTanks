@@ -1,4 +1,4 @@
-//! Small art: bullets, particles, spawn sparkle, shield bubble, power-up icons, HUD flag.
+//! Small art: bullets, particles, spawn sparkle, shield bubble, power-up icons, HUD flag, BOOT CAMP target + arrow.
 
 use super::canvas::*;
 use crate::rules::PowerKind;
@@ -79,6 +79,22 @@ pub fn flag() -> Image {
     c.outlined(|p| sd_box(p, Vec2::new(-4.5, 0.0), Vec2::new(0.6, 7.0)), 0.3, |_| gray(0.85));
     let cloth = [Vec2::new(-3.9, 6.5), Vec2::new(6.0, 3.2), Vec2::new(-3.9, -0.2)];
     c.outlined(|p| sd_poly(p, &cloth), 0.3, |p| mix(rgb(0.95, 0.35, 0.25), rgb(0.75, 0.15, 0.12), (p.x + 4.0) / 10.0));
+    c.into_image()
+}
+
+/// BOOT CAMP's target: a white square frame over a soft fill, tinted (HDR) by the sprite so it glows.
+pub fn target() -> Image {
+    let mut c = Canvas::new(16.0, 16.0, 8.0);
+    c.paint(|p| sd_rbox(p, Vec2::ZERO, Vec2::splat(6.5), 1.5), |p| alpha(gray(1.0), 0.15 + 0.25 * (p.abs().max_element() / 6.5).powi(2)));
+    c.paint(|p| sd_rbox(p, Vec2::ZERO, Vec2::splat(7.6), 2.0).max(-sd_rbox(p, Vec2::ZERO, Vec2::splat(5.9), 1.2)), |_| gray(1.0));
+    c.into_image()
+}
+
+/// Arrow pointing down, white with a dark outline (tinted by the sprite; turned round to point up).
+pub fn arrow() -> Image {
+    let mut c = Canvas::new(12.0, 12.0, 8.0);
+    let head = [Vec2::new(-4.8, 0.0), Vec2::new(4.8, 0.0), Vec2::new(0.0, -5.0)];
+    c.outlined(|p| sd_poly(p, &head).min(sd_box(p, Vec2::new(0.0, 2.6), Vec2::new(1.8, 2.8))), 0.6, |_| gray(1.0));
     c.into_image()
 }
 

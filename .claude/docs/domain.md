@@ -110,22 +110,35 @@ brick heading reads over bricks.
 - Under the menu: the local hi score and the controls. The pad line is always shown; the keys line only with
   `Platform::keyboard`.
 
-## BOOT CAMP (`game/drill.rs`, `ui/drill.rs`, `levels/drill.txt`)
+## BOOT CAMP (`game/drill/`, `ui/drill.rs`, `levels/drill.txt`)
 PLAY -> BOOT CAMP (first card until finished, then the RERUN BOOT CAMP line; offline only), one or two players. General Boomsworth (pixel
-portrait, left panel) drills the recruits on one fixed field; his words type out in a box under him, the right panel
-shows DRILL n / 20, the OBJECTIVE and his TEMPER bar (full after 10 outbursts). No HUD, no lives: tanks never run out.
-Steps (any player can do each): two talks (A: CONTINUE), then drive onto a red flag: first one in the left lane, one
-behind a brick wall (fire), one past a steel block (go round), across the water at its gap, inside the trees, and at
-the foot of the ice. Then power-ups appear above HQ one at a time to pick up: star, helmet, tank, shovel. Then one
-enemy each to destroy: LIGHT, SCOUT, GUNNER, HEAVY; three LIGHTs and a grenade (it appears once they are all out),
-two SCOUTs + a LIGHT and a clock; the final exam: six tanks at HQ, the third flashes and drops a power-up. Each goal
-met: a short grudging praise, then the next. Last: a graduation line by how often he got angry, A: DISMISSED (gold
-banner) and back to the title.
+portrait, left panel) drills the recruits up a road of eight screens to HQ; his words type out in a box under him, the right panel
+shows DRILL n / 24, the OBJECTIVE and his TEMPER bar (full after 10 outbursts). No HUD, no lives: tanks never run out.
+- **The road** (owner: one reused screen felt thin): each screen is a station. The view follows the recruits up (lead tank 40 units
+  above its bottom, City Run's trailing rule, never back down) but stops at the current step's station; the step begins once the
+  view is there. Meanwhile the objective says DRIVE ON and a gold arrow bobs at the top of the view.
+- **Targets** (owner: the red flag looked sloppy): a glowing gold square (drawn over trees) with a gold arrow bobbing over it;
+  any recruit's tank centred on it (within 6 units) meets the goal.
+- Stations and steps (any player can do each): 1 start: two talks (A: CONTINUE), drive to a target, shoot through a full-width
+  brick wall to one; 2 go round a steel bar, cross the water at its one gap; 3 hide in the trees, stop on a target on the ice;
+  4 pick up a helmet, then run a corridor under three wall guns (turrets, gone after the step) while it lasts; 5 pick up three
+  stars, then break into a steel vault; 6 pick up a fourth star, swim to an island; 7 the enemy range: stars taken back, then
+  one enemy each (LIGHT, SCOUT, GUNNER, HEAVY), three LIGHTs and a grenade (it appears once they are all out), two SCOUTs + a
+  LIGHT and a clock; 8 HQ's screen (HQ appears with it, ringed at its bottom middle; before that enemies hunt the recruits): a
+  shovel, an extra tank, the final exam: six tanks from the top corners, the third flashes and its drop lands on the screen.
+  Power-ups appear one at a time on the station's spots. Each goal met: a short grudging praise, then the next. Last: a
+  graduation line by how often he got angry, A: DISMISSED (gold banner) and back to the title.
+- **Stars**: the vault step keeps every recruit at 3 stars or more, the island step at 4 (a lost tank, or the partner who didn't
+  pick them up, gets them back; nobody is left behind). The enemy range takes them back to 0 when its first step begins; by
+  then every tank is on that screen, past the vault and the island (tested).
 - He gets angry (red face, shouting, steam, shaking; his line in red; temper +1) when a tank is lost, a player
   stuns the partner, or HQ falls; HQ falling (enemy or a recruit's own shell) rebuilds HQ and starts the step over.
   After 40 s on one step he grumbles once (no temper).
 - A practice run (`Session::practice`): no hi score, stage log, world board, achievements or unlocks. Finishing it
   sets `Progress::drill` (saved, synced), which opens the other modes.
+- Map rule (tested, `game/drill/tests.rs`): every target, power-up and enemy spot lies on its station's screen on open ground;
+  plain targets are reachable with bricks shot through, the vault only by breaking steel and the island only by swimming
+  (neither without); the brick target can't be reached without shooting. The loader rings HQ and floods nothing.
 
 ## Classic stage select (`ui/stages.rs`, `game/progress.rs`, ADR 0018)
 PLAY → CLASSIC → a 6 × 5 grid of stage tiles, each showing its map in miniature with the stage number. Cleared tiles have a
@@ -497,4 +510,6 @@ same rules, each machine draws it and plays its own sound and rumble.
 | LAN: a few resyncs a minute in every mode, no player at fault; dumps showed one machine starting play a tick later | `advance_phase` (Intro → Play) and the pause menu were unordered against `Sim`, whose run condition reads the phase and the pause | `StageFlow` set, ordered before `Sim`; LAN smoke now 360 hash checks, no resync |
 | City Run: enemies appeared behind a shut fortress wall and shot players through a turret's notch (owner) | placed enemies woke on being in view, reinforcements dropped at the view top past the wall, enemy shells passed through enemies | `CityRun::shut_wall`: placed enemies above it wait, no drops while it is in view; turrets stop enemy shells (`combat::shields`) |
 | City Run drop landed between steel and water, out of reach without star 3 (owner, district 7) | City Run drops checked only for open ground; districts 3, 5, 7, 10 and stage 13 had sealed land | `levels::flood_pockets` at load + City Run drops on `Reach` cells; `no_land_out_of_reach` tests |
+| BOOT CAMP's right panel jumped up and down nonstop on the talk steps (owner) | the blinking `A: CONTINUE` switched between text and an empty string; an empty line has no height, so the centred column re-laid out on every blink | the line keeps its text, hidden by alpha, no blink |
+| BOOT CAMP's arrow drew under steel and water as a child of the target, though its z was above them | (not chased) the child sprite sorted by a z its parent's didn't reach | one free arrow entity that follows the target |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |
