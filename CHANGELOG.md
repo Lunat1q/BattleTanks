@@ -2,6 +2,12 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.8.2 (2026-12-06)
+- New achievements for BOOT CAMP: Basic Training, and Teacher's Pet for a calm general
+- BOOT CAMP: enemies enter up top; grenade and clock come while they're still around
+- Fixed: BOOT CAMP crashed at the helmet drill
+- Fixed: the road arrow flickered between drills; no more gap under HQ
+
 ## 0.8.1 (2026-12-06)
 - BOOT CAMP is a road now: drive up from drill to drill, eight screens to HQ
 - New drills: a helmet run past guns, three stars to break steel, four to swim

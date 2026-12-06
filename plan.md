@@ -261,6 +261,7 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   enemy range enemies entering at mid-height beside the recruits (now the top corners / middle), grenade and clock
   appearing after their enemies were dead (now all at once, the power-up as they stop twinkling), the road strip
   under HQ's screen (a margin covers it)
+- [x] 0.8.2: achievements Basic Training + Teacher's Pet (BOOT CAMP, unlocked at its last A; Play: published)
 - [ ] Owner: try the road on the couch (pace, the gun corridor, co-op)
 
 ## Current state
