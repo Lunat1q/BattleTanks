@@ -1,4 +1,4 @@
-//! The 56 achievements (`.claude/docs/achievements.md`). `key` is permanent: it names the host's id and the line in
+//! The 58 achievements (`.claude/docs/achievements.md`). `key` is permanent: it names the host's id and the line in
 //! `achievements.txt`, and Play Games can't delete a published one.
 
 pub struct Ach {
@@ -9,7 +9,7 @@ pub struct Ach {
     pub hidden: bool,
     /// Counter target; 0 = unlocks once.
     pub steps: u32,
-    /// Play Games points (multiples of 5, 950 in all).
+    /// Play Games points (multiples of 5, 970 in all).
     pub pts: u32,
 }
 
@@ -24,7 +24,18 @@ const M: &str = "City Run: more";
 const K: &str = "Kills, streaks, score, power-ups";
 const F: &str = "Just for fun";
 
-pub const LIST: [Ach; 56] = [
+pub const LIST: [Ach; 58] = [
+    // BOOT CAMP is a practice run the tracker skips: `drill::run` unlocks these at its last A (`drill::medals`).
+    a(C, "boot_camp", "Basic Training", "Graduate from General Boomsworth's BOOT CAMP.", false, 0, 5),
+    a(
+        C,
+        "boot_camp_flawless",
+        "Teacher's Pet",
+        "Finish BOOT CAMP without making the general angry once: no tank lost, no partner stunned, HQ standing.",
+        false,
+        0,
+        15,
+    ),
     a(C, "first_blood", "First Blood", "Destroy your first enemy tank.", false, 0, 5),
     a(C, "stage_1", "Rookie", "Clear stage 1.", false, 0, 5),
     a(C, "stage_10", "Veteran", "Clear stage 10.", false, 0, 10),
@@ -133,6 +144,6 @@ mod tests {
             assert!(x.pts > 0 && x.pts % 5 == 0, "{}", x.key);
             assert!(TABS.iter().any(|t| t.0 == x.group), "{}", x.key);
         }
-        assert_eq!(total_pts(), 950, "Play Games allows 1000 per game");
+        assert_eq!(total_pts(), 970, "Play Games allows 1000 per game");
     }
 }

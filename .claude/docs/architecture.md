@@ -22,7 +22,7 @@ src/
   achieve/            # achievements (ADR 0017), only with Platform::achieve
     mod.rs            # Record (done keys + counters) <-> achievements.txt, merge; track (Feat -> Tracker) after Sim;
                       # mirror off the stage: save, Platform::achieve on a worker thread, cloud sync after an unlock
-    list.rs           # the 56 entries: key, group, name, description, hidden, steps, points; TABS          [pure]
+    list.rs           # the 58 entries: key, group, name, description, hidden, steps, points; TABS          [pure]
     tracker.rs        # Feat messages (written by the sim) + Tracker: per-run / per-stage counters, local slots only [pure]
   geom.rs             # units (SUB 4, CELL 8, TILE 16, FIELD 208), Dir, rect overlap, grid snap  [pure]
   rng.rs              # xorshift64* Resource: below/range/chance/pick/shuffle                     [pure]

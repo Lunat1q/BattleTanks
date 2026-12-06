@@ -166,6 +166,23 @@ pub fn draw(key: &str, c: &mut Canvas) -> &'static str {
             c.paint(|p| sd_poly(p, &head), flat(cyan));
             "31"
         }
+        "boot_camp" => {
+            // Three gold sergeant's chevrons.
+            for (i, y) in [7.0, 1.0, -5.0].into_iter().enumerate() {
+                let w = 9.5 - i as f32 * 0.5;
+                let chev = move |p: Vec2| sd_seg(p, v(-w, y - 5.0), v(0.0, y), 1.8).min(sd_seg(p, v(w, y - 5.0), v(0.0, y), 1.8));
+                c.paint(chev, toon(GOLD, v(0.0, y - 2.0), 5.0));
+            }
+            ""
+        }
+        "boot_camp_flawless" => {
+            // A medal: red and white ribbon, gold disc with a star.
+            c.paint(|p| sd_poly(p, &[v(-7.0, 13.0), v(-1.0, 13.0), v(3.0, 2.0), v(-3.0, 2.0)]), toon(RED, v(-3.0, 8.0), 4.0));
+            c.paint(|p| sd_poly(p, &[v(7.0, 13.0), v(1.0, 13.0), v(-3.0, 2.0), v(3.0, 2.0)]), toon(WHITE, v(3.0, 8.0), 4.0));
+            c.paint(|p| sd_circle(p, v(0.0, -4.0), 8.0), toon(GOLD, v(0.0, -4.0), 8.0));
+            star5(c, v(0.0, -4.0), 5.0, rgb(1.0, 0.95, 0.7));
+            ""
+        }
         "flawless" => {
             shield(c, v(0.0, 1.0), 9.0, STEEL);
             star5(c, v(0.0, 3.0), 4.5, GOLD);

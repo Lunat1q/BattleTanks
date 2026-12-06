@@ -14,7 +14,7 @@ use crate::geom::{overlaps, rect_at};
 use crate::rng::Rng;
 use crate::rules::{EnemyKind, Rank};
 use crate::terrain::{Terrain, Tile};
-pub use steps::{Goal, STATIONS, STEPS, Stars, graduation};
+pub use steps::{Goal, STATIONS, STEPS, Stars, graduation, medals};
 use steps::{HQ_LOST, LOST, NAG, OWN_HQ, PRAISE, STUNNED};
 
 /// Where the view keeps the lead recruit: low, so the next station shows up ahead.
@@ -142,7 +142,13 @@ fn run(
     (marks, items, foes): (Query<Entity, With<Mark>>, Query<Entity, With<Item>>, Query<Entity, With<Foe>>),
     mut rng: ResMut<Rng>,
     mut sfx: MessageWriter<Sfx>,
-    (mut progress, mut pull): (ResMut<super::progress::Progress>, ResMut<super::cloud::Pull>),
+    (mut progress, mut pull, mut rec, platform, settings): (
+        ResMut<super::progress::Progress>,
+        ResMut<super::cloud::Pull>,
+        ResMut<crate::achieve::Record>,
+        Res<crate::Platform>,
+        Res<crate::settings::Settings>,
+    ),
 ) {
     if run.phase != Phase::Play {
         return;
@@ -268,6 +274,12 @@ fn run(
             progress.drill = true;
             progress.save_local();
             pull.want = true;
+        }
+        // Hosts with achievements; EASY MODE earns none, as everywhere. `achieve::mirror` tells the host off the stage.
+        if platform.achieve.is_some() && !settings.easy_mode {
+            for key in medals(d.anger) {
+                rec.unlock(key);
+            }
         }
     } else if step.goal == Goal::Talk {
         d.restart(d.step + 1);

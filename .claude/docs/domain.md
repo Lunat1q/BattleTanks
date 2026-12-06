@@ -137,8 +137,9 @@ shows DRILL n / 24, the OBJECTIVE and his TEMPER bar (full after 10 outbursts). 
 - He gets angry (red face, shouting, steam, shaking; his line in red; temper +1) when a tank is lost, a player
   stuns the partner, or HQ falls; HQ falling (enemy or a recruit's own shell) rebuilds HQ and starts the step over.
   After 40 s on one step he grumbles once (no temper).
-- A practice run (`Session::practice`): no hi score, stage log, world board, achievements or unlocks. Finishing it
-  sets `Progress::drill` (saved, synced), which opens the other modes.
+- A practice run (`Session::practice`): no hi score, stage log, world board or unlocks, and the tracker counts nothing.
+  Finishing it sets `Progress::drill` (saved, synced), which opens the other modes, and (hosts with achievements, not in
+  EASY MODE) unlocks Basic Training, plus Teacher's Pet with the temper bar empty (owner).
 - Map rule (tested, `game/drill/tests.rs`): every target, power-up and enemy spot lies on its station's screen on open ground;
   plain targets are reachable with bricks shot through, the vault only by breaking steel and the island only by swimming
   (neither without); the brick target can't be reached without shooting. The loader rings HQ and floods nothing.
@@ -416,7 +417,7 @@ play over it.
 
 ## Achievements (`achieve/`, `ui/achievements.rs`, ADR 0017; list and rules in `achievements.md`)
 Only on hosts with `Platform::achieve` (Android: Play Games); the exe has none (no tracking, no menu).
-- 56 entries in six groups. Counters (kills, HEAVY kills, bosses, turrets, cancelled shells) show `n / target`;
+- 58 entries in six groups. Counters (kills, HEAVY kills, bosses, turrets, cancelled shells) show `n / target`;
   hidden ones show `???` until unlocked. Only this device's players count: on a couch both slots, over LAN only
   this machine's. A streak (kills since the last lost tank) and "in one run" counts end with the run: a classic run
   from the title, or one district try. "Without losing a tank" needs the player still in at the clear.
@@ -431,7 +432,7 @@ Only on hosts with `Platform::achieve` (Android: Play Games); the exe has none (
 - **In a stage**, each unlock sends a pixel-art gold star in from the screen's side onto the dark margin beside the
   field (right first, then left; more pairs a little lower, then higher); it swells, then bursts into gold pixel cubes
   with a chime. The run summary still comes after the stage.
-- Title → ACHIEVEMENTS: points earned (of 950) and `N / 56`; a tab per group with its count (CLASSIC, DUO, CITY,
+- Title → ACHIEVEMENTS: points earned (of 970) and `N / 58`; a tab per group with its count (CLASSIC, DUO, CITY,
   CITY+, COMBAT, FUN); 7 rows per page, each with the badge, name, description and points (gold gem). Unlocked rows
   are gold with a gold edge; counters still running show `n / target` and a progress bar; hidden ones `???`.
   Left/right tab, up/down scroll (scrollbar on the right), B back.

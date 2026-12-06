@@ -188,6 +188,11 @@ pub const NAG: [&str; 2] = ["I'M NOT GETTING ANY YOUNGER, RECRUIT!", "ANY DAY NO
 pub const PRAISE: [&str; 6] =
     ["ADEQUATE.", "FINE. NEXT!", "HMPF. LUCKY.", "DON'T LET IT GO TO YOUR HEAD.", "THAT'LL DO.", "ACCEPTABLE. BARELY."];
 
+/// Achievements for finishing, by how many times he got angry.
+pub fn medals(anger: u32) -> &'static [&'static str] {
+    if anger == 0 { &["boot_camp", "boot_camp_flawless"] } else { &["boot_camp"] }
+}
+
 /// His last words, by how many times he got angry.
 pub fn graduation(anger: u32) -> &'static str {
     match anger {

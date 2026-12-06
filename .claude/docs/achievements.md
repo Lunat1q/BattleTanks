@@ -1,6 +1,6 @@
 # Achievements (ADR 0017, `src/achieve/`)
 
-56 achievements, 950 points (Play Games caps a game at 1000; points are multiples of 5). `key` is stable: it names
+58 achievements, 970 points (Play Games caps a game at 1000; points are multiples of 5). `key` is stable: it names
 the host's id (on Android `R.string.achievement_<key>`) and the line in `achievements.txt`, so never rename one.
 Counters show progress (`steps`); the rest unlock once. Hidden ones show as `???` until unlocked.
 
@@ -16,6 +16,8 @@ Common rules:
 ## Classic
 | key | Name | Description | Hidden | Steps | Pts |
 |---|---|---|---|---|---|
+| `boot_camp` | Basic Training | Graduate from General Boomsworth's BOOT CAMP. | | | 5 |
+| `boot_camp_flawless` | Teacher's Pet | Finish BOOT CAMP without making the general angry once: no tank lost, no partner stunned, HQ standing. | | | 15 |
 | `first_blood` | First Blood | Destroy your first enemy tank. | | | 5 |
 | `stage_1` | Rookie | Clear stage 1. | | | 5 |
 | `stage_10` | Veteran | Clear stage 10. | | | 10 |

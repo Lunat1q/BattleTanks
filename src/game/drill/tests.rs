@@ -78,6 +78,13 @@ fn stars_go_only_once_everyone_is_past_the_steel_and_water() {
 }
 
 #[test]
+fn finishing_earns_basic_training_and_a_calm_general_teachers_pet() {
+    assert_eq!(medals(0), ["boot_camp", "boot_camp_flawless"]);
+    assert_eq!(medals(1), ["boot_camp"]);
+    assert!(medals(0).iter().all(|k| crate::achieve::list::find(k).is_some()));
+}
+
+#[test]
 fn the_general_talks_in_lines_that_fit_and_ends_by_mood() {
     assert!(STEPS.iter().all(|s| s.say.len() <= 90 && s.task.len() <= 26), "lines fit the panels");
     assert_eq!(STEPS.last().unwrap().goal, Goal::Talk);
