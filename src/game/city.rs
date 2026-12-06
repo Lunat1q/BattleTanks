@@ -85,9 +85,10 @@ pub fn plugin(app: &mut App) {
 }
 
 /// Builds district `session.stage`: resets lives and power (every district starts fresh), fills the stashes,
-/// returns its terrain.
-pub fn setup(commands: &mut Commands, session: &mut Session) -> Terrain {
-    let d = city_map::load(session.stage);
+/// returns its terrain and the view's bottom (0, or the boss arena's for a bunker boss test: `session.practice`).
+pub fn setup(commands: &mut Commands, session: &mut Session) -> (Terrain, f32) {
+    let mut d = city_map::load(session.stage);
+    let bottom = if session.practice { city_map::arena(&mut d) } else { 0.0 };
     commands.insert_resource(Reach::new(&d));
     let mut guards = vec![0; d.gates.len()];
     for b in d.spawns.iter().filter_map(|s| s.bastion) {
@@ -114,7 +115,7 @@ pub fn setup(commands: &mut Commands, session: &mut Session) -> Terrain {
         slot.level = 0;
         slot.out = false;
     }
-    d.terrain
+    (d.terrain, bottom)
 }
 
 /// Room the view keeps below the trailing tank, so a tank tucked into a notch can still back out of it; the view

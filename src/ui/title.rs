@@ -17,9 +17,10 @@ pub(crate) struct TitleMenu {
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-enum Key {
+pub(super) enum Key {
     Go(Dir),
     A,
+    B,
 }
 
 /// Road safety for tanks: look left, right, left again, cross (up, up), honk (A). D-pad and A only, so a TV remote
@@ -27,13 +28,14 @@ enum Key {
 /// on the title (left/right do nothing, up moves the cursor) and the A that finishes it doesn't join or pick.
 const COMBO: [Key; 6] = [Key::Go(Dir::Left), Key::Go(Dir::Right), Key::Go(Dir::Left), Key::Go(Dir::Up), Key::Go(Dir::Up), Key::A];
 
-/// Remembers `k`; true when the last presses spell `COMBO`.
-fn combo(keys: &mut Vec<Key>, k: Key) -> bool {
+/// Remembers `k` (the last `pattern.len()` presses); returns how far into `pattern` the last presses are (its length
+/// = done, 0 = not started). The bunker's own combo uses it too.
+pub(super) fn combo(keys: &mut Vec<Key>, k: Key, pattern: &[Key]) -> usize {
     keys.push(k);
-    if keys.len() > COMBO.len() {
+    if keys.len() > pattern.len() {
         keys.remove(0);
     }
-    keys[..] == COMBO
+    (1..=keys.len()).rev().find(|&n| keys[keys.len() - n..] == pattern[..n]).unwrap_or(0)
 }
 
 /// Player card `n`: its frame and its two text lines.
@@ -98,6 +100,7 @@ fn reset_session(mut session: ResMut<Session>, devices: Res<DeviceIntents>) {
         *slot = slot.take().filter(|s| devices.connected(s.device)).map(|s| Slot::new(s.device));
     }
     session.log.clear();
+    session.practice = false;
 }
 
 /// The controls that this host has, one line each.
@@ -215,7 +218,7 @@ fn input(
     if !net.linked() {
         let presses = devices.0.iter().flat_map(|(_, i)| i.nav.map(Key::Go).into_iter().chain(i.confirm.then_some(Key::A)));
         let presses: Vec<Key> = presses.collect();
-        if presses.into_iter().any(|k| combo(&mut menu.combo, k)) {
+        if presses.into_iter().any(|k| combo(&mut menu.combo, k, &COMBO) == COMBO.len()) {
             menu.combo.clear();
             sfx.write(Sfx::ExtraLife);
             next.set(Screen::Bunker);
@@ -414,7 +417,7 @@ mod tests {
     fn the_combo_opens_on_its_last_press_only() {
         use Key::*;
         let mut keys = Vec::new();
-        let feed = |keys: &mut Vec<Key>, ks: &[Key]| ks.iter().map(|&k| combo(keys, k)).collect::<Vec<_>>();
+        let feed = |keys: &mut Vec<Key>, ks: &[Key]| ks.iter().map(|&k| combo(keys, k, &COMBO) == COMBO.len()).collect::<Vec<_>>();
         assert_eq!(feed(&mut keys, &COMBO), [false, false, false, false, false, true]);
         keys.clear();
         // A false start that overlaps the real one: the last six still count.

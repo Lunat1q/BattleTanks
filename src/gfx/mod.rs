@@ -1,6 +1,7 @@
 //! Rendering: procedural textures, camera, and visuals attached to logic entities.
 
 pub mod art_badges;
+mod art_general;
 mod art_icons;
 pub(crate) mod art_map;
 pub mod art_promo;
@@ -16,6 +17,7 @@ mod fx;
 pub mod icon;
 mod world;
 
+use crate::game::drill::Mood;
 use crate::rules::{EnemyKind, PowerKind, Rank};
 pub use art_title::{Block, block_text};
 use bevy::camera::ScalingMode;
@@ -69,6 +71,8 @@ pub struct Gfx {
     pub gold_star: Handle<Image>,
     pub ring: Handle<Image>,
     pub flag: Handle<Image>,
+    /// BOOT CAMP's general, by `drill::Mood` (stern, angry, pleased).
+    pub general: [Handle<Image>; 3],
     pub powerups: Vec<Handle<Image>>,
     /// Achievement badges in `achieve::LIST` order, unlocked and locked, the hidden one and the points gem.
     pub badges: Vec<[Handle<Image>; 2]>,
@@ -159,6 +163,7 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         gold_star: add(art_icons::gold_star()),
         ring: add(art_icons::ring()),
         flag: add(art_icons::flag()),
+        general: [Mood::Stern, Mood::Angry, Mood::Pleased].map(|m| add(art_general::general(m))),
         powerups: PowerKind::ALL.iter().map(|&k| add(art_icons::powerup(k))).collect(),
         badges: (0..crate::achieve::LIST.len()).map(|i| [add(art_badges::badge(i, false)), add(art_badges::badge(i, true))]).collect(),
         badge_hidden: add(art_badges::hidden()),

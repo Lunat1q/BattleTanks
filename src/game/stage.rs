@@ -73,7 +73,14 @@ fn setup(
     let joined = [0, 1].map(|i| session.slots[i].is_some());
     feats.write(Feat::Start { mode: session.mode, stage: session.stage, joined, fresh });
     let (mut terrain, roster) = if session.mode == Mode::City {
-        (super::city::setup(&mut commands, &mut session), Vec::new())
+        let (terrain, bottom) = super::city::setup(&mut commands, &mut session);
+        view.bottom = bottom;
+        (terrain, Vec::new())
+    } else if session.mode == Mode::Drill {
+        commands.remove_resource::<super::city::CityRun>();
+        commands.spawn((Base(0), Transform::from_translation(BASE_POS.extend(0.0)), DespawnOnExit(Screen::Stage)));
+        super::drill::start(&mut commands);
+        (levels::drill(), Vec::new())
     } else if session.mode == Mode::Versus {
         commands.remove_resource::<super::city::CityRun>();
         super::versus::reset_slots(&mut session);
@@ -90,14 +97,13 @@ fn setup(
         commands.spawn((Base(0), Transform::from_translation(BASE_POS.extend(0.0)), DespawnOnExit(Screen::Stage)));
         (stage.terrain, stage.roster)
     };
-    if fresh && settings.easy_mode && session.mode != Mode::Versus {
+    if fresh && settings.easy_mode && matches!(session.mode, Mode::Classic | Mode::City) {
         for slot in session.slots.iter_mut().flatten() {
             slot.lives += rules::EASY_EXTRA_LIVES;
         }
     }
     // Everything is dirty once so the renderer builds the whole map.
     terrain.dirty = terrain.cells().collect();
-    commands.insert_resource(terrain);
     commands.insert_resource(StageRun {
         phase: Phase::Intro,
         timer: INTRO_TIME,
@@ -121,11 +127,14 @@ fn setup(
             if !slot.out {
                 // Already there when the banner lifts: no spawn twinkle to sit through, just the respawn shield.
                 let (at, facing) = player_start(mode, i);
+                // A boss test starts at the arena's bottom; that is the map's top screen, so climbing on is moot.
+                let at = if view.bottom > 0.0 { respawn_point(at, view.bottom, &terrain, None) } else { at };
                 let e = spawn_player(&mut commands, i, slot.level, at, facing);
                 commands.entity(e).remove::<Spawning>().insert(Shield(rules::respawn_shield(settings.easy_mode)));
             }
         }
     }
+    commands.insert_resource(terrain);
     sfx.write(Sfx::StageStart);
 }
 
@@ -322,7 +331,8 @@ pub fn check_end(
     mut sfx: MessageWriter<Sfx>,
     mut feats: MessageWriter<Feat>,
 ) {
-    if run.phase != Phase::Play {
+    // BOOT CAMP: no game over, the general decides when it ends (`drill`).
+    if run.phase != Phase::Play || session.mode == Mode::Drill {
         return;
     }
     if session.mode == Mode::Versus {
@@ -382,6 +392,9 @@ fn advance_phase(
     match run.phase {
         Phase::Intro => run.phase = Phase::Play,
         _ if session.mode == Mode::Versus => next.set(Screen::VersusResults),
+        // Practice ends where it began: BOOT CAMP on the title, a boss test in the bunker. No results, no unlocks.
+        _ if session.mode == Mode::Drill => next.set(Screen::Title),
+        _ if session.practice => next.set(Screen::Bunker),
         Phase::Won => next.set(Screen::Results),
         Phase::Lost => next.set(Screen::GameOver),
         Phase::Play => {}

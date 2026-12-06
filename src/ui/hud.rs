@@ -113,6 +113,9 @@ fn refresh_borrow(
 }
 
 fn spawn(mut commands: Commands, gfx: Res<Gfx>, session: Res<Session>) {
+    if session.mode == Mode::Drill {
+        return; // BOOT CAMP has the general's panels (`drill`)
+    }
     let panel = |justify| Node {
         // Basis 0: both panels split the room equally whatever their text, so a long line (A: BORROW A TANK)
         // can't widen one side and shift the field gap.

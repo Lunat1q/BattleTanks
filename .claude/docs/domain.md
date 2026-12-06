@@ -77,7 +77,11 @@ brick heading reads over bricks.
   SETTINGS, EXIT. PLAY is dimmed until someone has joined.
 - **PLAY** (`ui/play.rs`) shows a card per mode, left to right: CLASSIC (the highest open stage's mini-map), CITY RUN
   (a slice of the district map's city), VERSUS (two tanks face to face; needs both players joined, "NEEDS 2 PLAYERS"
-  otherwise; also over LAN).
+  otherwise; also over LAN). Until BOOT CAMP is finished
+  (`Progress::drilled`: `drill=1` in `city.txt` and the cloud copy, or any stage / district already cleared, so players
+  from before it aren't sent back) a BOOT CAMP card (the general's portrait) comes first and is the only one open;
+  the others say "AFTER BOOT CAMP" (owner). Once it is done it leaves the cards, and a RERUN BOOT CAMP line sits under
+  them (down to reach it, up back). Over LAN there is no BOOT CAMP and the cards are open.
   Each card has its name, a one-line description and how far the players have got ("UP TO STAGE n" / "ALL CLEARED").
   Left/right picks (the cursor is kept between visits), A goes on to the stage tiles or the district map, B back to
   the title; B there comes back to PLAY.
@@ -96,8 +100,32 @@ brick heading reads over bricks.
   the next down the list when it ends; A on the playing track pauses it (PAUSED), A again resumes from there; leaving gives the screen its own music back; follows the MUSIC volume, at 0 it
   says so) and SOUND TEST (every sound effect, A plays). Getting in unlocks Look Both Ways (FUN), whose description
   is the combo's riddle, so the achievement list is the hint.
+- **Boss test** (hosts with `Platform::boss_test`: the Android build, not the exe; owner: hidden from players): in the
+  bunker press left, right, left, right, up, down, left, right, A, B, B, A (a B that carries the combo on doesn't
+  leave). A fourth tab, BOSSES, appears until the game closes: a row per district with its boss's HP and tricks. A
+  from a device that hasn't joined takes a free player slot, A from a joined one starts that district's boss fight:
+  the view where the camera locks for the boss (`city_map::arena`), only the placed enemies on that screen (gates
+  below open), 3 spare tanks each, star level 0; the boss calls in its sentries as usual. A practice run: no world
+  board, unlocks, achievements or hi score; won or lost, back to the bunker.
 - Under the menu: the local hi score and the controls. The pad line is always shown; the keys line only with
   `Platform::keyboard`.
+
+## BOOT CAMP (`game/drill.rs`, `ui/drill.rs`, `levels/drill.txt`)
+PLAY -> BOOT CAMP (first card until finished, then the RERUN BOOT CAMP line; offline only), one or two players. General Boomsworth (pixel
+portrait, left panel) drills the recruits on one fixed field; his words type out in a box under him, the right panel
+shows DRILL n / 20, the OBJECTIVE and his TEMPER bar (full after 10 outbursts). No HUD, no lives: tanks never run out.
+Steps (any player can do each): two talks (A: CONTINUE), then drive onto a red flag: first one in the left lane, one
+behind a brick wall (fire), one past a steel block (go round), across the water at its gap, inside the trees, and at
+the foot of the ice. Then power-ups appear above HQ one at a time to pick up: star, helmet, tank, shovel. Then one
+enemy each to destroy: LIGHT, SCOUT, GUNNER, HEAVY; three LIGHTs and a grenade (it appears once they are all out),
+two SCOUTs + a LIGHT and a clock; the final exam: six tanks at HQ, the third flashes and drops a power-up. Each goal
+met: a short grudging praise, then the next. Last: a graduation line by how often he got angry, A: DISMISSED (gold
+banner) and back to the title.
+- He gets angry (red face, shouting, steam, shaking; his line in red; temper +1) when a tank is lost, a player
+  stuns the partner, or HQ falls; HQ falling (enemy or a recruit's own shell) rebuilds HQ and starts the step over.
+  After 40 s on one step he grumbles once (no temper).
+- A practice run (`Session::practice`): no hi score, stage log, world board, achievements or unlocks. Finishing it
+  sets `Progress::drill` (saved, synced), which opens the other modes.
 
 ## Classic stage select (`ui/stages.rs`, `game/progress.rs`, ADR 0018)
 PLAY → CLASSIC → a 6 × 5 grid of stage tiles, each showing its map in miniature with the stage number. Cleared tiles have a

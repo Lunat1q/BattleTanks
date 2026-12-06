@@ -73,6 +73,9 @@ pub struct Platform {
     /// sets a counter to `n` steps; on a worker thread, after each change and for everything once at start (both
     /// idempotent). `None` = no achievements at all: no tracking, no menu, no run summary (default).
     pub achieve: Option<fn(&str, u32)>,
+    /// The bunker's hidden BOSSES tab (a second combo in the bunker): any district's boss fight on its own, for
+    /// tuning. Off by default (the exe).
+    pub boss_test: bool,
 }
 
 /// The desktop's name for LAN CO-OP.
@@ -95,6 +98,7 @@ impl Default for Platform {
             cloud_load: None,
             cloud_save: None,
             achieve: None,
+            boss_test: false,
         }
     }
 }

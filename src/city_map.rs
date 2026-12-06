@@ -274,6 +274,21 @@ pub fn footprint(pos: Vec2, size: f32) -> impl Iterator<Item = (usize, usize)> {
     (y0..y0 + n).flat_map(move |y| (x0..(x0 + n).min(SUBS)).map(move |x| (x, y)))
 }
 
+/// The bunker's boss test: the view's bottom where the boss fight locks the camera (the boss just fully in view).
+/// Drops every placed enemy below that view, and opens the gates of bastions left without a turret, so the fight is
+/// the boss, its sentries and whatever stands on its screen.
+pub fn arena(d: &mut District) -> f32 {
+    let boss = d.spawns.iter().find(|s| s.rank == Rank::Boss).map_or(d.terrain.height(), |s| s.pos.y + s.rank.size() / 2.0);
+    let bottom = ((boss - crate::geom::FIELD) / CELL).floor().clamp(0.0, (d.terrain.height() - crate::geom::FIELD) / CELL) * CELL;
+    d.spawns.retain(|s| s.pos.y - s.rank.size() / 2.0 >= bottom);
+    for (b, gate) in d.gates.iter().enumerate() {
+        if !d.spawns.iter().any(|s| s.bastion == Some(b)) {
+            gate.iter().for_each(|&(x, y)| d.terrain.set(x, y, Tile::Empty));
+        }
+    }
+    bottom
+}
+
 /// Tank-sized flood fill over 8-unit cells from cell `from`; bricks open, steel/water/wall closed,
 /// gates open unless listed in `closed`; live turrets count as wall (they become it when they die). Index
 /// `y * CELLS + x`, true where a tank's bottom-left cell can get to.
@@ -358,6 +373,22 @@ fn fit_grid(d: &District, closed: &[usize]) -> (Vec<bool>, usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_boss_test_starts_in_the_boss_arena_with_nothing_below_it() {
+        for n in 1..=CITY_DISTRICTS {
+            let mut d = load(n);
+            let bottom = arena(&mut d);
+            let boss = d.spawns.iter().find(|s| s.rank == Rank::Boss).expect("the boss stays");
+            let top = bottom + crate::geom::FIELD;
+            assert!(boss.pos.y + 16.0 <= top && top <= d.terrain.height(), "district {n}: the boss is in view");
+            assert!(d.spawns.iter().all(|s| s.pos.y - s.rank.size() / 2.0 >= bottom), "district {n}: nothing left below");
+            let open = (1..CELLS).any(|c| {
+                !d.terrain.blocks_tank(bevy::math::Rect::from_center_size(Vec2::new(c as f32 * 8.0, bottom + 8.0), Vec2::splat(16.0)))
+            });
+            assert!(open, "district {n}: somewhere to start at the arena's bottom");
+        }
+    }
 
     /// Bottom-left cell of a spawn's square.
     fn cell_of(s: &Spawn) -> (usize, usize) {

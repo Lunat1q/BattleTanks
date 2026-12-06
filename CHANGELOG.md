@@ -2,6 +2,11 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.7.21 (2026-12-06)
+- BOOT CAMP: General Boomsworth drills recruits on controls, terrain, power-ups, enemies
+- New players start in BOOT CAMP; afterwards PLAY has a line to rerun it
+- The general gets louder each time you lose a tank, shoot your partner or lose HQ
+
 ## 0.7.20 (2026-12-05)
 - City Run: the boss's sentry guns are red
 - City Run: Harbour a bit longer; Rail Yards and both Citadel districts shorter

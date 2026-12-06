@@ -33,7 +33,7 @@ const SCREENS: [Screen; 14] = [
 ];
 const RANKS: [Rank; 5] = [Rank::Normal, Rank::Turret, Rank::Mini, Rank::Boss, Rank::Sentry];
 const PHASES: [Phase; 4] = [Phase::Intro, Phase::Play, Phase::Won, Phase::Lost];
-const MODES: [Mode; 3] = [Mode::Classic, Mode::City, Mode::Versus];
+const MODES: [Mode; 4] = [Mode::Classic, Mode::City, Mode::Versus, Mode::Drill];
 /// No entity (a dead bullet owner, no boss yet).
 const NONE: u32 = u32::MAX;
 

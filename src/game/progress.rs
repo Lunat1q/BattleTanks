@@ -14,11 +14,13 @@ pub struct Progress {
     /// run may start anything either frontier opened, so turning it on locks nothing.
     pub easy_unlocked: usize,
     pub easy_classic: usize,
+    /// BOOT CAMP finished (`drill=1`): the other modes open, and BOOT CAMP moves to a line under the cards.
+    pub drill: bool,
 }
 
 impl Default for Progress {
     fn default() -> Self {
-        Progress { unlocked: 1, classic: 1, easy_unlocked: 1, easy_classic: 1 }
+        Progress { unlocked: 1, classic: 1, easy_unlocked: 1, easy_classic: 1, drill: false }
     }
 }
 
@@ -27,7 +29,7 @@ impl Default for Progress {
 fn cap(mode: Mode) -> usize {
     match mode {
         Mode::City => CITY_DISTRICTS + 1,
-        Mode::Classic | Mode::Versus => crate::levels::stage_count() + 1,
+        Mode::Classic | Mode::Versus | Mode::Drill => crate::levels::stage_count() + 1,
     }
 }
 
@@ -42,15 +44,21 @@ impl Progress {
             classic: get("classic=", Mode::Classic),
             easy_unlocked: get("easy_unlocked=", Mode::City),
             easy_classic: get("easy_classic=", Mode::Classic),
+            drill: text.lines().any(|l| l.trim() == "drill=1"),
         }
+    }
+
+    /// BOOT CAMP is behind the players: finished, or anything cleared already (players from before it existed).
+    pub fn drilled(&self) -> bool {
+        self.drill || [self.unlocked, self.classic, self.easy_unlocked, self.easy_classic].iter().any(|&n| n > 1)
     }
 
     fn frontier(&mut self, mode: Mode, easy: bool) -> &mut usize {
         match (mode, easy) {
             (Mode::City, false) => &mut self.unlocked,
-            (Mode::Classic | Mode::Versus, false) => &mut self.classic,
+            (Mode::Classic | Mode::Versus | Mode::Drill, false) => &mut self.classic,
             (Mode::City, true) => &mut self.easy_unlocked,
-            (Mode::Classic | Mode::Versus, true) => &mut self.easy_classic,
+            (Mode::Classic | Mode::Versus | Mode::Drill, true) => &mut self.easy_classic,
         }
     }
 
@@ -58,7 +66,7 @@ impl Progress {
     pub fn open(&self, mode: Mode, easy: bool) -> usize {
         let (normal, easier) = match mode {
             Mode::City => (self.unlocked, self.easy_unlocked),
-            Mode::Classic | Mode::Versus => (self.classic, self.easy_classic),
+            Mode::Classic | Mode::Versus | Mode::Drill => (self.classic, self.easy_classic),
         };
         if easy { normal.max(easier) } else { normal }
     }
@@ -81,13 +89,18 @@ impl Progress {
         self.classic = self.classic.max(other.classic);
         self.easy_unlocked = self.easy_unlocked.max(other.easy_unlocked);
         self.easy_classic = self.easy_classic.max(other.easy_classic);
+        self.drill |= other.drill;
         *self != before
     }
 
     pub fn text(&self) -> String {
         format!(
-            "unlocked={}\nclassic={}\neasy_unlocked={}\neasy_classic={}\n",
-            self.unlocked, self.classic, self.easy_unlocked, self.easy_classic
+            "unlocked={}\nclassic={}\neasy_unlocked={}\neasy_classic={}\ndrill={}\n",
+            self.unlocked,
+            self.classic,
+            self.easy_unlocked,
+            self.easy_classic,
+            u8::from(self.drill)
         )
     }
 
@@ -154,6 +167,17 @@ mod tests {
         assert_eq!((all.unlocked, all.classic), (CITY_DISTRICTS + 1, crate::levels::stage_count() + 1));
         let p = Progress { easy_classic: 9, ..at(3, 7) };
         assert_eq!(Progress::parse(&p.text()), p);
+        let p = Progress { drill: true, ..Progress::default() };
+        assert_eq!(Progress::parse(&p.text()), p);
+    }
+
+    #[test]
+    fn boot_camp_is_behind_players_who_finished_it_or_cleared_anything() {
+        assert!(!Progress::default().drilled());
+        assert!(Progress { drill: true, ..Progress::default() }.drilled());
+        assert!(at(1, 2).drilled() && at(2, 1).drilled(), "players from before BOOT CAMP aren't sent back to it");
+        let mut p = Progress::default();
+        assert!(p.merge(Progress { drill: true, ..Progress::default() }) && p.drill, "the cloud copy carries it");
     }
 
     #[test]

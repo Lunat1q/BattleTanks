@@ -238,7 +238,7 @@ fn poll(mut online: ResMut<Online>) {
 /// Leaving a stage or district (won, lost or quit) records it for the online score. After the end delay, so kills
 /// in the last 3 s count too (the clock stopped at the last kill).
 fn log_stage(mut session: ResMut<Session>, run: Res<StageRun>) {
-    if session.mode == Mode::Versus {
+    if session.mode == Mode::Versus || session.practice {
         return; // no world board, no run to log
     }
     let entry = StageLog {

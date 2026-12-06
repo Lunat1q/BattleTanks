@@ -83,7 +83,7 @@ pub fn gem() -> Image {
     image(px, 9)
 }
 
-fn image(data: Vec<u8>, size: usize) -> Image {
+pub(super) fn image(data: Vec<u8>, size: usize) -> Image {
     let mut img = Image::new(
         Extent3d { width: size as u32, height: size as u32, depth_or_array_layers: 1 },
         TextureDimension::D2,

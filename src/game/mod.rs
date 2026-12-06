@@ -5,6 +5,7 @@ pub mod boss;
 pub mod city;
 pub mod cloud;
 pub mod combat;
+pub mod drill;
 pub mod enemy;
 pub mod powerup;
 pub mod progress;
@@ -63,6 +64,8 @@ pub enum Mode {
     City,
     /// Two players, two bases, one point-symmetric map (ADR 0019).
     Versus,
+    /// BOOT CAMP: the general's drill on one fixed field (`drill`).
+    Drill,
 }
 
 pub struct Slot {
@@ -117,6 +120,8 @@ pub struct Session {
     pub log: Vec<StageLog>,
     /// Time bonus of the stage just cleared (classic), shown in the results tally.
     pub bonus: u32,
+    /// A practice run (BOOT CAMP, a bunker boss test): no hi score, log, achievements or unlocks. Off on the title.
+    pub practice: bool,
 }
 
 /// One stage (classic) or district (City Run) played. `kills` / `pickups` / `big` per joined player, in slot order.
@@ -148,7 +153,9 @@ impl Session {
         let extra = rules::extra_lives(s.score, s.score + points);
         s.lives += extra;
         s.score += points;
-        self.hi_score = self.hi_score.max(s.score);
+        if !self.practice {
+            self.hi_score = self.hi_score.max(s.score);
+        }
         extra
     }
 
@@ -506,5 +513,5 @@ pub fn plugin(app: &mut App) {
                 .chain()
                 .in_set(Sim),
         )
-        .add_plugins((stage::plugin, city::plugin, progress::plugin));
+        .add_plugins((stage::plugin, city::plugin, progress::plugin, drill::plugin));
 }

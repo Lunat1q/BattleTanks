@@ -1,10 +1,13 @@
 //! The secret bunker (a combo on the title, `title::COMBO`): CHANGELOG (the game's CHANGELOG.md), OST (every music
 //! track: A plays it, A again pauses / resumes, then the jukebox runs on down the list) and SOUND TEST (every sound effect). Left/right tab,
 //! up/down move, B back. Getting in unlocks "Look Both Ways".
+//! On hosts with `Platform::boss_test` a second combo here (`BOSS_COMBO`) shows a fourth tab, BOSSES: any district's
+//! boss fight on its own (a practice run, back here after), for tuning. A B that carries that combo on doesn't leave.
 
+use super::title::{Key, combo};
 use super::*;
 use crate::achieve::Record;
-use crate::game::{Screen, Sfx};
+use crate::game::{Mode, Screen, Session, Sfx, Slot};
 use crate::geom::Dir;
 use crate::input::{DeviceIntents, Intent, merge};
 use crate::music::{self, Jukebox};
@@ -12,14 +15,30 @@ use crate::settings::Settings;
 use std::sync::LazyLock;
 
 const ROWS: usize = 14;
-const TABS: [&str; 3] = ["CHANGELOG", "OST", "SOUND TEST"];
+const TABS: [&str; 4] = ["CHANGELOG", "OST", "SOUND TEST", "BOSSES"];
+const BOSS_TAB: usize = 3;
+/// Opens the BOSSES tab: left right, left right, up, down, left right, A, B, B, A.
+const BOSS_COMBO: [Key; 12] = {
+    use Key::*;
+    let (l, r) = (Go(Dir::Left), Go(Dir::Right));
+    [l, r, l, r, Go(Dir::Up), Go(Dir::Down), l, r, A, B, B, A]
+};
 
-/// The tab, and per tab the picked line and the first line shown; kept between visits.
+/// The tab, and per tab the picked line and the first line shown; kept between visits (BOSSES until the game closes).
 #[derive(Resource, Default)]
 struct Browse {
     tab: usize,
-    sel: [usize; 3],
-    scroll: [usize; 3],
+    sel: [usize; 4],
+    scroll: [usize; 4],
+    /// The BOSSES tab is open (`BOSS_COMBO`, on hosts with `Platform::boss_test`).
+    bosses: bool,
+    keys: Vec<Key>,
+}
+
+impl Browse {
+    fn tabs(&self) -> usize {
+        if self.bosses { TABS.len() } else { BOSS_TAB }
+    }
 }
 
 #[derive(Component)]
@@ -32,7 +51,8 @@ struct Footer;
 pub fn plugin(app: &mut App) {
     // `BT_TAB`: the smoke hook's tab.
     let tab = std::env::var("BT_TAB").ok().and_then(|t| t.parse().ok()).filter(|&t| t < TABS.len()).unwrap_or(0);
-    app.insert_resource(Browse { tab, ..default() })
+    // `BT_TAB=3` shows BOSSES only where the host allows it (`input` / `refresh` check `Platform::boss_test`).
+    app.insert_resource(Browse { tab, bosses: tab == BOSS_TAB, ..default() })
         .add_systems(OnEnter(Screen::Bunker), spawn)
         .add_systems(OnExit(Screen::Bunker), |mut j: ResMut<Jukebox>| *j = Jukebox::default())
         .add_systems(Update, (input, refresh).chain().run_if(in_state(Screen::Bunker)));
@@ -69,8 +89,21 @@ fn lines(tab: usize) -> Vec<String> {
     match tab {
         0 => CHANGES.iter().map(|(_, s)| s.clone()).collect(),
         1 => music::NAMES.iter().enumerate().map(|(i, (name, at))| format!("{:>2}  {name:<17} {at}", i + 1)).collect(),
-        _ => crate::audio::ALL.iter().map(|s| spaced(&format!("{s:?}"))).collect(),
+        2 => crate::audio::ALL.iter().map(|s| spaced(&format!("{s:?}"))).collect(),
+        _ => (1..=crate::rules::CITY_DISTRICTS).map(boss_line).collect(),
     }
+}
+
+/// A BOSSES row: the district, its boss's HP and the tricks it has (`rules::boss_kit`).
+fn boss_line(d: usize) -> String {
+    let kit = crate::rules::boss_kit(d);
+    let hp = crate::rules::Rank::Boss.hp(crate::rules::EnemyKind::Basic, d);
+    let tricks: Vec<&str> = [(kit.echo, "ECHO"), (kit.rage, "RAGE"), (kit.fortify, "BRICK RING"), (kit.mark, "MARKED LINES")]
+        .into_iter()
+        .filter_map(|(on, name)| on.then_some(name))
+        .collect();
+    let name = crate::city_map::name(d).to_uppercase();
+    format!("{d:>2}  {name:<14} HP {hp:>2}   BARRAGE, SENTRIES{}", tricks.iter().map(|t| format!(", {t}")).collect::<String>())
 }
 
 /// First line shown so that line `sel` is on screen, moving as little as possible from `scroll`.
@@ -107,23 +140,46 @@ fn spawn(mut commands: Commands, mut heads: Headings, mut rec: ResMut<Record>, p
 
 fn input(
     devices: Res<DeviceIntents>,
+    platform: Res<crate::Platform>,
+    mut session: ResMut<Session>,
     mut b: ResMut<Browse>,
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
     mut jukebox: ResMut<Jukebox>,
 ) {
+    b.bosses &= platform.boss_test;
+    let mut carried_b = false;
+    if platform.boss_test && !b.bosses {
+        let presses: Vec<Key> = devices
+            .0
+            .iter()
+            .flat_map(|(_, i)| i.nav.map(Key::Go).into_iter().chain(i.confirm.then_some(Key::A)).chain(i.back.then_some(Key::B)))
+            .collect();
+        for k in presses {
+            let n = combo(&mut b.keys, k, &BOSS_COMBO);
+            if n == BOSS_COMBO.len() {
+                b.bosses = true;
+                b.tab = BOSS_TAB;
+                sfx.write(Sfx::ExtraLife);
+                return;
+            }
+            carried_b |= k == Key::B && n > 0;
+        }
+    }
     let i: Intent = devices.0.iter().map(|(_, i)| *i).fold(Intent::default(), merge);
-    if i.back {
+    if i.back && !carried_b {
         sfx.write(Sfx::MenuMove);
         next.set(Screen::Title);
         return;
     }
+    let tabs = b.tabs();
+    b.tab = b.tab.min(tabs - 1);
     let t = b.tab;
     let n = lines(t).len();
     let before = (t, b.sel[t], b.scroll[t]);
     match (i.nav, t) {
-        (Some(Dir::Left), _) => b.tab = (t + TABS.len() - 1) % TABS.len(),
-        (Some(Dir::Right), _) => b.tab = (t + 1) % TABS.len(),
+        (Some(Dir::Left), _) => b.tab = (t + tabs - 1) % tabs,
+        (Some(Dir::Right), _) => b.tab = (t + 1) % tabs,
         // The changelog only scrolls; the lists move a cursor and the view follows it.
         (Some(Dir::Up), 0) => b.scroll[0] = b.scroll[0].saturating_sub(1),
         (Some(Dir::Down), 0) => b.scroll[0] = (b.scroll[0] + 1).min(n.saturating_sub(ROWS)),
@@ -146,10 +202,40 @@ fn input(
             _ => {}
         }
     }
+    if t == BOSS_TAB {
+        boss_fight(&devices, &mut session, b.sel[BOSS_TAB] + 1, &mut next, &mut sfx);
+    }
+}
+
+/// BOSSES: A from a device that hasn't joined takes a free player slot; A from a joined one starts district `d`'s
+/// boss fight as a practice run (no board, unlocks or achievements; back to the bunker after).
+fn boss_fight(devices: &DeviceIntents, session: &mut Session, d: usize, next: &mut NextState<Screen>, sfx: &mut MessageWriter<Sfx>) {
+    let mut go = false;
+    for &(dev, _) in devices.0.iter().filter(|(_, i)| i.confirm) {
+        if session.slots.iter().flatten().any(|s| s.device == dev) {
+            go = true;
+        } else if let Some(free) = session.slots.iter_mut().find(|s| s.is_none()) {
+            *free = Some(Slot::new(dev));
+            sfx.write(Sfx::MenuPick);
+        }
+    }
+    if go {
+        for s in session.slots.iter_mut() {
+            *s = s.take().map(|s| Slot::new(s.device));
+        }
+        session.mode = Mode::City;
+        session.stage = d;
+        session.practice = true;
+        session.log.clear();
+        sfx.write(Sfx::MenuPick);
+        next.set(Screen::Stage);
+    }
 }
 
 fn refresh(
     b: Res<Browse>,
+    session: Res<Session>,
+    platform: Res<crate::Platform>,
     jukebox: Res<Jukebox>,
     settings: Res<Settings>,
     mut rows: Query<(&Row, &mut Text, &mut TextColor), (Without<TabText>, Without<Footer>)>,
@@ -187,7 +273,8 @@ fn refresh(
         };
     }
     for (tab, mut s, mut color) in &mut tabs {
-        set_text(&mut s, menu_label(tab.0 == t, TABS[tab.0]));
+        let shown = tab.0 < b.tabs() && (tab.0 != BOSS_TAB || platform.boss_test);
+        set_text(&mut s, if shown { menu_label(tab.0 == t, TABS[tab.0]) } else { String::new() });
         color.0 = if tab.0 == t { GOLD } else { DIM };
     }
     if let Ok(mut s) = footer.single_mut() {
@@ -195,7 +282,10 @@ fn refresh(
             0 => "up/down  scroll      left/right  tab      B  back",
             1 if settings.music == 0 => "MUSIC is off in SETTINGS - turn it up to listen",
             1 => "A  play / pause      up/down  pick      left/right  tab      B  back",
-            _ => "A  play      up/down  pick      left/right  tab      B  back",
+            2 => "A  play      up/down  pick      left/right  tab      B  back",
+            _ if session.players() == 0 => "press A to join, then A to fight      B  back",
+            _ if session.players() == 1 => "A  fight      2nd player: A to join      B  back",
+            _ => "A  fight (2 players)      up/down  pick      B  back",
         };
         set_text(&mut s, hint.into());
     }
@@ -231,5 +321,17 @@ mod tests {
         assert_eq!(follow(5, 23), 23 + 1 - ROWS, "wrapping to the end shows the end");
         assert_eq!(spaced("ArmorHit"), "ARMOR HIT");
         assert_eq!(lines(1).len(), 33);
+    }
+
+    #[test]
+    fn the_boss_combo_opens_on_its_last_press_and_its_b_presses_are_part_of_it() {
+        let mut keys = Vec::new();
+        let n: Vec<usize> = BOSS_COMBO.iter().map(|&k| combo(&mut keys, k, &BOSS_COMBO)).collect();
+        assert_eq!(n, (1..=BOSS_COMBO.len()).collect::<Vec<_>>(), "each press carries it on, the last finishes it");
+        keys.clear();
+        assert_eq!(combo(&mut keys, Key::B, &BOSS_COMBO), 0, "a plain B leaves the bunker");
+        assert_eq!(lines(BOSS_TAB).len(), crate::rules::CITY_DISTRICTS);
+        assert!(boss_line(10).contains("MARKED LINES") && !boss_line(1).contains("ECHO"));
+        assert!(lines(BOSS_TAB).iter().all(|l| l.len() <= 92), "rows fit");
     }
 }

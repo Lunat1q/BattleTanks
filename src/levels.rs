@@ -48,6 +48,11 @@ const STAGES: &[&str] = &[
     include_str!("../levels/30.txt"),
 ];
 
+/// BOOT CAMP's field (`game::drill`); its `enemies` line is unused, the general sends his own.
+pub fn drill() -> Terrain {
+    parse(include_str!("../levels/drill.txt")).unwrap_or_else(|e| panic!("levels/drill.txt: {e}")).0
+}
+
 pub struct Stage {
     pub terrain: Terrain,
     /// Spawn order for this stage.

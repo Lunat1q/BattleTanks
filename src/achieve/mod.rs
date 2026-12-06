@@ -169,8 +169,8 @@ fn track(
         {
             rec.news.clear();
         }
-        // EASY MODE runs earn nothing, and VERSUS has no fair score to earn by (ADR 0019).
-        if !settings.easy_mode && session.mode != Mode::Versus {
+        // EASY MODE runs earn nothing, VERSUS has no fair score to earn by (ADR 0019), practice is practice.
+        if !settings.easy_mode && session.mode != Mode::Versus && !session.practice {
             seat.0.feat(f, clock, &mut rec);
         }
     }

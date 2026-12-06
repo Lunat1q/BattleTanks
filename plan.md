@@ -242,6 +242,16 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   placed enemies scaled with height; `CITY_FACTS` and the score server's `CityRules.Facts` updated
 - [x] Boss sentry guns red (were orange; owner)
 
+### M24 — BOOT CAMP + boss test (v0.7.21)
+- [x] PLAY > BOOT CAMP: General Boomsworth's drill (20 steps: talk, flags through brick / steel / water / trees / ice,
+  power-ups, each enemy type, grenade, clock, a six-tank exam at HQ), angry on lost tanks, stuns and HQ; practice run
+- [x] Owner: BOOT CAMP first and the only open card until finished (`drill=1`, cloud too; earlier clears count as
+  done), then a RERUN BOOT CAMP line under the cards
+- [x] Bunker BOSSES tab behind a second combo, `Platform::boss_test` (Android only): any district's boss arena with
+  its screen's enemies, back to the bunker after; practice run
+- [ ] Owner: try BOOT CAMP on the couch (wording, pace, the field)
+- [ ] Owner: boss tests with two players (difficulty per district)
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

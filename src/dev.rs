@@ -7,6 +7,8 @@
 //! `BT_PAUSE=1` opens the pause menu and `BT_FLYOUT=<secs>` fakes two unlocks that long before the shot (the achievement stars).
 //! `BT_VERSUS=<map>` starts a VERSUS round on that map (`BT_ARMY=<points>` per army, default 20, 0 = none); `BT_SCREEN=versus` shows a made-up VERSUS results screen,
 //! `versussetup` the VERSUS SETUP screen, `draft` the army draft.
+//! `BT_DRILL=<step>` starts BOOT CAMP at that step (1 = the start; `BT_ANGER=<n>` sets the general's temper); `BT_BOSS=<district>` a bunker boss test
+//! (`BT_BOSS_TEST=1` also shows the bunker's BOSSES tab: `BT_SCREEN=bunker BT_TAB=3`).
 //! Inert unless `BT_SHOT` is set.
 
 use crate::game::{Mode, Screen, Session, Slot, StageLog, View};
@@ -20,6 +22,8 @@ struct Shot {
     stage: usize,
     city: usize,
     versus: usize,
+    drill: usize,
+    boss: usize,
     view: Option<f32>,
     at: f32,
     t: f32,
@@ -32,13 +36,18 @@ pub fn plugin(app: &mut App) {
     let num = |k: &str, d: f32| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
     let city = num("BT_CITY", 0.0) as usize;
     let versus = num("BT_VERSUS", 0.0) as usize;
-    let stage = if city > 0 || versus > 0 { 0 } else { num("BT_STAGE", 1.0) as usize };
+    let drill = num("BT_DRILL", 0.0) as usize;
+    let boss = num("BT_BOSS", 0.0) as usize;
+    let stage = if city > 0 || versus > 0 || drill > 0 || boss > 0 { 0 } else { num("BT_STAGE", 1.0) as usize };
     let view = std::env::var("BT_VIEW").ok().and_then(|v| v.parse().ok());
     // `BT_ACHIEVE=1`: achievements on, the host calls only logged, to look at the menu and the run summary.
     if std::env::var("BT_ACHIEVE").is_ok() {
         app.world_mut().resource_mut::<crate::Platform>().achieve = Some(|k, n| info!("achieve: {k} {n}"));
     }
-    app.insert_resource(Shot { path, stage, city, versus, view, at: num("BT_SHOT_AT", 7.0), t: 0.0, taken: false, frames: 0 })
+    if std::env::var("BT_BOSS_TEST").is_ok() || std::env::var("BT_BOSS").is_ok() {
+        app.world_mut().resource_mut::<crate::Platform>().boss_test = true;
+    }
+    app.insert_resource(Shot { path, stage, city, versus, drill, boss, view, at: num("BT_SHOT_AT", 7.0), t: 0.0, taken: false, frames: 0 })
         .add_systems(Update, run);
 }
 
@@ -54,6 +63,7 @@ fn run(
     mut rec: ResMut<crate::achieve::Record>,
     mut progress: ResMut<crate::game::progress::Progress>,
     mut paused: ResMut<crate::game::Paused>,
+    drill: Option<ResMut<crate::game::drill::Drill>>,
 ) {
     shot.t += time.delta_secs();
     shot.frames += 1;
@@ -76,6 +86,17 @@ fn run(
         commands.insert_resource(crate::game::versus::Match::new(shot.versus, army, 3));
         next.set(Screen::Stage);
     }
+    if (shot.drill > 0 || shot.boss > 0) && *state.get() == Screen::Title && session.players() == 0 {
+        session.slots = keys();
+        (session.mode, session.stage) = if shot.drill > 0 { (Mode::Drill, 1) } else { (Mode::City, shot.boss) };
+        session.practice = true;
+        next.set(Screen::Stage);
+    }
+    if let Some(mut d) = drill.filter(|d| d.step == 0 && shot.drill > 1) {
+        d.step = (shot.drill - 1).min(crate::game::drill::STEPS.len() - 1);
+        // `BT_ANGER=<n>`: the general's temper (on the last step, 4+ shows his angry face).
+        d.anger = std::env::var("BT_ANGER").ok().and_then(|v| v.parse().ok()).unwrap_or(0);
+    }
     if let Some(v) = shot.view.filter(|_| *state.get() == Screen::Stage) {
         view.bottom = v;
     }
@@ -95,7 +116,11 @@ fn run(
     if *state.get() == Screen::Stage && shot.t > shot.at - 0.9 && std::env::var("BT_PAUSE").is_ok() {
         paused.0 = true;
     }
-    if shot.stage == 0 && shot.city == 0 && *state.get() == Screen::Title {
+    // `BT_FRESH=1`: a new player's progress (shown only, not saved), e.g. PLAY before BOOT CAMP.
+    if std::env::var("BT_FRESH").is_ok() && *progress != crate::game::progress::Progress::default() {
+        *progress = crate::game::progress::Progress::default();
+    }
+    if shot.stage == 0 && shot.city == 0 && shot.drill == 0 && shot.boss == 0 && *state.get() == Screen::Title {
         match std::env::var("BT_SCREEN").as_deref() {
             Ok("settings") => next.set(Screen::Settings),
             Ok("controls") => next.set(Screen::Controls),

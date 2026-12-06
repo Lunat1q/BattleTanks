@@ -60,6 +60,14 @@ fn banner_head(phase: Phase, session: &Session, duel: &Match) -> (String, Block)
             Phase::Won | Phase::Lost => (super::versus::head(duel.last), Block::Gold),
         };
     }
+    if session.mode == Mode::Drill {
+        let s = match phase {
+            Phase::Intro => "BOOT CAMP",
+            Phase::Won => "DISMISSED",
+            Phase::Play | Phase::Lost => "",
+        };
+        return (s.into(), if phase == Phase::Won { Block::Gold } else { Block::Brick });
+    }
     let m = if session.mode == Mode::City { Block::Steel } else { Block::Brick };
     let s = match phase {
         Phase::Intro => format!("{} {}", place(session), session.stage),
@@ -96,7 +104,9 @@ fn spawn_overlays(mut commands: Commands, mut sel: ResMut<PauseSel>, session: Re
     }
     for phase in [Phase::Won, Phase::Lost] {
         let (s, m) = banner_head(phase, &session, &duel);
-        heads.image(&s, m);
+        if !s.is_empty() {
+            heads.image(&s, m);
+        }
     }
     commands.spawn(overlay(0.0)).with_children(|b| {
         b.spawn((banner_plate(), Visibility::Hidden, BannerPlate)).with_children(|p| {

@@ -189,6 +189,7 @@ pub fn pick(screen: Screen, mode: Mode, stage: usize, fight: Fight) -> &'static 
             (Fight::Boss, _) => BOSS,
             (Fight::Mini, _) => HARD,
             (_, Mode::Classic) => [SLOW, MEDIUM, FAST][n % 30 / 10],
+            (_, Mode::Drill) => SLOW,
             (_, Mode::Versus) => VERSUS,
             (_, Mode::City) => match n {
                 0..=2 => CITY_SLOW,

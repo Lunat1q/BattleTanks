@@ -1,5 +1,7 @@
 //! PLAY from the title: one card per mode (CLASSIC, CITY RUN, VERSUS) with a picture, left/right picks, A goes on to
-//! the mode's own picker (stage tiles, district map, VERSUS SETUP), B back to the title.
+//! the mode's own picker (stage tiles, district map, VERSUS SETUP), B back to the title. Until BOOT CAMP is finished
+//! (`Progress::drilled`) its card comes first and is the only one open (owner); after that it leaves the cards and a
+//! RERUN BOOT CAMP line under them (down) starts it again. BOOT CAMP is offline only: over LAN the cards are open.
 
 use super::*;
 use crate::game::progress::Progress;
@@ -11,16 +13,26 @@ use crate::rules::CITY_DISTRICTS;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Pick {
+    Drill,
     Classic,
     City,
     Versus,
 }
 
-const PICKS: [Pick; 3] = [Pick::Classic, Pick::City, Pick::Versus];
+/// The cards: BOOT CAMP first while it is still ahead of the players (and not over LAN), else the three modes.
+fn picks(drilled: bool, linked: bool) -> &'static [Pick] {
+    if drilled || linked { &[Pick::Classic, Pick::City, Pick::Versus] } else { &[Pick::Drill, Pick::Classic, Pick::City, Pick::Versus] }
+}
+
+/// The RERUN BOOT CAMP line under the cards: once it is finished, offline.
+fn rerun(drilled: bool, linked: bool) -> bool {
+    drilled && !linked
+}
 
 impl Pick {
     fn name(self) -> &'static str {
         match self {
+            Pick::Drill => "BOOT CAMP",
             Pick::Classic => "CLASSIC",
             Pick::City => "CITY RUN",
             Pick::Versus => "VERSUS",
@@ -28,20 +40,29 @@ impl Pick {
     }
     fn about(self) -> &'static str {
         match self {
+            Pick::Drill => "the general's drill",
             Pick::Classic => "30 stages - defend your base",
             Pick::City => "10 districts - beat the boss",
             Pick::Versus => "1 on 1 - destroy the other base",
         }
     }
-    /// Can it be started with `players` joined? VERSUS needs both (on one couch or over LAN).
-    fn ready(self, players: usize) -> bool {
-        self != Pick::Versus || players == 2
+    /// Can it be started with `players` joined? The modes wait for BOOT CAMP (`drilled`; not over LAN, `linked`);
+    /// VERSUS also needs both players (on one couch or over LAN).
+    fn ready(self, players: usize, linked: bool, drilled: bool) -> bool {
+        match self {
+            Pick::Drill => !linked,
+            Pick::Versus => players == 2 && (drilled || linked),
+            _ => drilled || linked,
+        }
     }
 }
 
-/// Card under the cursor; kept between visits.
+/// Card under the cursor, and whether the cursor is on the RERUN line instead; kept between visits.
 #[derive(Resource, Default)]
-struct Sel(usize);
+struct Sel {
+    card: usize,
+    line: bool,
+}
 
 pub(super) fn reset(world: &mut World) {
     world.insert_resource(Sel::default());
@@ -51,10 +72,10 @@ pub(super) fn reset(world: &mut World) {
 struct ModeCard(usize);
 #[derive(Component)]
 struct CardNote(usize);
+#[derive(Component)]
+struct RerunLine;
 
 const LOCKED: Color = Color::srgb(0.20, 0.22, 0.27);
-/// Picture box, vh: 3:2.
-const PIC: (f32, f32) = (36.0, 24.0);
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Sel>()
@@ -62,26 +83,41 @@ pub fn plugin(app: &mut App) {
         .add_systems(Update, (input, refresh).chain().run_if(in_state(Screen::Play)));
 }
 
-/// The cursor after a left/right press, staying on the cards.
-fn step(sel: usize, dir: Dir) -> usize {
-    match dir {
-        Dir::Left => sel.saturating_sub(1),
-        Dir::Right => (sel + 1).min(PICKS.len() - 1),
-        _ => sel,
+/// The cursor after a press: left/right over `cards` cards, down to the RERUN line (if there is one), up back.
+fn step(card: usize, line: bool, dir: Dir, cards: usize, has_line: bool) -> (usize, bool) {
+    match (dir, line) {
+        (Dir::Left, false) => (card.saturating_sub(1), false),
+        (Dir::Right, false) => ((card + 1).min(cards - 1), false),
+        (Dir::Down, _) => (card, has_line),
+        (Dir::Up, _) => (card, false),
+        _ => (card, line),
     }
 }
 
-fn spawn(mut commands: Commands, gfx: Res<Gfx>, progress: Res<Progress>, settings: Res<crate::settings::Settings>, mut heads: Headings) {
+fn spawn(
+    mut commands: Commands,
+    gfx: Res<Gfx>,
+    progress: Res<Progress>,
+    net: Res<crate::net::Net>,
+    settings: Res<crate::settings::Settings>,
+    mut sel: ResMut<Sel>,
+    mut heads: Headings,
+) {
     let stage = progress.open(Mode::Classic, settings.easy_mode).min(crate::levels::stage_count());
+    let (cards, has_line) = (picks(progress.drilled(), net.linked()), rerun(progress.drilled(), net.linked()));
+    sel.card = sel.card.min(cards.len() - 1);
+    sel.line &= has_line;
+    // Four cards need narrower ones to fit a 16:9 screen; picture box 3:2.
+    let (width, pic) = if cards.len() > 3 { (38.0, (30.0, 20.0)) } else { (50.0, (36.0, 24.0)) };
     commands.spawn((screen_root(), DespawnOnExit(Screen::Play))).with_children(|root| {
         root.spawn(heads.node("PLAY", Block::Brick, 7.5));
         root.spawn(Node { height: vh(2), ..default() });
-        root.spawn(Node { column_gap: vh(4), ..default() }).with_children(|row| {
-            for (i, pick) in PICKS.into_iter().enumerate() {
+        root.spawn(Node { column_gap: vh(3), ..default() }).with_children(|row| {
+            for (i, &pick) in cards.iter().enumerate() {
                 row.spawn((
                     Node {
                         // Fixed, so the cards match whatever their text.
-                        width: vh(50),
+                        width: vh(width),
                         flex_direction: FlexDirection::Column,
                         align_items: AlignItems::Center,
                         row_gap: vh(1.4),
@@ -98,8 +134,8 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, progress: Res<Progress>, setting
                 .with_children(|card| {
                     card.spawn((
                         Node {
-                            width: vh(PIC.0),
-                            height: vh(PIC.1),
+                            width: vh(pic.0),
+                            height: vh(pic.1),
                             align_items: AlignItems::Center,
                             justify_content: JustifyContent::Center,
                             column_gap: vh(3),
@@ -109,41 +145,53 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, progress: Res<Progress>, setting
                         },
                         BackgroundColor(Color::srgb(0.03, 0.03, 0.04)),
                     ))
-                    .with_children(|pic| picture(pic, pick, &gfx, stage));
-                    card.spawn(text(pick.name(), 4.6, INK));
-                    card.spawn(text(pick.about(), 2.4, DIM));
-                    card.spawn((text("", 2.6, GOLD), CardNote(i)));
+                    .with_children(|p| picture(p, pick, &gfx, stage, pic.1));
+                    card.spawn(text(pick.name(), 4.4, INK));
+                    let centred = TextLayout::justify(Justify::Center);
+                    card.spawn((text(pick.about(), 2.4, DIM), centred));
+                    card.spawn((text("", 2.6, GOLD), CardNote(i), centred));
                 });
             }
         });
         root.spawn(Node { height: vh(2), ..default() });
-        root.spawn(text("left/right choose   A play   B back", 2.4, DIM));
+        if has_line {
+            root.spawn((text("", 3.4, DIM), RerunLine));
+        }
+        root.spawn(text(
+            if has_line { "left/right choose   down rerun boot camp   A play   B back" } else { "left/right choose   A play   B back" },
+            2.4,
+            DIM,
+        ));
     });
 }
 
-/// What each card shows: the highest open classic stage's map, a slice of the City Run backdrop, two tanks face to face.
-fn picture(pic: &mut ChildSpawnerCommands, pick: Pick, gfx: &Gfx, stage: usize) {
+/// What each card shows (`h` = the picture box's height): the general, the highest open classic stage's map, a slice
+/// of the City Run backdrop, two tanks face to face.
+fn picture(pic: &mut ChildSpawnerCommands, pick: Pick, gfx: &Gfx, stage: usize, h: f32) {
     match pick {
+        Pick::Drill => {
+            pic.spawn((ImageNode::new(gfx.general[0].clone()), Node { width: vh(h), height: vh(h), ..default() }));
+        }
         Pick::Classic => {
-            pic.spawn((ImageNode::new(gfx.stage_maps[stage - 1].clone()), Node { width: vh(PIC.1), height: vh(PIC.1), ..default() }));
+            pic.spawn((ImageNode::new(gfx.stage_maps[stage - 1].clone()), Node { width: vh(h), height: vh(h), ..default() }));
         }
         Pick::City => {
             // The backdrop is 232 x 100; its middle 150 x 100 fills a 3:2 box.
-            let (w, h) = (crate::gfx::art_map::W, crate::gfx::art_map::H);
-            let x = (w - h * 1.5) / 2.0;
+            let (w, bh) = (crate::gfx::art_map::W, crate::gfx::art_map::H);
+            let x = (w - bh * 1.5) / 2.0;
             pic.spawn((
-                ImageNode { rect: Some(Rect::new(x, 0.0, w - x, h)), ..ImageNode::new(gfx.city_backdrop.clone()) },
+                ImageNode { rect: Some(Rect::new(x, 0.0, w - x, bh)), ..ImageNode::new(gfx.city_backdrop.clone()) },
                 Node { width: percent(100), height: percent(100), ..default() },
             ));
         }
         Pick::Versus => {
             for (slot, color, angle) in [(0, GOLD, -90.0), (1, GREEN, 90.0)] {
                 if slot == 1 {
-                    pic.spawn(text("VS", 4.0, RED));
+                    pic.spawn(text("VS", h / 6.0, RED));
                 }
                 pic.spawn((
                     ImageNode::new(gfx.players[2][0].clone()).with_color(color),
-                    Node { width: vh(10), height: vh(10), ..default() },
+                    Node { width: vh(h * 0.42), height: vh(h * 0.42), ..default() },
                     UiTransform::from_rotation(Rot2::degrees(angle)),
                 ));
             }
@@ -153,28 +201,36 @@ fn picture(pic: &mut ChildSpawnerCommands, pick: Pick, gfx: &Gfx, stage: usize) 
 
 fn input(
     devices: Res<DeviceIntents>,
+    net: Res<crate::net::Net>,
+    progress: Res<Progress>,
     mut session: ResMut<Session>,
     mut sel: ResMut<Sel>,
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
+    let (drilled, linked) = (progress.drilled(), net.linked());
+    let cards = picks(drilled, linked);
     let nav = devices.0.iter().map(|(_, i)| *i).fold(Default::default(), crate::input::merge);
     if let Some(dir) = nav.nav {
-        let to = step(sel.0, dir);
-        if to != sel.0 {
-            sel.0 = to;
+        let to = step(sel.card, sel.line, dir, cards.len(), rerun(drilled, linked));
+        if to != (sel.card, sel.line) {
+            (sel.card, sel.line) = to;
             sfx.write(Sfx::MenuMove);
         }
     }
+    let pick = if sel.line { Pick::Drill } else { cards[sel.card] };
     if nav.back {
         next.set(Screen::Title);
-    } else if (nav.confirm || nav.start) && session.players() > 0 && PICKS[sel.0].ready(session.players()) {
-        let (mode, screen) = match PICKS[sel.0] {
+    } else if (nav.confirm || nav.start) && session.players() > 0 && pick.ready(session.players(), linked, drilled) {
+        let (mode, screen) = match pick {
+            Pick::Drill => (Mode::Drill, Screen::Stage),
             Pick::Classic => (Mode::Classic, Screen::StageSelect),
             Pick::City => (Mode::City, Screen::CityMap),
             Pick::Versus => (Mode::Versus, Screen::VersusSetup),
         };
         session.mode = mode;
+        // BOOT CAMP is practice: nothing it does counts (`Session::practice`, off again on the title).
+        session.practice = mode == Mode::Drill;
         sfx.write(Sfx::MenuPick);
         next.set(screen);
     }
@@ -183,20 +239,26 @@ fn input(
 fn refresh(
     time: Res<Time>,
     sel: Res<Sel>,
+    net: Res<crate::net::Net>,
     session: Res<Session>,
     progress: Res<Progress>,
     settings: Res<crate::settings::Settings>,
     mut cards: Query<(&ModeCard, &mut BorderColor, &mut Outline)>,
-    mut notes: Query<(&CardNote, &mut Text, &mut TextColor)>,
+    mut notes: Query<(&CardNote, &mut Text, &mut TextColor), Without<RerunLine>>,
+    mut line: Query<(&mut Text, &mut TextColor), With<RerunLine>>,
 ) {
+    let (drilled, linked) = (progress.drilled(), net.linked());
+    let picks = picks(drilled, linked);
     let pulse = 0.75 + 0.25 * (time.elapsed_secs() * 5.0).sin();
     for (card, mut border, mut outline) in &mut cards {
-        let pick = PICKS[card.0];
-        *border = BorderColor::all(if pick.ready(session.players()) { INK } else { LOCKED });
-        outline.color = if card.0 == sel.0 { Color::WHITE.with_alpha(pulse) } else { Color::NONE };
+        let pick = picks[card.0];
+        *border = BorderColor::all(if pick.ready(session.players(), linked, drilled) { INK } else { LOCKED });
+        outline.color = if card.0 == sel.card && !sel.line { Color::WHITE.with_alpha(pulse) } else { Color::NONE };
     }
     for (note, mut t, mut color) in &mut notes {
-        let (s, c) = match PICKS[note.0] {
+        let (s, c) = match picks[note.0] {
+            Pick::Drill => ("NEW RECRUITS START HERE".into(), GOLD),
+            _ if !drilled && !linked => ("AFTER BOOT CAMP".into(), DIM),
             Pick::Classic => (opened("STAGE", progress.open(Mode::Classic, settings.easy_mode), crate::levels::stage_count()), GOLD),
             Pick::City => (opened("DISTRICT", progress.open(Mode::City, settings.easy_mode), CITY_DISTRICTS), GOLD),
             Pick::Versus if session.players() < 2 => ("NEEDS 2 PLAYERS".into(), DIM),
@@ -204,6 +266,10 @@ fn refresh(
         };
         set_text(&mut t, s);
         color.0 = c;
+    }
+    if let Ok((mut t, mut color)) = line.single_mut() {
+        set_text(&mut t, menu_label(sel.line, "RERUN BOOT CAMP"));
+        color.0 = if sel.line { GOLD } else { DIM };
     }
 }
 
@@ -218,13 +284,28 @@ mod tests {
 
     #[test]
     fn cursor_stays_on_the_cards_and_notes_read_right() {
-        assert_eq!(step(0, Dir::Left), 0);
-        assert_eq!(step(0, Dir::Right), 1);
-        assert_eq!(step(2, Dir::Right), 2);
-        assert_eq!(step(1, Dir::Up), 1);
+        assert_eq!(step(0, false, Dir::Left, 3, true), (0, false));
+        assert_eq!(step(0, false, Dir::Right, 3, true), (1, false));
+        assert_eq!(step(2, false, Dir::Right, 3, true), (2, false));
+        assert_eq!(step(1, false, Dir::Down, 3, true), (1, true), "down to the RERUN line");
+        assert_eq!(step(1, true, Dir::Left, 3, true), (1, true), "left/right do nothing on it");
+        assert_eq!(step(1, true, Dir::Up, 3, true), (1, false), "up back to the card it left");
+        assert_eq!(step(1, false, Dir::Down, 4, false), (1, false), "no line before BOOT CAMP is done");
         assert_eq!(opened("STAGE", 1, 30), "UP TO STAGE 1");
         assert_eq!(opened("DISTRICT", 11, 10), "ALL CLEARED");
-        assert!(Pick::Classic.ready(1) && Pick::City.ready(1));
-        assert!(Pick::Versus.ready(2) && !Pick::Versus.ready(1));
+    }
+
+    #[test]
+    fn boot_camp_comes_first_and_alone_until_it_is_done() {
+        assert_eq!(picks(false, false), [Pick::Drill, Pick::Classic, Pick::City, Pick::Versus]);
+        assert!(!rerun(false, false));
+        assert!(Pick::Drill.ready(1, false, false));
+        assert!(!Pick::Classic.ready(1, false, false) && !Pick::Versus.ready(2, false, false), "the rest wait for it");
+        assert_eq!(picks(true, false), [Pick::Classic, Pick::City, Pick::Versus], "done: it leaves the cards");
+        assert!(rerun(true, false), "... for the RERUN line");
+        assert!(Pick::Classic.ready(1, false, true) && Pick::City.ready(1, false, true));
+        assert!(Pick::Versus.ready(2, false, true) && !Pick::Versus.ready(1, false, true));
+        assert_eq!(picks(false, true).len(), 3, "over LAN: no BOOT CAMP, the modes open");
+        assert!(!rerun(true, true) && Pick::City.ready(1, true, false) && !Pick::Drill.ready(1, true, true));
     }
 }
