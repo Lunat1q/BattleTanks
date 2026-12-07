@@ -9,7 +9,7 @@ use super::*;
 use crate::achieve::Record;
 use crate::game::{Mode, Screen, Session, Sfx, Slot};
 use crate::geom::Dir;
-use crate::input::{DeviceIntents, Intent, merge};
+use crate::input::{DeviceIntents, Intent};
 use crate::music::{self, Jukebox};
 use crate::settings::Settings;
 use std::sync::LazyLock;
@@ -166,7 +166,7 @@ fn input(
             carried_b |= k == Key::B && n > 0;
         }
     }
-    let i: Intent = devices.0.iter().map(|(_, i)| *i).fold(Intent::default(), merge);
+    let i: Intent = devices.menu();
     if i.back && !carried_b {
         sfx.write(Sfx::MenuMove);
         next.set(Screen::Title);

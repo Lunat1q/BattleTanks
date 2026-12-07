@@ -182,6 +182,11 @@ impl Session {
     pub fn intent(&self, slot: usize, devices: &DeviceIntents) -> Intent {
         self.slots[slot].as_ref().map(|s| devices.get(s.device)).unwrap_or_default()
     }
+
+    /// `intent` for a menu: nothing from player 2 while menus answer to player 1 (`input::menu_muted`).
+    pub fn menu_intent(&self, slot: usize, devices: &DeviceIntents) -> Intent {
+        self.slots[slot].as_ref().map(|s| devices.menu_get(s.device)).unwrap_or_default()
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

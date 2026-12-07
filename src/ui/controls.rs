@@ -9,7 +9,7 @@ use crate::Platform;
 use crate::controls::{self, Bind, Controls, GROUPS, MAX_BINDS, ROWS, Refused};
 use crate::game::{Screen, Sfx};
 use crate::geom::Dir;
-use crate::input::{DeviceIntents, Intent, TouchControls, TvRemote, merge};
+use crate::input::{DeviceIntents, Intent, TouchControls, TvRemote};
 use bevy::input::gamepad::GamepadButton;
 
 const WAIT: f32 = 5.0;
@@ -148,7 +148,7 @@ fn input(
         return;
     }
 
-    let i: Intent = devices.0.iter().map(|(_, i)| *i).fold(Intent::default(), merge);
+    let i: Intent = devices.menu();
     let tabs = tabs(&platform);
     let top = if tabs > 1 { 0 } else { 1 };
     let rows = body(cur.tab);

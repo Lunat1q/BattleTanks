@@ -43,11 +43,34 @@ pub struct Intent {
     pub assist: bool,
 }
 
-/// Intent of every connected device this frame (title screen joins from these).
+/// Intent of every connected device this frame (title screen joins from these), and the device kept off the menus
+/// (`menu_muted`).
 #[derive(Resource, Default)]
-pub struct DeviceIntents(pub Vec<(Device, Intent)>);
+pub struct DeviceIntents(pub Vec<(Device, Intent)>, pub Option<Device>);
+
+/// Player 2's own device, unless P2 MENUS is on: menus answer to player 1 (owner: player 2 kept changing them). Only
+/// when player 1 is joined on another device, so a lone player 2 still drives the menus; never over LAN, where each
+/// side's menus are the lockstep's.
+pub fn menu_muted(slots: [Option<Device>; 2], p2_menus: bool) -> Option<Device> {
+    match slots {
+        [Some(one), Some(two)] if !p2_menus && one != two && !matches!(two, Device::Net(_)) => Some(two),
+        _ => None,
+    }
+}
 
 impl DeviceIntents {
+    /// Devices that may drive menus.
+    pub fn menu_devices(&self) -> impl Iterator<Item = &(Device, Intent)> {
+        self.0.iter().filter(|(d, _)| Some(*d) != self.1)
+    }
+    /// Every menu device's intent, merged.
+    pub fn menu(&self) -> Intent {
+        self.menu_devices().map(|(_, i)| *i).fold(Intent::default(), merge)
+    }
+    /// Device `d`'s intent for a menu: nothing from a muted device.
+    pub fn menu_get(&self, d: Device) -> Intent {
+        if Some(d) == self.1 { Intent::default() } else { self.get(d) }
+    }
     pub fn get(&self, d: Device) -> Intent {
         self.0.iter().find(|(dev, _)| *dev == d).map(|(_, i)| *i).unwrap_or_default()
     }
@@ -143,9 +166,12 @@ pub fn gather(
     keys: Res<ButtonInput<KeyCode>>,
     pads: Query<(Entity, &Gamepad, Has<TvRemote>, Has<TouchControls>)>,
     controls: Res<Controls>,
+    session: Res<Session>,
+    settings: Res<Settings>,
     mut sticks: Local<HashMap<Entity, Option<Dir>>>,
     mut out: ResMut<DeviceIntents>,
 ) {
+    out.1 = menu_muted(session.slots.each_ref().map(|s| s.as_ref().map(|s| s.device)), settings.p2_menus);
     out.0.clear();
     out.0.push((Device::KeysLeft, keyboard(&keys, &controls, 2)));
     out.0.push((Device::KeysRight, keyboard(&keys, &controls, 8)));
@@ -191,5 +217,23 @@ fn rumble(
                 intensity: GamepadRumbleIntensity { strong_motor: r.strong, weak_motor: r.weak },
             });
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn menus_answer_to_player_one_unless_p2_menus_is_on() {
+        let (one, two) = (Device::KeysLeft, Device::Pad(Entity::from_raw_u32(7).unwrap()));
+        assert_eq!(menu_muted([Some(one), Some(two)], false), Some(two));
+        assert_eq!(menu_muted([Some(one), Some(two)], true), None);
+        assert_eq!(menu_muted([None, Some(two)], false), None, "a lone player 2 still drives the menus");
+        assert_eq!(menu_muted([Some(one), None], false), None);
+        assert_eq!(menu_muted([Some(Device::Net(0)), Some(Device::Net(1))], false), None, "LAN menus are the lockstep's");
+        let confirm = Intent { confirm: true, ..default() };
+        let devices = DeviceIntents(vec![(one, Intent::default()), (two, confirm)], Some(two));
+        assert!(!devices.menu().confirm && !devices.menu_get(two).confirm && devices.get(two).confirm);
     }
 }

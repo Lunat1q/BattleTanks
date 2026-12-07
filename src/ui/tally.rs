@@ -113,7 +113,7 @@ pub fn tally(
     if time.0 == 0.0 {
         *heard = 0;
     }
-    if time.0 < len && (0..2).any(|i| session.intent(i, &devices).confirm) {
+    if time.0 < len && (0..2).any(|i| session.menu_intent(i, &devices).confirm) {
         time.0 = len; // the press is used up here; `results_input` waits for the next one
     }
     let view = tally_view(time.0, kill_maxes(&session));

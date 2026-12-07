@@ -264,6 +264,11 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [x] 0.8.2: achievements Basic Training + Teacher's Pet (BOOT CAMP, unlocked at its last A; Play: published)
 - [ ] Owner: try the road on the couch (pace, the gun corridor, co-op)
 
+### M26 — Owner's reports
+- [x] Settings P2 MENUS (default OFF): player 2's controller doesn't drive the menus (`DeviceIntents::menu`, `Session::menu_intent`)
+- [x] Enemies wait 0.6 s after a turn before firing (`rules::AIM_TIME`, `enemy::aim_hold`)
+- [ ] Owner: feel on the couch
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

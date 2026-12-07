@@ -22,6 +22,11 @@ pub fn into_own_fort(pos: Vec2, dir: Dir, side: usize) -> bool {
     crate::geom::overlaps(lane, fort)
 }
 
+/// Seconds to the next shot once the gun faces `new` instead of `old`: a turn waits at least `rules::AIM_TIME`.
+pub fn aim_hold(fire_in: f32, old: Dir, new: Dir) -> f32 {
+    if old == new { fire_in } else { fire_in.max(crate::rules::AIM_TIME) }
+}
+
 /// Pick a heading. Pure so it can be tested; `roll` in [0, 1).
 pub fn choose_dir(pos: Vec2, target: Vec2, current: Dir, blocked: bool, roll: f32, roll2: f32) -> Dir {
     if roll < 0.45 {
@@ -107,7 +112,9 @@ pub fn think(
         if ai.rank == Rank::Turret {
             // Bolted to the wall: swing the gun towards the nearest player and keep shooting.
             if let Some(p) = nearest {
-                tank.dir = turret_dir(pos, p);
+                let dir = turret_dir(pos, p);
+                ai.fire_in = aim_hold(ai.fire_in, tank.dir, dir);
+                tank.dir = dir;
             }
             ai.fire_in -= dt;
             gun.trigger = nearest.is_some() && ai.fire_in <= 0.0;
@@ -140,6 +147,10 @@ pub fn think(
             if tank.blocked && rng.chance(0.5) {
                 ai.fire_in = 0.0; // shoot what is in the way
             }
+            // `drive` turns the tank before `fire` this frame, so the turn holds the shot, not the old heading.
+            if let Some(want) = tank.want {
+                ai.fire_in = aim_hold(ai.fire_in, tank.dir, want);
+            }
         }
         ai.fire_in -= dt;
         gun.trigger = ai.fire_in <= 0.0;
@@ -155,6 +166,13 @@ pub fn think(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_turn_holds_the_next_shot() {
+        assert_eq!(aim_hold(0.0, Dir::Up, Dir::Left), crate::rules::AIM_TIME);
+        assert_eq!(aim_hold(1.2, Dir::Up, Dir::Left), 1.2, "a later shot stays later");
+        assert_eq!(aim_hold(0.0, Dir::Up, Dir::Up), 0.0, "no turn, no wait");
+    }
 
     #[test]
     fn hunting_goes_along_longer_axis() {

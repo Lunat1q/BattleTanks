@@ -5,7 +5,7 @@ use super::*;
 use crate::Platform;
 use crate::game::{Screen, Sfx};
 use crate::geom::Dir;
-use crate::input::{DeviceIntents, Intent, merge};
+use crate::input::DeviceIntents;
 use crate::net::Net;
 
 #[derive(Resource, Default)]
@@ -67,7 +67,7 @@ fn input(
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let i = devices.0.iter().fold(Intent::default(), |a, (_, i)| merge(a, *i));
+    let i = devices.menu();
     let n = entries(&net).len();
     sel.0 = sel.0.min(n - 1);
     match i.nav {

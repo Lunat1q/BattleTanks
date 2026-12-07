@@ -192,7 +192,7 @@ fn pause_menu(
         sel.0 = 0;
         return;
     }
-    let input: Intent = (0..2).map(|i| session.intent(i, &devices)).fold(Intent::default(), crate::input::merge);
+    let input: Intent = (0..2).map(|i| session.menu_intent(i, &devices)).fold(Intent::default(), crate::input::merge);
     match input.nav {
         Some(Dir::Up) => sel.0 = (sel.0 + PAUSE_ITEMS.len() - 1) % PAUSE_ITEMS.len(),
         Some(Dir::Down) => sel.0 = (sel.0 + 1) % PAUSE_ITEMS.len(),
@@ -252,7 +252,7 @@ pub(super) fn advance_pressed(time: &mut ScreenTime, dt: f32, session: &Session,
     time.0 += dt;
     time.0 > 1.0
         && (0..2).any(|i| {
-            let it = session.intent(i, devices);
+            let it = session.menu_intent(i, devices);
             it.confirm || it.start
         })
 }
@@ -270,7 +270,7 @@ fn results_input(
     // After the count-up (or the press that skipped it): a 1 s guard against a held button, then A or the wait moves on.
     let done = time.0 - tally_len(kill_maxes(&session));
     let pressed = (0..2).any(|i| {
-        let it = session.intent(i, &devices);
+        let it = session.menu_intent(i, &devices);
         it.confirm || it.start
     });
     if (done > 1.0 && pressed) || done > RESULTS_WAIT {

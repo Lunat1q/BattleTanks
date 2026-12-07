@@ -132,7 +132,7 @@ fn input(
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let nav = devices.0.iter().map(|(_, i)| *i).fold(Default::default(), crate::input::merge);
+    let nav = devices.menu();
     if let Some(dir) = nav.nav {
         let to = step(sel.0, dir, progress.open(Mode::Classic, settings.easy_mode), count());
         if to != sel.0 {

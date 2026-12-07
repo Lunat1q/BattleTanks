@@ -5,7 +5,7 @@
 use super::*;
 use crate::game::{Screen, Sfx};
 use crate::geom::Dir;
-use crate::input::{DeviceIntents, Intent, merge};
+use crate::input::{DeviceIntents, Intent};
 use crate::rules::CITY_DISTRICTS;
 use crate::scores::{self, Best, Board, Row};
 use std::collections::HashMap;
@@ -120,7 +120,7 @@ fn input(
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let i: Intent = devices.0.iter().map(|(_, i)| *i).fold(Intent::default(), merge);
+    let i: Intent = devices.menu();
     if i.back {
         sfx.write(Sfx::MenuMove);
         next.set(Screen::Title);

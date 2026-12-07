@@ -5,7 +5,7 @@ use super::*;
 use crate::Platform;
 use crate::game::{Screen, Sfx};
 use crate::geom::Dir;
-use crate::input::{DeviceIntents, Intent, merge};
+use crate::input::{DeviceIntents, Intent};
 use crate::settings::{self, ITEMS, Settings};
 
 #[derive(Resource, Default)]
@@ -78,7 +78,7 @@ fn input(
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let i: Intent = devices.0.iter().map(|(_, i)| *i).fold(Intent::default(), merge);
+    let i: Intent = devices.menu();
     if asking.0 {
         if i.confirm {
             settings.easy_mode = true;

@@ -28,6 +28,8 @@ pub struct Settings {
     /// Losing a tank costs one star instead of all of them (classic: off, back to level 0). Such runs skip the world
     /// board and achievements.
     pub easy_mode: bool,
+    /// Player 2's controller drives the menus too. Off: menus answer to player 1 only (`input::menu_muted`).
+    pub p2_menus: bool,
 }
 
 impl Default for Settings {
@@ -43,13 +45,25 @@ impl Default for Settings {
             friendly_fire: true,
             vibration: true,
             easy_mode: false,
+            p2_menus: false,
         }
     }
 }
 
 /// Menu rows, in order. The settings screen adds BACK after these.
-pub const ITEMS: [&str; 10] =
-    ["FPS LIMIT", "VSYNC", "FULLSCREEN", "SOUND FX", "MUSIC", "SCREEN SHAKE", "SHOW FPS", "FRIENDLY FIRE", "VIBRATION", "EASY MODE"];
+pub const ITEMS: [&str; 11] = [
+    "FPS LIMIT",
+    "VSYNC",
+    "FULLSCREEN",
+    "SOUND FX",
+    "MUSIC",
+    "SCREEN SHAKE",
+    "SHOW FPS",
+    "FRIENDLY FIRE",
+    "VIBRATION",
+    "EASY MODE",
+    "P2 MENUS",
+];
 
 /// Rows of `ITEMS` the settings screen shows. When the host owns the window and the swap chain, FULLSCREEN and
 /// VSYNC would do nothing.
@@ -90,6 +104,7 @@ impl Settings {
                 "vibration" => s.vibration = flag(v, s.vibration),
                 // `keep_power`: the setting's name before 0.7.2.
                 "easy_mode" | "keep_power" => s.easy_mode = flag(v, s.easy_mode),
+                "p2_menus" => s.p2_menus = flag(v, s.p2_menus),
                 _ => {}
             }
         }
@@ -98,7 +113,7 @@ impl Settings {
 
     pub fn serialize(&self) -> String {
         format!(
-            "fps_limit={}\nvsync={}\nfullscreen={}\nvolume={}\nmusic={}\nshake={}\nshow_fps={}\nfriendly_fire={}\nvibration={}\neasy_mode={}\n",
+            "fps_limit={}\nvsync={}\nfullscreen={}\nvolume={}\nmusic={}\nshake={}\nshow_fps={}\nfriendly_fire={}\nvibration={}\neasy_mode={}\np2_menus={}\n",
             self.fps_limit,
             self.vsync,
             self.fullscreen,
@@ -108,7 +123,8 @@ impl Settings {
             self.show_fps,
             self.friendly_fire,
             self.vibration,
-            self.easy_mode
+            self.easy_mode,
+            self.p2_menus
         )
     }
 
@@ -129,6 +145,7 @@ impl Settings {
             7 => self.friendly_fire = !self.friendly_fire,
             8 => self.vibration = !self.vibration,
             9 => self.easy_mode = !self.easy_mode,
+            10 => self.p2_menus = !self.p2_menus,
             _ => {}
         }
     }
@@ -147,6 +164,7 @@ impl Settings {
             7 => if self.friendly_fire { "ON" } else { "OFF - 2P NOT RANKED" }.into(),
             8 => on_off(self.vibration).into(),
             9 => if self.easy_mode { "ON - NOT RANKED" } else { "OFF" }.into(),
+            10 => if self.p2_menus { "ON" } else { "OFF - 1P ONLY" }.into(),
             _ => String::new(),
         }
     }
@@ -287,6 +305,7 @@ mod tests {
             friendly_fire: false,
             vibration: false,
             easy_mode: true,
+            p2_menus: true,
         };
         assert_eq!(Settings::parse(&s.serialize()), s);
         assert_eq!(Settings::parse("fps_limit=77\nvsync=maybe\nvolume=loud\nnoise"), Settings::default());
@@ -308,7 +327,10 @@ mod tests {
     fn host_window_hides_the_window_rows() {
         assert_eq!(shown_items(false).len(), ITEMS.len());
         let hosted: Vec<&str> = shown_items(true).into_iter().map(|i| ITEMS[i]).collect();
-        assert_eq!(hosted, ["FPS LIMIT", "SOUND FX", "MUSIC", "SCREEN SHAKE", "SHOW FPS", "FRIENDLY FIRE", "VIBRATION", "EASY MODE"]);
+        assert_eq!(
+            hosted,
+            ["FPS LIMIT", "SOUND FX", "MUSIC", "SCREEN SHAKE", "SHOW FPS", "FRIENDLY FIRE", "VIBRATION", "EASY MODE", "P2 MENUS"]
+        );
     }
 
     #[test]
@@ -333,7 +355,7 @@ mod tests {
         assert_eq!(s.value(3), "0%");
         s.adjust(4, false);
         assert_eq!(s.value(4), "50%");
-        for item in [1, 2, 5, 6, 7, 8, 9] {
+        for item in [1, 2, 5, 6, 7, 8, 9, 10] {
             let before = s.value(item);
             s.adjust(item, true);
             assert_ne!(s.value(item), before, "item {item}");

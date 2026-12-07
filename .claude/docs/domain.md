@@ -51,7 +51,8 @@ All numbers live in `src/rules.rs` unless noted.
   HEAVY after its third hit, not the first; owner).
 - AI: on a timer (0.8–3 s; scouts 1.4–4 s so they don't jitter) or when blocked, 45 % head for a target (base 65 %, nearest player 35 %) along the longer
   axis, else weighted wander (down 40 %, left/right 20 % each, up 20 %); never re-picks a blocked heading.
-  Fires every 0.4–1.6 s, and right away half the time it gets blocked. Enemy bullets pass through enemies.
+  Fires every 0.4–1.6 s, and right away half the time it gets blocked, but never within 0.6 s of a turn
+  (`rules::AIM_TIME`, turrets too; owner: they swung round and shot in the same instant). Enemy bullets pass through enemies.
 
 ## Bullets
 - Sub-stepped ≤ 2 units. Order per step: tank hit → base → terrain/edge.
@@ -258,6 +259,7 @@ Title → SETTINGS (any controller or keyboard; left/right or A changes, B back)
 | SHOW FPS | ON/OFF | OFF | smoothed FPS, top-right, every screen |
 | FRIENDLY FIRE | ON/OFF | ON | ON = classic (players paralyze each other); OFF = player bullets pass through the other player. Two-player runs with it OFF are easier, so they skip the world board (`Settings::ranked`; achievements still count); the row shows `OFF - 2P NOT RANKED` |
 | EASY MODE | ON/OFF | OFF | ON = losing a tank (or spending level-4 armour) costs one star, not all of them (City Run districts still start at 0); 2 more spare tanks at the start of a classic run or district try; a 6 s respawn shield instead of 3 s. Stages and districts cleared in easy mode open only for easy mode (`easy_classic=` / `easy_unlocked=` in `city.txt` and the cloud copy; an easy run may start anything either frontier opened). Such runs skip the world board and earn no achievements (the local hi score counts); the row shows `ON - NOT RANKED`. Turning it on opens a popup that explains this: A turns it on, B keeps it off. Saved as `easy_mode` (older files' `keep_power` is read as it) |
+| P2 MENUS | ON/OFF | OFF | OFF (`OFF - 1P ONLY`): with both players joined on this machine, menus answer only to player 1's device (owner: player 2 kept changing them): title, PLAY, stage tiles, district map, settings, pause menu, results / game over, VERSUS setup and the rest. Player 2 can still leave their card with B, pause / resume a stage with Start, pick their own draft and board name. A lone player 2, or LAN, is never muted (`input::menu_muted`) |
 | VIBRATION | ON/OFF | ON | rumble on the slot's own pad: own tank destroyed (a sad, falling three-pulse), enemy hit (short), kill (medium), mini-boss / boss kill (strong), paralyzed (medium), base lost (everyone, long), power-up (tick) |
 
 A host that owns the window (`Platform::host_window`) hides VSYNC and FULLSCREEN.

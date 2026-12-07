@@ -210,7 +210,7 @@ fn input(
 ) {
     let (drilled, linked) = (progress.drilled(), net.linked());
     let cards = picks(drilled, linked);
-    let nav = devices.0.iter().map(|(_, i)| *i).fold(Default::default(), crate::input::merge);
+    let nav = devices.menu();
     if let Some(dir) = nav.nav {
         let to = step(sel.card, sel.line, dir, cards.len(), rerun(drilled, linked));
         if to != (sel.card, sel.line) {

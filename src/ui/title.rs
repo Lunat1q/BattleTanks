@@ -216,7 +216,7 @@ fn input(
     menu.sel = menu.sel.min(n - 1);
     // Offline only: a linked pair changes screens together.
     if !net.linked() {
-        let presses = devices.0.iter().flat_map(|(_, i)| i.nav.map(Key::Go).into_iter().chain(i.confirm.then_some(Key::A)));
+        let presses = devices.menu_devices().flat_map(|(_, i)| i.nav.map(Key::Go).into_iter().chain(i.confirm.then_some(Key::A)));
         let presses: Vec<Key> = presses.collect();
         if presses.into_iter().any(|k| combo(&mut menu.combo, k, &COMBO) == COMBO.len()) {
             menu.combo.clear();
@@ -238,7 +238,7 @@ fn input(
                 sfx.write(Sfx::MenuMove);
                 continue;
             }
-            nav = crate::input::merge(nav, intent);
+            nav = crate::input::merge(nav, devices.menu_get(dev));
         } else if intent.confirm {
             // Not Start: Esc is shared by both keyboard layouts and would join both.
             if let Some(free) = session.slots.iter_mut().find(|s| s.is_none()) {

@@ -109,7 +109,7 @@ fn input(
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let nav = devices.0.iter().map(|(_, i)| *i).fold(Default::default(), crate::input::merge);
+    let nav = devices.menu();
     let last = progress.open(Mode::City, settings.easy_mode).min(CITY_DISTRICTS);
     let moved = match nav.nav {
         Some(Dir::Left | Dir::Down) if sel.0 > 1 => Some(sel.0 - 1),

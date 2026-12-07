@@ -135,7 +135,7 @@ fn setup_input(
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let nav = devices.0.iter().map(|(_, i)| *i).fold(Default::default(), crate::input::merge);
+    let nav = devices.menu();
     if nav.nav.is_some_and(|d| setup.step(d, crate::versus_map::count())) {
         sfx.write(Sfx::MenuMove);
     }

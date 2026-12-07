@@ -7,7 +7,7 @@ use crate::achieve::list::{TABS, total_pts};
 use crate::achieve::{LIST, Record};
 use crate::game::{Screen, Sfx};
 use crate::geom::Dir;
-use crate::input::{DeviceIntents, Intent, merge};
+use crate::input::{DeviceIntents, Intent};
 
 const VISIBLE: usize = 7;
 const PANEL_W: f32 = 146.0;
@@ -78,7 +78,7 @@ fn spawn(mut commands: Commands, rec: Res<Record>, mut heads: Headings) {
 }
 
 fn input(devices: Res<DeviceIntents>, mut browse: ResMut<Browse>, mut next: ResMut<NextState<Screen>>, mut sfx: MessageWriter<Sfx>) {
-    let i: Intent = devices.0.iter().map(|(_, i)| *i).fold(Intent::default(), merge);
+    let i: Intent = devices.menu();
     if i.back {
         sfx.write(Sfx::MenuMove);
         next.set(Screen::Title);

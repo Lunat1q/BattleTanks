@@ -29,7 +29,7 @@ src/
   scores.rs           # Best (hi score, last initials, City Run best times) <-> scores.txt; world board: payload (stage log JSON), city_payload
                       # (district clear time + kills), curl_post, Online (worker thread -> poll), parse_board (plain-text
                       # answer), curl_get (HI SCORES); log_stage on leaving a stage or district; CITY_FACTS test = server table  [ADR 0009, 0010]
-  settings.rs         # Settings (fps, vsync, fullscreen, volume, music, shake, show_fps, friendly_fire, vibration) <-> %APPDATA%\BattleTanks\settings.txt;
+  settings.rs         # Settings (fps, vsync, fullscreen, volume, music, shake, show_fps, friendly_fire, vibration, easy_mode, p2_menus) <-> %APPDATA%\BattleTanks\settings.txt;
                       # apply to window, F11 toggle, FPS overlay, frame limiter in Last
   rules.rs            # every gameplay number: speeds, timers, enemy stats, gun levels, scoring    [pure]
   terrain.rs          # 52-wide sub-cell grid, any height; tank blocking, bullet impact strip, Wall/Gate/Secret, base ring (base_y: BOOT CAMP's HQ up top), dirty list [pure]
@@ -43,6 +43,7 @@ src/
                       # needs backing down past the view's room, turrets free of steel in front and shootable)
   city_brushes/       # test-only street brushes per district theme (picked by name): mod.rs helpers, outer.rs 1-5, inner.rs 6-10
   input.rs            # Device (pads, two keyboard layouts) -> Intent per frame (DeviceIntents) by Controls; Rumble -> pad;
+                      # menu_muted: player 2's device off the menus unless P2 MENUS (DeviceIntents::menu / menu_get);
                       # TvRemote / TouchControls markers (fixed buttons; touch sets Intent::assist)
   controls.rs         # Controls: up to 4 pad buttons / keys per action <-> controls.txt; set (replace / add, clashes move over), remove [pure]
   audio.rs            # synthesises WAVs at startup; plays Sfx messages (deduped per frame); BT_SHOT/BT_MUTE mute
