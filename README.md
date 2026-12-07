@@ -82,7 +82,7 @@ device. The Play Store build also asks Google Play at launch whether a newer ver
 Apart from Google Play above, the game connects to the internet only for the world board. Opening HI SCORES reads the public board and sends
 nothing about you. When you choose to send a run, at game over or after a City Run district, it sends the name you
 entered (up to 7 letters), the run's stage log (stage numbers, times, kills, power-ups, score) and the game version to
-`scores.maxpodolski.com`. Each board keeps its top 100 runs (name, score, stages cleared, date) and shows them
+the developer's score server. Each board keeps its top 100 runs (name, score, stages cleared, date) and shows them
 publicly; your IP address is used only to limit how often scores arrive and is not stored. Press **B** at the name
 entry and nothing is sent. LAN CO-OP talks only to the other device you join, on your local network: while its screen is open the host
 announces its device name (e.g. the phone's name) on the network so the other player can find it, and during play the
@@ -90,10 +90,13 @@ two devices exchange the players' controller input and game state. Nothing from 
 or kept. Where a build asks for Bluetooth ("nearby devices") access,
 it is used only to talk to a controller you have paired; no data leaves the device.
 
-The game is not directed at children and collects no personal information beyond what is described above. There is
-no account to delete: board entries drop off as better runs arrive (each board keeps its top 100), and you can ask
-for an entry to be removed, or ask anything else about this policy, by opening an issue on this repository or by
-e-mail to lunatiqapps@gmail.com.
+The game is not directed at children and collects no personal information beyond what is described above.
+
+**Deleting your data.** There is no account to delete. World board entries drop off as better runs arrive (each board
+keeps its top 100); to have one removed sooner, e-mail lunatiqapps@gmail.com with its name, the board and roughly when
+it was sent, and it will be deleted within 30 days. Everything on your device goes when you uninstall the game. The
+Play Games saved game and achievements live on your Google account: delete them in the Play Games app (Settings,
+delete Play Games account and data). Questions about this policy go to the same e-mail address.
 
 ## License
 
