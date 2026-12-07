@@ -2,6 +2,12 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.8.3 (2026-12-07)
+- New setting P2 MENUS: off by default, so only player 1 drives the menus
+- Enemies wait a moment after turning before they fire
+- Stuck enemies stop spinning: they find a way out or dig through brick
+- Teacher's Pet's description fits its row
+
 ## 0.8.2 (2026-12-06)
 - New achievements for BOOT CAMP: Basic Training, and Teacher's Pet for a calm general
 - BOOT CAMP: enemies enter up top; grenade and clock come while they're still around
