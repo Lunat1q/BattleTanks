@@ -69,6 +69,9 @@ pub const SHOVEL_TIME: f32 = 20.0;
 pub const PARALYZE_TIME: f32 = 3.0; // a player hit by the other player
 /// An enemy holds its fire this long after turning (owner: they swung round and shot in the same instant).
 pub const AIM_TIME: f32 = 0.6;
+/// An enemy that runs into something stops this long (min, max) before it turns (owner: a boxed-in enemy spun and fired
+/// every frame). Shorter than any `turn_gap`, so a pause never starts inside another.
+pub const BLOCK_WAIT: (f32, f32) = (0.25, 0.6);
 pub const SLIDE_TIME: f32 = 0.35; // keep moving this long after releasing on ice
 pub const END_DELAY: f32 = 3.0; // stage won / lost -> next screen
 

@@ -27,6 +27,12 @@ pub fn aim_hold(fire_in: f32, old: Dir, new: Dir) -> f32 {
     if old == new { fire_in } else { fire_in.max(crate::rules::AIM_TIME) }
 }
 
+/// A tank that has just run into something (blocked, and not already pausing) waits this long before it turns.
+pub fn block_pause(blocked: bool, turn_in: f32, roll: f32) -> Option<f32> {
+    let (lo, hi) = crate::rules::BLOCK_WAIT;
+    (blocked && turn_in > hi).then_some(lo + (hi - lo) * roll)
+}
+
 /// Pick a heading. Pure so it can be tested; `roll` in [0, 1).
 pub fn choose_dir(pos: Vec2, target: Vec2, current: Dir, blocked: bool, roll: f32, roll2: f32) -> Dir {
     if roll < 0.45 {
@@ -124,7 +130,14 @@ pub fn think(
             continue;
         }
         ai.turn_in -= dt;
-        if tank.blocked || ai.turn_in <= 0.0 || tank.want.is_none() {
+        if let Some(wait) = block_pause(tank.blocked, ai.turn_in, rng.f32()) {
+            // Just ran into something: half the time shoot it (still facing it), turn once the pause is over.
+            ai.turn_in = wait;
+            if rng.chance(0.5) {
+                ai.fire_in = 0.0;
+            }
+        }
+        if ai.turn_in <= 0.0 || tank.want.is_none() {
             let (target, up) = match tank.team {
                 // VERSUS NPC: 60 % the other base, 40 % the nearest hostile tank.
                 Team::Npc(side) => {
@@ -142,11 +155,8 @@ pub fn think(
             let roll = rng.f32();
             let pick = if up { choose_dir_up } else { choose_dir };
             tank.want = Some(pick(pos, target, tank.dir, tank.blocked, roll, rng.f32()));
-            let (t0, t1) = if tank.blocked { (0.2, 0.8) } else { ai.kind.turn_gap() };
+            let (t0, t1) = ai.kind.turn_gap();
             ai.turn_in = rng.range(t0, t1);
-            if tank.blocked && rng.chance(0.5) {
-                ai.fire_in = 0.0; // shoot what is in the way
-            }
             // `drive` turns the tank before `fire` this frame, so the turn holds the shot, not the old heading.
             if let Some(want) = tank.want {
                 ai.fire_in = aim_hold(ai.fire_in, tank.dir, want);
@@ -166,6 +176,25 @@ pub fn think(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_boxed_in_tank_turns_a_few_times_a_second_not_every_frame() {
+        // Blocked every frame for 3 s at 60 fps, `think`'s timer loop: it used to re-pick (and maybe fire) 180 times.
+        let (mut turn_in, mut turns) = (2.0, 0);
+        for _ in 0..180 {
+            turn_in -= 1.0 / 60.0;
+            if let Some(wait) = block_pause(true, turn_in, 0.0) {
+                turn_in = wait;
+            }
+            if turn_in <= 0.0 {
+                turns += 1;
+                turn_in = EnemyKind::Basic.turn_gap().0;
+            }
+        }
+        assert!((3..=12).contains(&turns), "{turns} turns in 3 s");
+        assert_eq!(block_pause(false, 2.0, 0.5), None, "not blocked: no pause");
+        assert_eq!(block_pause(true, 0.3, 0.5), None, "already pausing: the pause runs out");
+    }
 
     #[test]
     fn a_turn_holds_the_next_shot() {

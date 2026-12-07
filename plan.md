@@ -267,6 +267,8 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 ### M26 — Owner's reports
 - [x] Settings P2 MENUS (default OFF): player 2's controller doesn't drive the menus (`DeviceIntents::menu`, `Session::menu_intent`)
 - [x] Enemies wait 0.6 s after a turn before firing (`rules::AIM_TIME`, `enemy::aim_hold`)
+- [x] Blocked enemies pause 0.25-0.6 s, maybe shoot the obstacle, then turn (were re-picking a heading every frame:
+  spinning and firing all ways; `rules::BLOCK_WAIT`, `enemy::block_pause`)
 - [ ] Owner: feel on the couch
 
 ## Current state

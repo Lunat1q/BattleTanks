@@ -51,8 +51,10 @@ All numbers live in `src/rules.rs` unless noted.
   HEAVY after its third hit, not the first; owner).
 - AI: on a timer (0.8–3 s; scouts 1.4–4 s so they don't jitter) or when blocked, 45 % head for a target (base 65 %, nearest player 35 %) along the longer
   axis, else weighted wander (down 40 %, left/right 20 % each, up 20 %); never re-picks a blocked heading.
-  Fires every 0.4–1.6 s, and right away half the time it gets blocked, but never within 0.6 s of a turn
-  (`rules::AIM_TIME`, owner: they swung round and shot in the same instant). Enemy bullets pass through enemies.
+  Running into something it stops 0.25–0.6 s (`rules::BLOCK_WAIT`), half the time shooting what's in front, then
+  turns (owner: a boxed-in enemy spun and fired every frame).
+  Fires every 0.4–1.6 s, but never within 0.6 s of a turn (`rules::AIM_TIME`, owner: they swung round and shot in
+  the same instant). Enemy bullets pass through enemies.
 
 ## Bullets
 - Sub-stepped ≤ 2 units. Order per step: tank hit → base → terrain/edge.
