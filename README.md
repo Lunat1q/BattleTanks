@@ -68,11 +68,18 @@ Quit from the title (**EXIT**) or the pause menu (**EXIT GAME**). `F11` / `Alt+E
 
 ## Privacy
 
-Battle Tanks has no accounts, ads or analytics. Settings, City Run progress and your best score are saved only on
-your device (`%APPDATA%\BattleTanks` on Windows, the app's private storage elsewhere) and are deleted with the game. On Android, if you are signed in to Google Play Games, City Run unlocks are also kept
-as a Play Games saved game on your Google account, so your other devices get them; nothing else goes there.
+Battle Tanks has no accounts of its own, no ads, no in-app purchases and no analytics. Settings, progress,
+achievements and your best score are saved on your device (`%APPDATA%\BattleTanks` on Windows, the app's private
+storage elsewhere) and are deleted with the game.
 
-The game connects to the internet only for the world board. Opening HI SCORES reads the public board and sends
+On Android, if you are signed in to Google Play Games, your progress (classic stages, City Run districts and EASY MODE
+opened, BOOT CAMP finished) and your achievement progress are also kept as a Play Games saved game on your Google
+account, so your other devices get them, and the achievements you earn are reported to Play Games so they show on your
+Play Games profile. Google Play Games handles that data under Google's privacy policy
+(https://policies.google.com/privacy); the developer receives none of it. Not signed in: everything stays on the
+device. The Play Store build also asks Google Play at launch whether a newer version exists, to offer the update.
+
+Apart from Google Play above, the game connects to the internet only for the world board. Opening HI SCORES reads the public board and sends
 nothing about you. When you choose to send a run, at game over or after a City Run district, it sends the name you
 entered (up to 7 letters), the run's stage log (stage numbers, times, kills, power-ups, score) and the game version to
 `scores.maxpodolski.com`. Each board keeps its top 100 runs (name, score, stages cleared, date) and shows them
@@ -82,7 +89,11 @@ announces its device name (e.g. the phone's name) on the network so the other pl
 two devices exchange the players' controller input and game state. Nothing from LAN CO-OP is sent to the internet
 or kept. Where a build asks for Bluetooth ("nearby devices") access,
 it is used only to talk to a controller you have paired; no data leaves the device.
-Questions: open an issue on this repository.
+
+The game is not directed at children and collects no personal information beyond what is described above. There is
+no account to delete: board entries drop off as better runs arrive (each board keeps its top 100), and you can ask
+for an entry to be removed, or ask anything else about this policy, by opening an issue on this repository or by
+e-mail to lunatiqapps@gmail.com.
 
 ## License
 
