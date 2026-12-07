@@ -60,8 +60,8 @@ Out of tanks while your partner still has spares? Press **A** to borrow one.
 
 Kills, power-ups and speed score: each classic stage cleared quicker than its par time (about two minutes over the
 fastest possible clear) adds a time bonus. Your best score is kept between sessions. At game over in classic mode you
-can enter a name (up to 7 letters) and send the run to the **world board** (top 100 for one and two players):
-<https://scores.maxpodolski.com>. **B** skips it.
+can enter a name (up to 7 letters) and send the run to the **world board** (top 100 for one and two players;
+the title's HI SCORES shows the top 10). **B** skips it.
 
 Quit from the title (**EXIT**) or the pause menu (**EXIT GAME**). `F11` / `Alt+Enter` toggles fullscreen;
 `--windowed` starts in a window. Set `BT_MUTE=1` to start without sound.
