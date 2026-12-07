@@ -519,4 +519,5 @@ same rules, each machine draws it and plays its own sound and rumble.
 | BOOT CAMP crashed silently as the view reached the gun corridor (0.8.1, owner) | the helmet step is a `Clear` step; it looked up an enemy spot on a station with none (index out of bounds) | `foe_spot` returns `None` there; test over every `Clear` step |
 | BOOT CAMP's road arrow flickered at the top middle between steps (owner) | it showed while the step hadn't begun, and `begun` drops for a frame on every step change | `Drill::on_the_road`: read off the view's position, not `begun` |
 | BOOT CAMP's new bottom edge line flickered (owner) | the line and the dark margin under it were two sprites at the same z: their draw order swapped per frame | the line a little in front (`z::TREES + 0.75`) |
+| Teacher's Pet's description ran off its ACHIEVEMENTS row, cut mid-line (0.8.2, owner) | 102 letters wrap past a row's one line | shortened; `descriptions_fit_one_row` caps them at 86 |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

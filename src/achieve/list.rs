@@ -27,15 +27,7 @@ const F: &str = "Just for fun";
 pub const LIST: [Ach; 58] = [
     // BOOT CAMP is a practice run the tracker skips: `drill::run` unlocks these at its last A (`drill::medals`).
     a(C, "boot_camp", "Basic Training", "Graduate from General Boomsworth's BOOT CAMP.", false, 0, 5),
-    a(
-        C,
-        "boot_camp_flawless",
-        "Teacher's Pet",
-        "Finish BOOT CAMP without making the general angry once: no tank lost, no partner stunned, HQ standing.",
-        false,
-        0,
-        15,
-    ),
+    a(C, "boot_camp_flawless", "Teacher's Pet", "Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing.", false, 0, 15),
     a(C, "first_blood", "First Blood", "Destroy your first enemy tank.", false, 0, 5),
     a(C, "stage_1", "Rookie", "Clear stage 1.", false, 0, 5),
     a(C, "stage_10", "Veteran", "Clear stage 10.", false, 0, 10),
@@ -145,5 +137,13 @@ mod tests {
             assert!(TABS.iter().any(|t| t.0 == x.group), "{}", x.key);
         }
         assert_eq!(total_pts(), 970, "Play Games allows 1000 per game");
+    }
+
+    /// The ACHIEVEMENTS rows have room for one line of description; a 102-letter one wrapped and was cut off (0.8.2).
+    #[test]
+    fn descriptions_fit_one_row() {
+        for x in &LIST {
+            assert!(x.desc.len() <= 86, "{}: {} letters", x.key, x.desc.len());
+        }
     }
 }

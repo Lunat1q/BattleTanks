@@ -17,7 +17,7 @@ Common rules:
 | key | Name | Description | Hidden | Steps | Pts |
 |---|---|---|---|---|---|
 | `boot_camp` | Basic Training | Graduate from General Boomsworth's BOOT CAMP. | | | 5 |
-| `boot_camp_flawless` | Teacher's Pet | Finish BOOT CAMP without making the general angry once: no tank lost, no partner stunned, HQ standing. | | | 15 |
+| `boot_camp_flawless` | Teacher's Pet | Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing. | | | 15 |
 | `first_blood` | First Blood | Destroy your first enemy tank. | | | 5 |
 | `stage_1` | Rookie | Clear stage 1. | | | 5 |
 | `stage_10` | Veteran | Clear stage 10. | | | 10 |
