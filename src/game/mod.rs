@@ -11,6 +11,7 @@ pub mod powerup;
 pub mod progress;
 pub mod stage;
 pub mod tank;
+pub mod unstick;
 pub mod versus;
 
 pub use crate::achieve::Feat;

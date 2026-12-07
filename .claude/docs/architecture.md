@@ -78,6 +78,7 @@ src/
                       # rescue (touch: turn to meet an incoming shell, 15 s gap; incoming pure), fire
     enemy.rs          # think: choose_dir (pure) + random fire, freeze; turret_dir (up/down at the nearest player);
                       # VERSUS NPCs (Team::Npc): other base / nearest hostile, choose_dir_up for player 1's side
+    unstick.rs        # blocked enemy's turn: probe the 4 ways (open / brick / shut), open first, else dig brick (pure)
     boss.rs           # City Run district boss attacks: charge -> barrage (pure barrage), sentry guns it calls in;
                       # (sentry_spots pure), sentries fire four ways and fall with the boss; tricks by district
                       # (rules::boss_kit): echo, brick ring (pure ring), rage, marked lines (pure marked)

@@ -1,4 +1,5 @@
-//! Enemy AI: wander with a pull towards the base or a player, turn when blocked, fire at random.
+//! Enemy AI: wander with a pull towards the base or a player, look for a way out when blocked (`unstick`), fire
+//! at random.
 //! Deliberately simple and a bit dumb, like the classic.
 
 use super::stage::BASE_POS;
@@ -79,6 +80,7 @@ pub fn think(
     session: Res<Session>,
     base: Query<&Transform, (With<Base>, Without<Tank>)>,
     mut rng: ResMut<Rng>,
+    terrain: Res<crate::terrain::Terrain>,
     players: Query<(&Transform, &Tank), (Without<Enemy>, Without<Spawning>)>,
     mut enemies: Query<(&Transform, &mut Tank, &mut Gun, &mut Enemy), Without<Spawning>>,
     ids: Ids,
@@ -154,13 +156,19 @@ pub fn think(
             };
             let roll = rng.f32();
             let pick = if up { choose_dir_up } else { choose_dir };
-            tank.want = Some(pick(pos, target, tank.dir, tank.blocked, roll, rng.f32()));
+            let mut want = pick(pos, target, tank.dir, tank.blocked, roll, rng.f32());
+            if tank.blocked {
+                let ways = Dir::ALL.map(|d| super::unstick::way(&terrain, pos, tank.size, tank.dir, d));
+                want = super::unstick::unstick(ways, tank.dir, want, rng.f32());
+                if want == tank.dir {
+                    ai.fire_in = 0.0; // buried in brick: keep facing it and shoot it away
+                }
+            }
+            tank.want = Some(want);
             let (t0, t1) = ai.kind.turn_gap();
             ai.turn_in = rng.range(t0, t1);
             // `drive` turns the tank before `fire` this frame, so the turn holds the shot, not the old heading.
-            if let Some(want) = tank.want {
-                ai.fire_in = aim_hold(ai.fire_in, tank.dir, want);
-            }
+            ai.fire_in = aim_hold(ai.fire_in, tank.dir, want);
         }
         ai.fire_in -= dt;
         gun.trigger = ai.fire_in <= 0.0;

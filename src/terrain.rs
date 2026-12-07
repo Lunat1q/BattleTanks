@@ -126,6 +126,12 @@ impl Terrain {
         (y0..y1).any(|y| (x0..x1).any(|x| self.get(x, y).blocks_tank() && !(swimmer && self.get(x, y) == Tile::Water)))
     }
 
+    /// Inside the field, and every tank-blocking cell under `r` is `tile` (an enemy reads "brick only" as diggable).
+    pub fn only(&self, r: Rect, tile: Tile) -> bool {
+        let (x0, x1, y0, y1) = self.span(r);
+        !self.outside(r) && (y0..y1).all(|y| (x0..x1).all(|x| !self.get(x, y).blocks_tank() || self.get(x, y) == tile))
+    }
+
     /// Bullet rectangle `r` travelling `dir`. On contact, destroys a 16-wide strip (4 deep, 8 with
     /// `power`, which also breaks steel) and reports what was hit. Only a `player` shell breaks `Secret`.
     pub fn bullet_hit(&mut self, r: Rect, dir: Dir, power: bool, player: bool) -> Option<Impact> {

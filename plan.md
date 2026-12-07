@@ -223,6 +223,8 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   too often at the fortress); turrets stop enemy shells (no shots through the notch)
 - [x] No land out of reach: sealed pockets flood at load (districts 3, 5, 7, 10, stage 13); City Run drops only on
   reachable cells (owner: a drop between steel and water in district 7)
+- [x] A blocked enemy turns to open ground, else digs through brick until it's out (`unstick`), instead of random
+  turns
 - [ ] Owner: feel on the couch
 
 ### M21 — Owner's reports (v0.7.18)
