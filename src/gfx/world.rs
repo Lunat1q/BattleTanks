@@ -194,16 +194,20 @@ fn tank_looks(
     }
 }
 
+/// The shield bubble: on shielded tanks, and on VERSUS bases while they can't be hurt (ADR 0022).
 fn shield_rings(
     mut commands: Commands,
     gfx: Res<Gfx>,
     time: Res<Time>,
-    tanks: Query<(Entity, Has<Shield>, Option<&HasRing>), With<Tank>>,
-    mut rings: Query<(&mut Transform, &mut Sprite), Without<Tank>>,
+    run: Res<StageRun>,
+    session: Res<Session>,
+    tanks: Query<(Entity, Has<Shield>, Has<Base>, Option<&HasRing>), Or<(With<Tank>, With<Base>)>>,
+    mut rings: Query<(&mut Transform, &mut Sprite), (Without<Tank>, Without<Base>)>,
 ) {
     let t = time.elapsed_secs();
-    for (e, shielded, ring) in &tanks {
-        match (shielded, ring) {
+    let bases_safe = crate::game::combat::base_safe(session.mode == Mode::Versus, run.clock);
+    for (e, shield, base, ring) in &tanks {
+        match (shield || base && bases_safe, ring) {
             (true, None) => {
                 let child = commands
                     .spawn((

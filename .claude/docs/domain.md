@@ -377,7 +377,9 @@ Built so far: the duel (V1), NPC armies (V2), setup, draft and rounds (V3), maps
   13, 30: centre lane open; not 17, 23, 27: walled off), so 26 maps.
 - Sides: the players' shells always hit each other, whatever FRIENDLY FIRE says, and destroy the tank (level-4
   armour holds once, as against enemies). Shells of the two sides cancel each other. A base takes damage only from
-  the other side: your own shell pops on it harmlessly.
+  the other side: your own shell pops on it harmlessly. Neither base can be hurt for the first 30 s of play (ADR
+  0022, owner: rushing the other base decided every round; `rules::VERSUS_BASE_GRACE`); they wear the shield bubble
+  until then.
 - Unlimited tanks (ADR 0020, owner), but each loss in a round waits longer to come back beside the own base:
   1, 3, 5, 7, 10, 15 s, then 5 s more each time, at most 30 s (the spawn twinkle included; `rules::versus_respawn`).
   The HUD shows `LOST n` and, while waiting, `BACK IN n`. Star level 0 each round, a shield on each respawn, no

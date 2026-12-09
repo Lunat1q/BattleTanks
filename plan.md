@@ -273,6 +273,11 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   spinning and firing all ways; `rules::BLOCK_WAIT`, `enemy::block_pause`)
 - [ ] Owner: feel on the couch
 
+### M27 — VERSUS base grace (ADR 0022)
+- [x] Bases can't be hurt for the first 30 s of a round (`rules::VERSUS_BASE_GRACE`, `combat::base_safe`), shield
+  bubble on them meanwhile; a 4x map dropped (one shared screen)
+- [ ] Owner: does it stop the rush? Tune the 30 s
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

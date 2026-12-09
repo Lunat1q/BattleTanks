@@ -51,6 +51,11 @@ pub fn hurts_base(team: Team, side: usize, versus: bool) -> bool {
     !versus || team.side() != Some(side)
 }
 
+/// VERSUS bases can't be hurt for the first `VERSUS_BASE_GRACE` s of play (`clock`), ADR 0022.
+pub fn base_safe(versus: bool, clock: f32) -> bool {
+    versus && clock < rules::VERSUS_BASE_GRACE
+}
+
 pub fn fly_bullets(
     mut commands: Commands,
     time: Res<Time>,
@@ -99,7 +104,9 @@ pub fn fly_bullets(
                 break;
             }
             if let Some(&(side, at)) = bases.iter().find(|(_, at)| overlaps(r, rect_at(*at, TILE))) {
-                if run.base_alive[side] && hurts_base(b.team, side, versus) {
+                if run.base_alive[side] && hurts_base(b.team, side, versus) && base_safe(versus, run.clock) {
+                    sfx.write(Sfx::ArmorHit);
+                } else if run.base_alive[side] && hurts_base(b.team, side, versus) {
                     if let Team::Player(p) = b.team {
                         feats.write(Feat::OwnBase { slot: p });
                     }
@@ -377,6 +384,8 @@ mod tests {
         assert!(hurts_base(Team::Player(0), 1, true));
         assert!(!hurts_base(Team::Npc(1), 1, true), "your NPCs can't hurt your base either");
         assert!(hurts_base(Team::Npc(1), 0, true));
+        assert!(base_safe(true, 0.0) && base_safe(true, rules::VERSUS_BASE_GRACE - 0.1), "VERSUS: safe at the start");
+        assert!(!base_safe(true, rules::VERSUS_BASE_GRACE) && !base_safe(false, 0.0), "then open; classic never safe");
         assert!(!can_hit(Team::Npc(0), Team::Player(0), true, true), "own NPCs' shells pass through you");
         assert!(can_hit(Team::Npc(0), Team::Npc(1), false, true) && can_hit(Team::Player(1), Team::Npc(0), false, true));
         assert!(opposing(Team::Npc(0), Team::Player(1), true) && !opposing(Team::Npc(1), Team::Player(1), true));
