@@ -2,6 +2,11 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.8.4 (2026-12-08)
+- VERSUS: new SIZE row; LARGE (default) is a big field the camera shows whole
+- VERSUS: each base starts behind steel for 30 s, flashing brick as it ends
+- VERSUS: your own shells never chip your base's ring
+
 ## 0.8.3 (2026-12-07)
 - New setting P2 MENUS: off by default, so only player 1 drives the menus
 - Enemies wait a moment after turning before they fire
