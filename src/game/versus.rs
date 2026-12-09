@@ -139,7 +139,7 @@ pub fn spawn_npcs(
             armies.drop_in = rules::VERSUS_DROP_GAP;
             let pos = super::powerup::middle_spot(&mut rng, &terrain);
             let kind = rng.pick(&rules::PowerKind::ALL);
-            commands.spawn((PowerUp(kind), Transform::from_translation(pos.extend(0.0)), DespawnOnExit(Screen::Stage)));
+            super::powerup::drop(&mut commands, kind, pos);
             sfx.write(Sfx::PowerAppear);
         }
         return;

@@ -89,6 +89,7 @@ pub fn take(world: &mut World) -> Vec<u8> {
             w.u8(1).u32(slot(b.owner)).u8(team(b.team)).u8(index(&Dir::ALL, &b.dir)).f32(b.speed).bool(b.power).bool(b.trees);
         } else if let Some(p) = world.get::<PowerUp>(e) {
             w.u8(2).u8(index(&PowerKind::ALL, &p.0)).bool(world.get::<Stash>(e).is_some());
+            put_opt(&mut w, world.get::<Expires>(e).map(|x| x.0));
         } else {
             w.u8(3 + world.get::<Base>(e).map_or(0, |b| b.0 as u8)); // a base: 3 player 1's, 4 player 2's
         }
@@ -147,8 +148,15 @@ pub fn apply(world: &mut World, bytes: &[u8]) -> Option<()> {
             Kind::Bullet { owner, team, dir, speed, power, trees } => {
                 _ = ec.insert(Bullet { owner: ent(owner), team, dir, speed, power, trees })
             }
-            Kind::Power { kind, stash: true } => _ = ec.insert((PowerUp(kind), Stash)),
-            Kind::Power { kind, stash: false } => _ = ec.insert(PowerUp(kind)),
+            Kind::Power { kind, stash, life } => {
+                ec.insert(PowerUp(kind));
+                if stash {
+                    ec.insert(Stash);
+                }
+                if let Some(v) = life {
+                    ec.insert(Expires(v));
+                }
+            }
             Kind::Base(side) => _ = ec.insert(Base(side)),
         }
     }
@@ -393,7 +401,7 @@ fn put_tank(w: &mut W, t: &Tank, g: &Gun, e: Option<&Enemy>) {
 enum Kind {
     Tank { tank: Tank, gun: Gun, enemy: Option<Enemy>, timers: [Option<f32>; 5] },
     Bullet { owner: u32, team: Team, dir: Dir, speed: f32, power: bool, trees: bool },
-    Power { kind: PowerKind, stash: bool },
+    Power { kind: PowerKind, stash: bool, life: Option<f32> },
     Base(usize),
 }
 
@@ -442,7 +450,7 @@ fn get_thing(r: &mut R) -> Option<Thing> {
             power: r.bool()?,
             trees: r.bool()?,
         },
-        2 => Kind::Power { kind: r.pick(&PowerKind::ALL)?, stash: r.bool()? },
+        2 => Kind::Power { kind: r.pick(&PowerKind::ALL)?, stash: r.bool()?, life: get_opt(r)? },
         n @ 3..=4 => Kind::Base(n as usize - 3),
         _ => return None,
     };

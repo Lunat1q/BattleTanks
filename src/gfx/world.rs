@@ -272,15 +272,22 @@ fn powerup_looks(
     gfx: Res<Gfx>,
     time: Res<Time>,
     added: Query<(Entity, &PowerUp), Added<PowerUp>>,
-    mut all: Query<(&mut Sprite, &mut Transform), With<PowerUp>>,
+    mut all: Query<(&mut Sprite, &mut Transform, Option<&Expires>), With<PowerUp>>,
 ) {
     for (e, p) in &added {
         commands.entity(e).insert(Sprite { image: gfx.powerup(p.0), custom_size: Some(Vec2::splat(16.0)), ..default() });
     }
     let t = time.elapsed_secs();
-    for (mut s, mut tf) in &mut all {
+    for (mut s, mut tf, left) in &mut all {
         tf.translation.z = z::POWERUP;
         tf.scale = Vec3::splat(1.0 + 0.05 * (t * 6.0).sin());
-        s.color = Color::WHITE.with_alpha(if ((t * 4.0) as u32).is_multiple_of(2) { 1.0 } else { 0.55 });
+        s.color = Color::WHITE.with_alpha(powerup_alpha(t, left.map(|l| l.0)));
     }
+}
+
+/// A power-up's blink at time `t`: a calm pulse, then fast and deep in its last `POWERUP_WARN` seconds (`left`).
+fn powerup_alpha(t: f32, left: Option<f32>) -> f32 {
+    let warn = left.is_some_and(|l| l < crate::rules::POWERUP_WARN);
+    let (rate, low) = if warn { (12.0, 0.15) } else { (4.0, 0.55) };
+    if ((t * rate) as u32).is_multiple_of(2) { 1.0 } else { low }
 }

@@ -17,6 +17,11 @@ pub const RESCUE_RANGE: f32 = 80.0;
 pub const RESCUE_GAP: f32 = 15.0;
 pub const EXTRA_LIFE_EVERY: u32 = 20_000;
 pub const POWERUP_POINTS: u32 = 500;
+/// A dropped power-up vanishes after this long (owner; the NES classic had no timer, but its next carrier replaced the
+/// drop, ~7 spawns or ~20 s later). Stashes, secrets and BOOT CAMP's items stay.
+pub const POWERUP_LIFE: f32 = 20.0;
+/// The last seconds of `POWERUP_LIFE`: the drop blinks fast as a warning.
+pub const POWERUP_WARN: f32 = 5.0;
 pub const ENEMIES_PER_STAGE: usize = 20;
 /// Enemies number 4, 11 and 18 carry a power-up (they flash red).
 pub const BONUS_CARRIERS: [usize; 3] = [3, 10, 17];

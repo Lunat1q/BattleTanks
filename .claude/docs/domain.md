@@ -62,7 +62,11 @@ All numbers live in `src/rules.rs` unless noted.
 - Sub-stepped ≤ 2 units. Order per step: tank hit → base → terrain/edge.
 - Player and enemy bullets cancel each other (swept rectangles). Two players' bullets don't.
 
-## Power-ups (+500 points; a drop stays until picked up, a new one doesn't replace it (owner))
+## Power-ups (+500 points; a new drop doesn't replace an earlier one (owner))
+A dropped power-up (carrier or mini-boss kill, VERSUS middle drop) vanishes after 20 s if nobody takes it
+(`rules::POWERUP_LIFE`, owner); its blink turns fast and deep for the last 5 s (`POWERUP_WARN`). Stashes, secrets and
+BOOT CAMP's station items stay until taken. The NES classic had no timer, but its next carrier's spawn replaced the
+drop, about 7 spawns (~20 s on early stages) later; here drops pile up instead, so the clock does that job.
 Classic drops land on open ground (no brick, steel or water) that a tank can reach from player 1's spawn without
 crossing steel or water (tested). Helmet (shield 10 s) · Clock (enemies freeze 10 s, tinted icy) · Shovel (steel base ring 20 s, blinks back to
 brick in the last 3 s) · Star (+1 level) · Grenade (destroys all enemies on the field, no points) · Tank (+1 life).
@@ -545,4 +549,5 @@ same rules, each machine draws it and plays its own sound and rumble.
 | BOOT CAMP's new bottom edge line flickered (owner) | the line and the dark margin under it were two sprites at the same z: their draw order swapped per frame | the line a little in front (`z::TREES + 0.75`) |
 | Teacher's Pet's description ran off its ACHIEVEMENTS row, cut mid-line (0.8.2, owner) | 102 letters wrap past a row's one line | shortened; `descriptions_fit_one_row` caps them at 86 |
 | VERSUS NPCs still broke their own base's ring though they hold fire into it (owner) | a shell finds brick on its 4-wide line but clears a 16-wide strip, so a shot skimming past the ring (or into brick just over it) took ring bricks | a side's shells never clear its own ring (`bullet_hit_sparing`), tested |
+| A test's `run_system_once` failed "Resource does not exist" after `world.clear_entities()` | Bevy 0.20 keeps resources as entities, so clearing entities drops them too | despawn the test's own entities instead |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

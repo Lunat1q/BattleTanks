@@ -289,6 +289,11 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   clear its own ring
 - [ ] Owner: LARGE on PC vs the bot, then on the TV (readability of half-size tanks, round length, 30 s grace)
 
+### M29 — Power-up lifetime
+- [x] Dropped power-ups vanish after 20 s (`rules::POWERUP_LIFE`, `powerup::expire`, `Expires` in the LAN snapshot),
+  fast blink for the last 5 s; stashes, secrets, BOOT CAMP items stay (owner; NES replaced the drop at the next carrier)
+- [ ] Owner: is 20 s right on the couch / in VERSUS LARGE (a long drive to a far drop)?
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

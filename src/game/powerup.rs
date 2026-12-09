@@ -1,4 +1,5 @@
-//! Power-ups: dropped by flashing enemies when they die, picked up by players. A new drop leaves earlier ones be.
+//! Power-ups: dropped by flashing enemies when they die, picked up by players. A new drop leaves earlier ones be; each
+//! vanishes after `rules::POWERUP_LIFE` if nobody takes it.
 
 use super::*;
 use crate::geom::{CELL, CELLS, TILE, overlaps, rect_at};
@@ -77,8 +78,28 @@ pub fn spawn_random(
             (rng.pick(&CITY_POWERS), open.unwrap_or(lift + Vec2::splat(104.0)))
         }
     };
-    commands.spawn((PowerUp(kind), Transform::from_translation(pos.extend(0.0)), DespawnOnExit(Screen::Stage)));
+    drop(commands, kind, pos);
     sfx.write(Sfx::PowerAppear);
+}
+
+/// A dropped power-up at `pos`, gone after `rules::POWERUP_LIFE` unless picked up.
+pub fn drop(commands: &mut Commands, kind: rules::PowerKind, pos: Vec2) {
+    commands.spawn((
+        PowerUp(kind),
+        Expires(rules::POWERUP_LIFE),
+        Transform::from_translation(pos.extend(0.0)),
+        DespawnOnExit(Screen::Stage),
+    ));
+}
+
+/// Counts drops down; one nobody took in time is gone.
+pub fn expire(mut commands: Commands, time: Res<Time>, mut drops: Query<(Entity, &mut Expires)>) {
+    for (e, mut left) in &mut drops {
+        left.0 -= time.delta_secs();
+        if left.0 <= 0.0 {
+            commands.entity(e).despawn();
+        }
+    }
 }
 
 pub fn pickup(
@@ -174,6 +195,26 @@ pub fn pickup(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn drops_vanish_after_their_life_and_placed_ones_stay() {
+        use bevy::ecs::system::RunSystemOnce;
+        let mut world = World::new();
+        let mut time = Time::<()>::default();
+        time.advance_by(std::time::Duration::from_secs(1));
+        world.insert_resource(time);
+        world.run_system_once(|mut c: Commands| drop(&mut c, rules::PowerKind::Star, Vec2::ZERO)).unwrap();
+        let (fresh, life) = world.query::<(Entity, &Expires)>().single(&world).map(|(e, x)| (e, x.0)).unwrap();
+        assert_eq!(life, rules::POWERUP_LIFE, "a drop starts with the full life");
+        world.despawn(fresh);
+        let dropped = world.spawn((PowerUp(rules::PowerKind::Star), Expires(1.5))).id();
+        let stash = world.spawn((PowerUp(rules::PowerKind::Tank), Stash)).id();
+        world.run_system_once(expire).unwrap();
+        assert!(world.get_entity(dropped).is_ok(), "half a second left");
+        world.run_system_once(expire).unwrap();
+        assert!(world.get_entity(dropped).is_err(), "nobody took it: gone");
+        assert!(world.get_entity(stash).is_ok(), "a stash never expires");
+    }
 
     #[test]
     fn spots_avoid_the_base_and_stay_inside() {

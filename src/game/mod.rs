@@ -387,6 +387,10 @@ pub struct PowerUp(pub PowerKind);
 #[derive(Component)]
 pub struct Stash;
 
+/// A dropped power-up's seconds left before it vanishes (`rules::POWERUP_LIFE`); placed ones have none.
+#[derive(Component)]
+pub struct Expires(pub f32);
+
 /// Visual event for `gfx`.
 #[derive(Message, Clone, Copy)]
 pub struct Fx {
@@ -523,6 +527,7 @@ pub fn plugin(app: &mut App) {
                 combat::resolve_hits,
                 combat::armour_wears_off,
                 powerup::pickup,
+                powerup::expire,
                 stage::check_end,
             )
                 .chain()

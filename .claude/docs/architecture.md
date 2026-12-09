@@ -94,7 +94,7 @@ src/
                       # lost_tank (growing wait) + respawn (in Sim after borrow_life); Armies (drafted army per side,
                       # shuffled) + spawn_npcs (back corners, 4 s, max 4, every 4th a carrier; no armies:
                       # middle-band power-ups)
-    powerup.rs        # drop on a bonus carrier's kill (drops pile up), pickup effects (VERSUS: clock / grenade / shovel by
+    powerup.rs        # drop on a bonus carrier's kill (drops pile up, each gone after 20 s: expire), pickup effects (VERSUS: clock / grenade / shovel by
                       # side); middle_spot (VERSUS without armies)
   gfx/
     mod.rs            # Gfx handles (built at plugin time), colours, z layers, camera (FixedVertical 224) + bloom
@@ -165,7 +165,7 @@ Update          ├─ title / pause / results / game-over menus read DeviceInte
                 │
                 └─ Sim (only: Screen::Stage, !Paused, phase != Intro), chained:
                    spawn_enemies ─▶ versus::spawn_npcs ─▶ tick_timers ─▶ [city: scroll ─▶ wake ─▶ reinforce ─▶ watch ─▶ cull | drill: scroll] ─▶ borrow_life ─▶ versus::respawn ─▶ player_control ─▶ enemy::think ─▶ boss::act ─▶ drive ─▶ rescue ─▶ fire
-                   ─▶ fly_bullets ──Hit──▶ resolve_hits ─▶ powerup::pickup ─▶ check_end ─▶ [drill::run]      (all write Feat ──▶ achieve::track, drill::run)
+                   ─▶ fly_bullets ──Hit──▶ resolve_hits ─▶ powerup::pickup ─▶ powerup::expire ─▶ check_end ─▶ [drill::run]      (all write Feat ──▶ achieve::track, drill::run)
                          │  │                    │
                          │  └── Terrain.dirty ───┼──────────────▶ gfx::world::sync_terrain (spawn/despawn chips)
                          └──── Fx / Sfx / Rumble ┘──────────────▶ gfx::fx (particles, shake)   audio::play, music::switch/mix, input::rumble (PostUpdate)
