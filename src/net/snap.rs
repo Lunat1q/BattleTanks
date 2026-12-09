@@ -58,7 +58,7 @@ pub fn take(world: &mut World) -> Vec<u8> {
     w.u64(world.resource::<Rng>().0).bool(world.resource::<Paused>().0).f32(world.resource::<View>().bottom);
     put_run(&mut w, world.resource::<StageRun>());
     let t = world.resource::<Terrain>();
-    w.usize(t.rows).usize(t.tiles.len());
+    w.usize(t.cols).usize(t.rows).usize(t.tiles.len());
     t.tiles.iter().for_each(|tile| _ = w.u8(index(&Tile::ALL, tile)));
     match world.get_resource::<CityRun>() {
         Some(c) => put_city(w.bool(true), c, slot),
@@ -105,6 +105,7 @@ pub fn apply(world: &mut World, bytes: &[u8]) -> Option<()> {
     let sess = get_session(&mut r)?;
     let (rng, paused, bottom) = (r.u64()?, r.bool()?, r.f32()?);
     let run = get_run(&mut r)?;
+    let cols = r.usize()?;
     let rows = r.usize()?;
     let tiles = (0..r.usize()?).map(|_| r.pick(&Tile::ALL)).collect::<Option<Vec<_>>>()?;
     let city = if r.bool()? { Some(get_city(&mut r)?) } else { None };
@@ -163,7 +164,7 @@ pub fn apply(world: &mut World, bytes: &[u8]) -> Option<()> {
     world.resource_mut::<View>().bottom = bottom;
     world.insert_resource(run);
     // No BOOT CAMP over LAN, so base 0 is where every other mode has it.
-    let mut terrain = Terrain { tiles, rows, dirty: Vec::new(), base_y: 0 };
+    let mut terrain = Terrain { tiles, cols, rows, dirty: Vec::new(), base_y: 0 };
     terrain.dirty = terrain.cells().collect(); // the renderer redraws every cell
     world.insert_resource(terrain);
     match city {

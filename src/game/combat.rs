@@ -51,11 +51,6 @@ pub fn hurts_base(team: Team, side: usize, versus: bool) -> bool {
     !versus || team.side() != Some(side)
 }
 
-/// VERSUS bases can't be hurt for the first `VERSUS_BASE_GRACE` s of play (`clock`), ADR 0022.
-pub fn base_safe(versus: bool, clock: f32) -> bool {
-    versus && clock < rules::VERSUS_BASE_GRACE
-}
-
 pub fn fly_bullets(
     mut commands: Commands,
     time: Res<Time>,
@@ -104,9 +99,7 @@ pub fn fly_bullets(
                 break;
             }
             if let Some(&(side, at)) = bases.iter().find(|(_, at)| overlaps(r, rect_at(*at, TILE))) {
-                if run.base_alive[side] && hurts_base(b.team, side, versus) && base_safe(versus, run.clock) {
-                    sfx.write(Sfx::ArmorHit);
-                } else if run.base_alive[side] && hurts_base(b.team, side, versus) {
+                if run.base_alive[side] && hurts_base(b.team, side, versus) {
                     if let Team::Player(p) = b.team {
                         feats.write(Feat::OwnBase { slot: p });
                     }
@@ -121,7 +114,8 @@ pub fn fly_bullets(
             // The edges of the view are the edges of the world (City Run scrolls it).
             let off_view = (r.min.y < view.bottom || r.max.y > view.top()).then_some(Impact::Edge);
             let player = matches!(b.team, Team::Player(_));
-            if let Some(impact) = off_view.or_else(|| terrain.bullet_hit(r, b.dir, b.power, player)) {
+            let spare = b.team.side().filter(|_| versus);
+            if let Some(impact) = off_view.or_else(|| terrain.bullet_hit_sparing(r, b.dir, b.power, player, spare)) {
                 match impact {
                     Impact::Brick => {
                         fx.write(Fx { kind: FxKind::Bricks, pos });
@@ -286,7 +280,7 @@ pub fn resolve_hits(
                 rumble.write_batch(Rumble::death(p));
                 feats.write(Feat::Lost { slot: p, stunned });
                 deaths.push((p, hit.shooter));
-                let at = respawn_point(player_start(session.mode, p).0, view.bottom, &terrain, reach.as_deref());
+                let at = respawn_point(player_start(session.mode, p, terrain.width()).0, view.bottom, &terrain, reach.as_deref());
                 player_lost_tank(&mut commands, &mut session, p, at, settings.easy_mode);
             }
             _ => {}
@@ -331,7 +325,7 @@ pub fn armour_wears_off(
             sfx.write(Sfx::PlayerBoom);
             rumble.write_batch(Rumble::death(p));
             feats.write(Feat::Lost { slot: p, stunned: false });
-            let at = respawn_point(player_start(session.mode, p).0, view.bottom, &terrain, reach.as_deref());
+            let at = respawn_point(player_start(session.mode, p, terrain.width()).0, view.bottom, &terrain, reach.as_deref());
             player_lost_tank(&mut commands, &mut session, p, at, settings.easy_mode);
         }
     }
@@ -339,7 +333,8 @@ pub fn armour_wears_off(
 
 /// A player's tank is gone: lose stars (one in EASY MODE, else all), use a spare tank or drop out.
 pub fn player_lost_tank(commands: &mut Commands, session: &mut Session, p: usize, respawn_at: Vec2, easy_mode: bool) {
-    let facing = player_start(session.mode, p).1;
+    // Not VERSUS (it waits out its respawn instead), so a classic-width field.
+    let facing = player_start(session.mode, p, crate::geom::FIELD).1;
     let versus = session.mode == Mode::Versus;
     let Some(slot) = session.slots[p].as_mut() else { return };
     slot.level = rules::level_after_loss(slot.level, easy_mode);
@@ -384,8 +379,6 @@ mod tests {
         assert!(hurts_base(Team::Player(0), 1, true));
         assert!(!hurts_base(Team::Npc(1), 1, true), "your NPCs can't hurt your base either");
         assert!(hurts_base(Team::Npc(1), 0, true));
-        assert!(base_safe(true, 0.0) && base_safe(true, rules::VERSUS_BASE_GRACE - 0.1), "VERSUS: safe at the start");
-        assert!(!base_safe(true, rules::VERSUS_BASE_GRACE) && !base_safe(false, 0.0), "then open; classic never safe");
         assert!(!can_hit(Team::Npc(0), Team::Player(0), true, true), "own NPCs' shells pass through you");
         assert!(can_hit(Team::Npc(0), Team::Npc(1), false, true) && can_hit(Team::Player(1), Team::Npc(0), false, true));
         assert!(opposing(Team::Npc(0), Team::Player(1), true) && !opposing(Team::Npc(1), Team::Player(1), true));
@@ -448,7 +441,7 @@ mod tests {
         app.insert_resource(Session { slots, mode: Mode::Versus, ..default() })
             .insert_resource(Rng::new(1))
             .insert_resource(View::default())
-            .insert_resource(crate::versus_map::load(1))
+            .insert_resource(crate::versus_map::load(1, false))
             .insert_resource(crate::settings::Settings::default());
         let world = app.world_mut();
         let npc = |kind| Enemy {
@@ -488,7 +481,7 @@ mod tests {
             app.insert_resource(Session { slots, mode, ..default() })
                 .insert_resource(Rng::new(1))
                 .insert_resource(View::default())
-                .insert_resource(crate::versus_map::load(1))
+                .insert_resource(crate::versus_map::load(1, false))
                 .insert_resource(crate::settings::Settings::default());
             let world = app.world_mut();
             let p2 = world.spawn((Tank::new(Team::Player(1), Dir::Down, 40.0), Transform::default())).id();

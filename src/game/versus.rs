@@ -4,17 +4,32 @@
 //! their back corners and fights for their side.
 
 use super::*;
-use crate::geom::{FIELD, overlaps, rect_at};
+use crate::geom::{overlaps, rect_at};
 use crate::rng::Rng;
 use crate::rules::EnemyKind;
+use crate::terrain::Tile;
 
-/// Base centres by side: player 1's as in classic, player 2's turned 180 degrees.
-pub const BASES: [Vec2; 2] = [Vec2::new(104.0, 8.0), Vec2::new(104.0, FIELD - 8.0)];
-/// Each player starts beside their own base (player 1 on the classic spot), facing the other.
-pub const SPAWNS: [(Vec2, Dir); 2] = [(Vec2::new(72.0, 8.0), Dir::Up), (Vec2::new(FIELD - 72.0, FIELD - 8.0), Dir::Down)];
+// Spots by side on a square field `field` units wide (`FIELD`, or twice that for LARGE; ADR 0023): player 1's as in
+// classic, player 2's turned 180 degrees.
+
+/// Base centres: the middle of each back row.
+pub fn bases(field: f32) -> [Vec2; 2] {
+    let b = Vec2::new(field / 2.0, 8.0);
+    [b, Vec2::splat(field) - b]
+}
+
+/// Each player starts beside their own base (player 1 two tiles left of it, the classic spot), facing the other.
+pub fn spawns(field: f32) -> [(Vec2, Dir); 2] {
+    let s = Vec2::new(field / 2.0 - 32.0, 8.0);
+    [(s, Dir::Up), (Vec2::splat(field) - s, Dir::Down)]
+}
+
 /// NPCs enter in the two corners of their side's back row, in turn.
-pub const NPC_SPAWNS: [[Vec2; 2]; 2] =
-    [[Vec2::new(8.0, 8.0), Vec2::new(FIELD - 8.0, 8.0)], [Vec2::new(FIELD - 8.0, FIELD - 8.0), Vec2::new(8.0, FIELD - 8.0)]];
+pub fn npc_spawns(field: f32) -> [[Vec2; 2]; 2] {
+    let (a, b) = (Vec2::new(8.0, 8.0), Vec2::new(field - 8.0, 8.0));
+    let f = Vec2::splat(field);
+    [[a, b], [f - a, f - b]]
+}
 
 /// The match: its setup (VERSUS SETUP, the draft) and the rounds so far.
 #[derive(Resource, Default)]
@@ -29,8 +44,10 @@ pub struct Match {
     pub budget: u32,
     /// Best of this many rounds.
     pub rounds: u32,
-    /// The map, 1-based; 0 = RANDOM, a new one each round.
+    /// The map, 1-based among the maps of its size; 0 = RANDOM, a new one each round.
     pub map: usize,
+    /// LARGE: a field twice as wide and tall (ADR 0023), seen zoomed out.
+    pub large: bool,
     /// Each player's drafted army (empty without armies).
     pub armies: [Vec<EnemyKind>; 2],
 }
@@ -61,7 +78,7 @@ impl Match {
 
     /// The next round's map: the chosen one, or for RANDOM any of them.
     pub fn pick_map(&self, rng: &mut Rng) -> usize {
-        if self.map > 0 { self.map } else { 1 + rng.below(crate::versus_map::count() as u32) as usize }
+        if self.map > 0 { self.map } else { 1 + rng.below(crate::versus_map::count(self.large) as u32) as usize }
     }
 }
 
@@ -137,17 +154,33 @@ pub fn spawn_npcs(
         if army.timer > 0.0 || alive >= rules::NPC_MAX_ALIVE {
             continue;
         }
-        let pos = NPC_SPAWNS[side][army.point % 2];
+        let pos = npc_spawns(terrain.width())[side][army.point % 2];
         army.point += 1;
         if tanks.iter().any(|(tf, t)| overlaps(rect_at(pos, 16.0), rect_at(tf.translation.xy(), t.size))) {
             continue; // occupied: the other corner next frame
         }
         let kind = army.roster[army.next];
         let e = super::stage::spawn_enemy(&mut commands, kind, rules::Rank::Normal, pos, carrier(army.next), 0, &mut rng);
-        commands.entity(e).insert(Tank::new(Team::Npc(side), SPAWNS[side].1, rules::Rank::Normal.speed(kind)));
+        commands.entity(e).insert(Tank::new(Team::Npc(side), spawns(terrain.width())[side].1, rules::Rank::Normal.speed(kind)));
         army.next += 1;
         army.timer = rules::NPC_SPAWN_GAP;
     }
+}
+
+/// The base rings `clock` seconds into a round's play (ADR 0023, owner): steel for `VERSUS_BASE_GRACE` s, flashing
+/// brick for `GRACE_FLASH` s at a rate rising from `GRACE_FLASH_RATE.0` to `.1` a second, so the end is plain to see;
+/// `None` once the bases are open. Each steel phase rebuilds the ring (as the shovel does), and a flash is too short
+/// to shoot through two brick rows and the base.
+pub fn grace_ring(clock: f32) -> Option<Tile> {
+    let total = rules::VERSUS_BASE_GRACE;
+    if clock >= total {
+        return None;
+    }
+    let (r0, r1) = rules::GRACE_FLASH_RATE;
+    let rate = r0 + (r1 - r0) * clock / total;
+    // Flashes so far: the rate, rising evenly, integrated over the time played.
+    let flashes = r0 * clock + (r1 - r0) * clock * clock / (2.0 * total);
+    Some(if flashes.fract() > 1.0 - rules::GRACE_FLASH * rate { Tile::Brick } else { Tile::Steel })
 }
 
 /// The round is over once a base has fallen: `Some(winner)`, `Some(None)` for a draw (both on the same tick),
@@ -176,14 +209,14 @@ pub fn lost_tank(slot: &mut Slot) {
 }
 
 /// A player whose wait is over comes back beside their base (`out_wait` counts down in `stage::borrow_life`).
-pub fn respawn(mut commands: Commands, mut session: ResMut<Session>, run: Res<StageRun>) {
+pub fn respawn(mut commands: Commands, mut session: ResMut<Session>, run: Res<StageRun>, terrain: Res<crate::terrain::Terrain>) {
     if session.mode != Mode::Versus || run.phase != Phase::Play {
         return;
     }
     for (p, slot) in session.slots.iter_mut().enumerate() {
         if let Some(s) = slot.as_mut().filter(|s| s.out && s.out_wait <= 0.0) {
             s.out = false;
-            let (at, facing) = SPAWNS[p];
+            let (at, facing) = spawns(terrain.width())[p];
             super::stage::spawn_player(&mut commands, p, s.level, at, facing);
         }
     }
@@ -192,6 +225,7 @@ pub fn respawn(mut commands: Commands, mut session: ResMut<Session>, run: Res<St
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::geom::FIELD;
 
     #[test]
     fn a_round_goes_to_whoever_still_has_a_base() {
@@ -258,21 +292,49 @@ mod tests {
         assert_eq!(one.armies[1], rules::auto_army(20));
         let mut rng = Rng::new(3);
         assert_eq!(one.pick_map(&mut rng), 2);
-        assert!((0..20).all(|_| (1..=crate::versus_map::count()).contains(&Match::new(0, 0, 1).pick_map(&mut rng))));
+        assert!((0..20).all(|_| (1..=crate::versus_map::count(false)).contains(&Match::new(0, 0, 1).pick_map(&mut rng))));
+        let large = Match { large: true, ..Match::new(0, 0, 1) };
+        assert!((0..20).all(|_| (1..=crate::versus_map::count(true)).contains(&large.pick_map(&mut rng))));
+    }
+
+    #[test]
+    fn the_rings_stay_steel_through_the_grace_flashing_faster_towards_its_end() {
+        let total = rules::VERSUS_BASE_GRACE;
+        let samples = |from: f32, to: f32| (0..1000).map(move |i| grace_ring(from + (to - from) * i as f32 / 1000.0));
+        assert_eq!(grace_ring(0.0), Some(Tile::Steel), "steel from the first moment");
+        assert_eq!(grace_ring(total), None, "then the bases are open");
+        let brick = |from, to| samples(from, to).filter(|t| *t == Some(Tile::Brick)).count();
+        let flips = |from, to| samples(from, to).collect::<Vec<_>>().windows(2).filter(|w| w[0] != w[1]).count();
+        assert!(brick(0.0, 5.0) < 100, "mostly steel early: {}", brick(0.0, 5.0));
+        assert!(flips(0.0, 5.0) < flips(total - 5.0, total), "blinks faster at the end");
+        assert!(flips(0.0, 5.0) >= 2, "but it does blink early on");
+        // No flash is long enough to shoot through: under 0.13 s of brick in a row anywhere.
+        let mut run = 0.0f32;
+        let mut longest = 0.0f32;
+        for i in 0..30000 {
+            let t = i as f32 * total / 30000.0;
+            run = if grace_ring(t) == Some(Tile::Brick) { run + total / 30000.0 } else { 0.0 };
+            longest = longest.max(run);
+        }
+        assert!(longest < 0.13, "longest flash {longest}");
     }
 
     #[test]
     fn sides_mirror_each_other() {
-        for (a, b) in NPC_SPAWNS[0].iter().zip(NPC_SPAWNS[1]) {
-            assert_eq!(*a, Vec2::splat(FIELD) - b);
+        for field in [FIELD, 2.0 * FIELD] {
+            let f = Vec2::splat(field);
+            for (a, b) in npc_spawns(field)[0].iter().zip(npc_spawns(field)[1]) {
+                assert_eq!(*a, f - b);
+            }
+            for side in 0..2 {
+                assert_eq!(spawns(field)[side].0, f - spawns(field)[1 - side].0);
+                assert_eq!(bases(field)[side], f - bases(field)[1 - side]);
+            }
+            let t = crate::terrain::Terrain::sized((field / 4.0) as usize, (field / 4.0) as usize);
+            assert_eq!(bases(field)[0], t.base_pos(), "the base sits in its ring");
         }
-        for side in 0..2 {
-            let (spawn, _) = SPAWNS[side];
-            let turned = Vec2::splat(FIELD) - SPAWNS[1 - side].0;
-            assert_eq!(spawn, turned);
-            assert_eq!(BASES[side], Vec2::splat(FIELD) - BASES[1 - side]);
-        }
-        assert_eq!(SPAWNS[0].0, super::super::stage::PLAYER_SPAWNS[0]);
-        assert_eq!(BASES[0], super::super::stage::BASE_POS);
+        assert_eq!(spawns(FIELD)[0].0, super::super::stage::PLAYER_SPAWNS[0]);
+        assert_eq!(bases(FIELD)[0], super::super::stage::BASE_POS);
+        assert_eq!(bases(2.0 * FIELD)[1], Vec2::new(208.0, 408.0), "LARGE: top middle of a 416 field");
     }
 }

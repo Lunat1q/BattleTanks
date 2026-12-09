@@ -278,6 +278,17 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   bubble on them meanwhile; a 4x map dropped (one shared screen)
 - [ ] Owner: does it stop the rush? Tune the 30 s
 
+### M28 — VERSUS LARGE field + CPU opponent (ADR 0023)
+- [x] Terrain width (`Terrain::cols`), base ring / spots / reach by width; `View.size` + camera zoom-out
+- [x] SIZE row in VERSUS SETUP (LARGE default); 30 LARGE maps from classic stage pairs, court + steel over the base,
+  `sound` on all; mini-maps per size; LAN snapshot carries width + `Match.large`
+- [x] `BT_BOT=1` CPU opponent for trying VERSUS alone (pathing, brick digging, lined-up shots, holds during the grace)
+- [x] Owner: steel base rings instead of untouchable bases: steel for the 30 s grace, flashing brick faster towards
+  its end (`versus::grace_ring`); shield bubble on the bases gone
+- [x] Owner's report: own NPCs still chipped their ring (a near miss's 16-wide strip); a side's shells now never
+  clear its own ring
+- [ ] Owner: LARGE on PC vs the bot, then on the TV (readability of half-size tanks, round length, 30 s grace)
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

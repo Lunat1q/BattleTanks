@@ -74,7 +74,9 @@ fn run(
         session.stage = shot.stage;
         next.set(Screen::Stage);
     }
-    let keys = || [Some(Slot::new(Device::KeysLeft)), Some(Slot::new(Device::KeysRight))];
+    // `BT_BOT=1`: player 2 is the CPU (`game::bot`).
+    let two = if std::env::var("BT_BOT").is_ok() { Device::Bot } else { Device::KeysRight };
+    let keys = || [Some(Slot::new(Device::KeysLeft)), Some(Slot::new(two))];
     if shot.city > 0 && *state.get() == Screen::Title && session.players() == 0 {
         session.slots = keys();
         session.mode = Mode::City;
@@ -85,7 +87,9 @@ fn run(
         session.slots = keys();
         session.mode = Mode::Versus;
         let army = std::env::var("BT_ARMY").ok().and_then(|v| v.parse().ok()).unwrap_or(crate::rules::ARMY_BUDGET);
-        commands.insert_resource(crate::game::versus::Match::new(shot.versus, army, 3));
+        // `BT_LARGE=1`: map `BT_VERSUS` among the LARGE ones.
+        let large = std::env::var("BT_LARGE").is_ok();
+        commands.insert_resource(crate::game::versus::Match { large, ..crate::game::versus::Match::new(shot.versus, army, 3) });
         next.set(Screen::Stage);
     }
     if (shot.drill > 0 || shot.boss > 0) && *state.get() == Screen::Title && session.players() == 0 {

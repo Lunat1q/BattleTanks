@@ -16,8 +16,8 @@ fn the_road_is_whole_screens_with_hq_ringed_on_the_top_one() {
     assert!(STEPS.windows(2).all(|w| w[0].at <= w[1].at), "the road only goes up");
     assert_eq!(STEPS.last().unwrap().at, STATIONS.len() - 1);
     assert_eq!(ter.base_pos(), Vec2::new(104.0, ter.height() - FIELD + 8.0));
-    assert!(Terrain::base_ring().all(|(x, y)| ter.get(x, y + ter.base_y) == Tile::Brick));
-    assert!(Terrain::base_ring().all(|(x, y)| ter.get(x, y) == Tile::Empty), "no ring left on the first screen");
+    assert!(ter.base_ring().all(|(x, y)| ter.get(x, y + ter.base_y) == Tile::Brick));
+    assert!(ter.base_ring().all(|(x, y)| ter.get(x, y) == Tile::Empty), "no ring left on the first screen");
 }
 
 #[test]

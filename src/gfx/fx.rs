@@ -4,6 +4,7 @@
 use super::{Gfx, MainCamera, z};
 use crate::game::{Fx, FxKind, Paused, Screen};
 use crate::rng::Rng;
+use bevy::camera::ScalingMode;
 use bevy::prelude::*;
 
 #[derive(Component)]
@@ -291,19 +292,31 @@ fn update_particles(
     }
 }
 
+/// The camera frames the view (a LARGE VERSUS field zoomed out to fit, ADR 0023), plus the screen shake. Off a stage
+/// it shows a classic field, whatever the last stage was.
 fn shake_camera(
     time: Res<Time>,
     settings: Res<crate::settings::Settings>,
     mut shake: ResMut<Shake>,
     mut rng: ResMut<FxRng>,
     view: Res<crate::game::View>,
-    mut cam: Query<&mut Transform, With<MainCamera>>,
+    screen: Res<State<crate::game::Screen>>,
+    mut cam: Query<(&mut Transform, &mut Projection), With<MainCamera>>,
 ) {
-    let Ok(mut tf) = cam.single_mut() else { return };
+    let Ok((mut tf, mut proj)) = cam.single_mut() else { return };
     shake.0 = (shake.0 - time.delta_secs() * 1.6).max(0.0);
-    let k = if settings.shake { shake.0 * shake.0 * 3.5 } else { 0.0 };
-    tf.translation.x = 104.0 + rng.0.range(-k, k);
-    tf.translation.y = 104.0 + view.bottom + rng.0.range(-k, k);
+    let zoom = if *screen.get() == crate::game::Screen::Stage { view.size / crate::geom::FIELD } else { 1.0 };
+    // Shakes as hard on screen however far out the camera is.
+    let k = if settings.shake { shake.0 * shake.0 * 3.5 * zoom } else { 0.0 };
+    let half = crate::geom::FIELD / 2.0 * zoom;
+    tf.translation.x = half + rng.0.range(-k, k);
+    tf.translation.y = half + view.bottom + rng.0.range(-k, k);
+    if let Projection::Orthographic(o) = proj.as_mut() {
+        let want = super::VIEW_HEIGHT * zoom;
+        if !matches!(o.scaling_mode, ScalingMode::FixedVertical { viewport_height } if viewport_height == want) {
+            o.scaling_mode = ScalingMode::FixedVertical { viewport_height: want };
+        }
+    }
 }
 
 #[cfg(test)]

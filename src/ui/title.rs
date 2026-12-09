@@ -198,6 +198,7 @@ fn device_name(d: Device, net: &Net) -> String {
         Device::KeysRight => "KEYS ARROWS".into(),
         Device::Pad(_) => "CONTROLLER".into(),
         Device::Net(i) => net.names[i as usize].to_uppercase(),
+        Device::Bot => "CPU".into(),
     }
 }
 

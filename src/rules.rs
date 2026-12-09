@@ -36,9 +36,12 @@ pub const NPC_BONUS_EVERY: usize = 4;
 pub const VERSUS_FREEZE: f32 = 5.0;
 /// VERSUS without armies: a power-up in the middle band this often.
 pub const VERSUS_DROP_GAP: f32 = 20.0;
-/// VERSUS (ADR 0022, owner): both bases shrug off every shell for this long after a round starts, so racing to the
-/// other base first wins nothing.
+/// VERSUS (ADR 0022, 0023, owner): both base rings are steel for this long after a round starts (flashing brick, faster
+/// towards the end), so racing to the other base first wins nothing.
 pub const VERSUS_BASE_GRACE: f32 = 30.0;
+/// The grace's flashes: this many a second at its start and at its end, each this long (seconds) in brick.
+pub const GRACE_FLASH_RATE: (f32, f32) = (0.5, 4.0);
+pub const GRACE_FLASH: f32 = 0.12;
 
 /// AUTO army: one of each kind, cheapest first, round after round while the points last. 20 points:
 /// LIGHT, SCOUT, GUNNER, HEAVY, LIGHT, SCOUT, GUNNER, LIGHT, SCOUT.

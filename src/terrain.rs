@@ -1,7 +1,8 @@
-//! Destructible terrain: 52 sub-cells (4x4 units) wide, 52 tall on a classic stage, taller in City Run.
+//! Destructible terrain: 52 sub-cells (4x4 units) wide, 52 tall on a classic stage, taller in City Run; a LARGE VERSUS
+//! field is 104 x 104.
 //! Pure logic, rendered by `gfx::world`.
 
-use crate::geom::{Dir, FIELD, SUB, SUBS};
+use crate::geom::{Dir, SUB, SUBS};
 use bevy::math::Rect;
 use bevy::prelude::Resource;
 
@@ -48,6 +49,8 @@ pub enum Impact {
 #[derive(Resource, Clone)]
 pub struct Terrain {
     pub(crate) tiles: Vec<Tile>,
+    /// Sub-cell columns: 52 (`SUBS`), 104 on a LARGE VERSUS field.
+    pub(crate) cols: usize,
     /// Sub-cell rows (52 on a classic stage).
     pub(crate) rows: usize,
     /// Sub-cells changed since the renderer last looked.
@@ -63,12 +66,26 @@ impl Default for Terrain {
 }
 
 impl Terrain {
+    /// The classic width, `rows` tall.
     pub fn new(rows: usize) -> Self {
-        Terrain { tiles: vec![Tile::Empty; SUBS * rows], rows, dirty: Vec::new(), base_y: 0 }
+        Terrain::sized(SUBS, rows)
+    }
+
+    pub fn sized(cols: usize, rows: usize) -> Self {
+        Terrain { tiles: vec![Tile::Empty; cols * rows], cols, rows, dirty: Vec::new(), base_y: 0 }
     }
 
     pub fn rows(&self) -> usize {
         self.rows
+    }
+
+    pub fn cols(&self) -> usize {
+        self.cols
+    }
+
+    /// Width in field units (`FIELD` but on a LARGE VERSUS field).
+    pub fn width(&self) -> f32 {
+        self.cols as f32 * SUB
     }
 
     /// Height in field units.
@@ -80,25 +97,25 @@ impl Terrain {
     fn span(&self, r: Rect) -> (usize, usize, usize, usize) {
         let lo = |v: f32, n: usize| ((v / SUB).floor().max(0.0) as usize).min(n);
         let hi = |v: f32, n: usize| ((v / SUB).ceil().max(0.0) as usize).min(n);
-        (lo(r.min.x, SUBS), hi(r.max.x, SUBS), lo(r.min.y, self.rows), hi(r.max.y, self.rows))
+        (lo(r.min.x, self.cols), hi(r.max.x, self.cols), lo(r.min.y, self.rows), hi(r.max.y, self.rows))
     }
 
     fn outside(&self, r: Rect) -> bool {
-        r.min.x < 0.0 || r.min.y < 0.0 || r.max.x > FIELD || r.max.y > self.height()
+        r.min.x < 0.0 || r.min.y < 0.0 || r.max.x > self.width() || r.max.y > self.height()
     }
 
     /// Every sub-cell, e.g. to mark the whole map dirty for the renderer.
     pub fn cells(&self) -> impl Iterator<Item = (usize, usize)> + use<> {
-        let rows = self.rows;
-        (0..rows).flat_map(|y| (0..SUBS).map(move |x| (x, y)))
+        let (cols, rows) = (self.cols, self.rows);
+        (0..rows).flat_map(move |y| (0..cols).map(move |x| (x, y)))
     }
 
     pub fn get(&self, x: usize, y: usize) -> Tile {
-        self.tiles[y * SUBS + x]
+        self.tiles[y * self.cols + x]
     }
 
     pub fn set(&mut self, x: usize, y: usize, t: Tile) {
-        let cell = &mut self.tiles[y * SUBS + x];
+        let cell = &mut self.tiles[y * self.cols + x];
         if *cell != t {
             *cell = t;
             self.dirty.push((x, y));
@@ -107,7 +124,7 @@ impl Terrain {
 
     /// Tile under a field position (for ice checks).
     pub fn at(&self, x: f32, y: f32) -> Tile {
-        if !(0.0..FIELD).contains(&x) || !(0.0..self.height()).contains(&y) {
+        if !(0.0..self.width()).contains(&x) || !(0.0..self.height()).contains(&y) {
             return Tile::Empty;
         }
         self.get((x / SUB) as usize, (y / SUB) as usize)
@@ -196,7 +213,7 @@ impl Terrain {
             (a, b)
         };
         let step: isize = if matches!(dir, Dir::Up | Dir::Right) { 1 } else { -1 };
-        let along_len = if dir.is_vertical() { self.rows } else { SUBS };
+        let along_len = if dir.is_vertical() { self.rows } else { self.cols };
         for d in 0..depth {
             let a = row as isize + step * d;
             if !(0..along_len as isize).contains(&a) {
@@ -211,9 +228,11 @@ impl Terrain {
         }
     }
 
-    /// Sub-cells of the wall ring around the base (base sits at x 96..112, y 0..16).
-    pub fn base_ring() -> impl Iterator<Item = (usize, usize)> {
-        (0..6).flat_map(|y| (22..30).map(move |x| (x, y))).filter(|&(x, y)| !((24..28).contains(&x) && y < 4))
+    /// Sub-cells of the wall ring around base 0 (bottom middle: x 96..112, y 0..16 on a classic field), `base_y`
+    /// not counted.
+    pub fn base_ring(&self) -> impl Iterator<Item = (usize, usize)> + use<> {
+        let c = self.cols / 2;
+        (0..6).flat_map(move |y| (c - 4..c + 4).map(move |x| (x, y))).filter(move |&(x, y)| !((c - 2..c + 2).contains(&x) && y < 4))
     }
 
     pub fn set_base_ring(&mut self, t: Tile) {
@@ -222,22 +241,38 @@ impl Terrain {
 
     /// Centre of base 0 (`base_y` up from the classic spot).
     pub fn base_pos(&self) -> bevy::math::Vec2 {
-        bevy::math::Vec2::new(104.0, self.base_y as f32 * SUB + 8.0)
+        bevy::math::Vec2::new(self.width() / 2.0, self.base_y as f32 * SUB + 8.0)
     }
 
     /// The ring of base `side`: 0 bottom (`base_y` up), 1 the VERSUS top base (the bottom ring turned 180 degrees).
     pub fn set_ring(&mut self, side: usize, t: Tile) {
-        for (x, y) in Terrain::base_ring() {
-            let (x, y) = if side == 0 { (x, y + self.base_y) } else { (SUBS - 1 - x, SUBS - 1 - y) };
+        for (x, y) in self.ring(side) {
             self.set(x, y, t);
         }
+    }
+
+    fn ring(&self, side: usize) -> Vec<(usize, usize)> {
+        let (cols, rows, up) = (self.cols, self.rows, self.base_y);
+        self.base_ring().map(|(x, y)| if side == 0 { (x, y + up) } else { (cols - 1 - x, rows - 1 - y) }).collect()
+    }
+
+    /// `bullet_hit`, but the ring of base `spare` keeps every tile: a VERSUS side's shells never chip its own ring
+    /// (owner). The 16-wide strip a shell clears reaches 6 units past its own lane, so a shot skimming past the ring
+    /// took bricks off it.
+    pub fn bullet_hit_sparing(&mut self, r: Rect, dir: Dir, power: bool, player: bool, spare: Option<usize>) -> Option<Impact> {
+        let kept: Vec<_> = spare.map(|s| self.ring(s).into_iter().map(|(x, y)| (x, y, self.get(x, y))).collect()).unwrap_or_default();
+        let hit = self.bullet_hit(r, dir, power, player);
+        for (x, y, t) in kept {
+            self.set(x, y, t);
+        }
+        hit
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::geom::rect_at;
+    use crate::geom::{FIELD, rect_at};
     use bevy::math::Vec2;
 
     fn wall(t: Tile, rows: std::ops::Range<usize>) -> Terrain {
@@ -345,10 +380,33 @@ mod tests {
     }
 
     #[test]
+    fn a_side_never_chips_its_own_ring() {
+        // A shell flying right just over base 0's ring (rows 0..6) into a brick over it: its strip reaches the ring.
+        let fresh = || {
+            let mut ter = Terrain::default();
+            ter.set_ring(0, Tile::Brick);
+            ter.set(25, 7, Tile::Brick);
+            ter
+        };
+        let shot = |ter: &mut Terrain, spare| ter.bullet_hit_sparing(rect_at(Vec2::new(101.0, 30.0), 4.0), Dir::Right, false, false, spare);
+        let ring = |ter: &Terrain| ter.ring(0).iter().filter(|&&(x, y)| ter.get(x, y) == Tile::Brick).count();
+        let mut ter = fresh();
+        assert_eq!(shot(&mut ter, None), Some(Impact::Brick));
+        assert!(ring(&ter) < 32, "anyone else's shell chips it");
+        let mut ter = fresh();
+        assert_eq!(shot(&mut ter, Some(0)), Some(Impact::Brick));
+        assert_eq!(ring(&ter), 32, "its own side's doesn't");
+        assert_eq!(ter.get(25, 7), Tile::Empty, "the brick it hit still breaks");
+    }
+
+    #[test]
     fn base_ring_surrounds_base() {
-        let ring: Vec<_> = Terrain::base_ring().collect();
+        let ring: Vec<_> = Terrain::default().base_ring().collect();
         assert_eq!(ring.len(), 8 * 6 - 4 * 4);
         assert!(!ring.contains(&(25, 2)));
         assert!(ring.contains(&(23, 0)) && ring.contains(&(25, 5)));
+        let large = Terrain::sized(2 * SUBS, 2 * SUBS);
+        assert!(large.base_ring().all(|(x, _)| (48..56).contains(&x)), "round the middle of a wide field");
+        assert_eq!(large.base_pos(), Vec2::new(2.0 * FIELD / 2.0, 8.0));
     }
 }

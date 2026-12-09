@@ -87,10 +87,13 @@ fn setup(
         session.stage = duel.pick_map(&mut rng);
         info!("versus: round {} on map {}, armies {:?}", duel.round, session.stage, duel.armies.each_ref().map(Vec::len));
         commands.insert_resource(super::versus::Armies::new(&duel.armies, &mut rng));
-        for (side, at) in super::versus::BASES.into_iter().enumerate() {
+        let mut ter = crate::versus_map::load(session.stage, duel.large);
+        // Steel under the banner already: the base grace (`tick_timers`).
+        (0..2).for_each(|side| ter.set_ring(side, Tile::Steel));
+        for (side, at) in super::versus::bases(ter.width()).into_iter().enumerate() {
             commands.spawn((Base(side), Transform::from_translation(at.extend(0.0)), DespawnOnExit(Screen::Stage)));
         }
-        (crate::versus_map::load(session.stage), Vec::new())
+        (ter, Vec::new())
     } else {
         commands.remove_resource::<super::city::CityRun>();
         let stage = levels::load(session.stage);
@@ -126,7 +129,7 @@ fn setup(
             slot.pickups = 0;
             if !slot.out {
                 // Already there when the banner lifts: no spawn twinkle to sit through, just the respawn shield.
-                let (at, facing) = player_start(mode, i);
+                let (at, facing) = player_start(mode, i, terrain.width());
                 // A boss test starts at the arena's bottom; that is the map's top screen, so climbing on is moot.
                 let at = if view.bottom > 0.0 { respawn_point(at, view.bottom, &terrain, None) } else { at };
                 let e = spawn_player(&mut commands, i, slot.level, at, facing);
@@ -134,13 +137,16 @@ fn setup(
             }
         }
     }
+    // A VERSUS field shows whole, however big; the others a classic-sized slice.
+    view.size = if mode == Mode::Versus { terrain.width() } else { crate::geom::FIELD };
     commands.insert_resource(terrain);
     sfx.write(Sfx::StageStart);
 }
 
-/// Where player `slot` starts a stage, and facing which way: beside the base; in VERSUS player 2 at the top.
-pub fn player_start(mode: Mode, slot: usize) -> (Vec2, Dir) {
-    if mode == Mode::Versus { super::versus::SPAWNS[slot] } else { (PLAYER_SPAWNS[slot], Dir::Up) }
+/// Where player `slot` starts a stage, and facing which way: beside the base; in VERSUS player 2 at the top of a field
+/// `field` units wide.
+pub fn player_start(mode: Mode, slot: usize, field: f32) -> (Vec2, Dir) {
+    if mode == Mode::Versus { super::versus::spawns(field)[slot] } else { (PLAYER_SPAWNS[slot], Dir::Up) }
 }
 
 pub fn spawn_player(commands: &mut Commands, slot: usize, level: u8, pos: Vec2, facing: Dir) -> Entity {
@@ -235,6 +241,7 @@ pub fn spawn_enemies(
 pub fn tick_timers(
     mut commands: Commands,
     time: Res<Time>,
+    session: Res<Session>,
     mut run: ResMut<StageRun>,
     mut terrain: ResMut<Terrain>,
     settings: Res<crate::settings::Settings>,
@@ -271,8 +278,19 @@ pub fn tick_timers(
             }
         }
     }
+    let before = run.clock;
     if run.phase == Phase::Play {
         run.clock += dt;
+    }
+    if session.mode == Mode::Versus {
+        // Base grace (ADR 0023): steel rings flashing brick; fresh brick the moment it ends. A shovel's steel has its
+        // own clock below.
+        let ring = super::versus::grace_ring(run.clock).or(super::versus::grace_ring(before).map(|_| Tile::Brick));
+        for side in (0..2).filter(|&s| run.shovel[s] <= 0.0) {
+            if let Some(t) = ring {
+                terrain.set_ring(side, t);
+            }
+        }
     }
     run.freeze = (run.freeze - dt).max(0.0);
     for side in 0..2 {
@@ -314,7 +332,7 @@ pub fn borrow_life(
             let level = session.slots[p].as_ref().map_or(0, |s| s.level);
             let partner_left = session.slots[1 - p].as_ref().map_or(0, |s| s.lives);
             feats.write(Feat::Borrow { slot: p, partner_left });
-            let (start, facing) = player_start(session.mode, p);
+            let (start, facing) = player_start(session.mode, p, terrain.width());
             spawn_player(&mut commands, p, level, respawn_point(start, view.bottom, &terrain, reach.as_deref()), facing);
             sfx.write(Sfx::ExtraLife);
         }
@@ -363,7 +381,7 @@ pub fn check_end(
             }
         }
         let out = [0, 1].map(|i| session.slots[i].as_ref().is_some_and(|s| s.out));
-        let ring_gone = session.mode == Mode::Classic && Terrain::base_ring().all(|(x, y)| terrain.get(x, y) == Tile::Empty);
+        let ring_gone = session.mode == Mode::Classic && terrain.base_ring().all(|(x, y)| terrain.get(x, y) == Tile::Empty);
         feats.write(Feat::Won { out, ring_gone });
     }
     if run.phase != Phase::Play && session.mode == Mode::Classic {
@@ -472,8 +490,8 @@ mod tests {
     fn respawn_finds_open_ground_at_the_bottom_of_the_view() {
         let classic = Terrain::default();
         assert_eq!(respawn_point(PLAYER_SPAWNS[0], 0.0, &classic, None), PLAYER_SPAWNS[0]);
-        let top = super::super::versus::SPAWNS[1].0;
-        assert_eq!(respawn_point(top, 0.0, &crate::versus_map::load(1), None), top, "VERSUS player 2 respawns at the top");
+        let top = super::super::versus::spawns(crate::geom::FIELD)[1].0;
+        assert_eq!(respawn_point(top, 0.0, &crate::versus_map::load(1, false), None), top, "VERSUS player 2 respawns at the top");
         let mut ter = Terrain::new(crate::geom::SUBS * 3);
         for y in 75..79 {
             for x in 16..20 {

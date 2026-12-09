@@ -129,9 +129,9 @@ pub fn row(line: &str, n: usize) -> Result<Vec<char>, String> {
     }
 }
 
-/// Rows of 26 cells (row 0 is the top) as terrain that tall: 26 rows = a classic field.
+/// Rows of cells (row 0 is the top) as terrain that wide and tall: 26 x 26 = a classic field.
 pub fn paint(rows: &[Vec<char>]) -> Result<Terrain, String> {
-    let mut ter = Terrain::new(rows.len() * 2);
+    let mut ter = Terrain::sized(rows.first().map_or(crate::geom::CELLS, Vec::len) * 2, rows.len() * 2);
     for (r, row) in rows.iter().enumerate() {
         for (c, ch) in row.iter().enumerate() {
             let tile = match ch {
@@ -159,14 +159,16 @@ pub fn hard_wall(_: usize, _: usize, t: Tile) -> bool {
 
 /// Land a tank fits on but can never drive to (sealed by steel, water or wall; bricks count as open) turns to water.
 /// Owner: a drop landed between steel and water, out of reach without star 3; no map should have such land. Cells a
-/// reachable tank can cover stay as they are. `fits` / `reach` are over 8-unit cells (`y * CELLS + x`): where a tank's
-/// bottom-left cell fits / gets to. Secret cores are left alone (a map with one in a pocket fails its tests).
+/// reachable tank can cover stay as they are. `fits` / `reach` are over 8-unit cells (`y * w + x`, `w` the terrain's
+/// width in cells): where a tank's bottom-left cell fits / gets to. Secret cores are left alone (a map with one in a
+/// pocket fails its tests).
 pub fn flood_pockets(ter: &mut Terrain, fits: &[bool], reach: &[bool]) {
+    let w = ter.cols() / 2;
     let covers = |grid: &dyn Fn(usize) -> bool, x: usize, y: usize| {
-        (0..2).any(|dx| (0..2).any(|dy| x >= dx && y >= dy && grid((y - dy) * CELLS + x - dx)))
+        (0..2).any(|dx| (0..2).any(|dy| x >= dx && y >= dy && grid((y - dy) * w + x - dx)))
     };
-    for y in 0..fits.len() / CELLS {
-        for x in 0..CELLS {
+    for y in 0..fits.len() / w {
+        for x in 0..w {
             if covers(&|i| fits[i] && !reach[i], x, y) && !covers(&|i| reach[i], x, y) {
                 for (sx, sy) in [(0, 0), (1, 0), (0, 1), (1, 1)].map(|(dx, dy)| (x * 2 + dx, y * 2 + dy)) {
                     if !matches!(ter.get(sx, sy), Tile::Steel | Tile::Water | Tile::Wall | Tile::Gate | Tile::Secret) {
@@ -181,7 +183,7 @@ pub fn flood_pockets(ter: &mut Terrain, fits: &[bool], reach: &[bool]) {
 /// A 16x16 tank fits with its bottom-left at 8-unit cell `(x, y)`; `wall(cx, cy, tile)` says which cells it can't enter.
 pub fn fits(ter: &Terrain, x: usize, y: usize, wall: &impl Fn(usize, usize, Tile) -> bool) -> bool {
     let open = |cx: usize, cy: usize| (0..2).all(|dx| (0..2).all(|dy| !wall(cx, cy, ter.get(cx * 2 + dx, cy * 2 + dy))));
-    x < CELLS - 1 && y < ter.rows() / 2 - 1 && (0..2).all(|dx| (0..2).all(|dy| open(x + dx, y + dy)))
+    x < ter.cols() / 2 - 1 && y < ter.rows() / 2 - 1 && (0..2).all(|dx| (0..2).all(|dy| open(x + dx, y + dy)))
 }
 
 /// The four cells next to `(x, y)` (fewer at the field's low edges).
@@ -189,20 +191,21 @@ pub fn neighbours(x: usize, y: usize) -> impl Iterator<Item = (usize, usize)> {
     [(x + 1, y), (x, y + 1)].into_iter().chain(x.checked_sub(1).map(|x| (x, y))).chain(y.checked_sub(1).map(|y| (x, y)))
 }
 
-/// Tank-sized breadth-first fill over cells from `from`: steps to each cell (`y * CELLS + x`), `None` where it can't get.
-/// Covers the whole terrain, however tall.
+/// Tank-sized breadth-first fill over cells from `from`: steps to each cell (`y * w + x`, `w` = `ter.cols() / 2`, so
+/// `CELLS` but on a LARGE VERSUS field), `None` where it can't get. Covers the whole terrain, however tall.
 pub fn steps(ter: &Terrain, from: (usize, usize), wall: impl Fn(usize, usize, Tile) -> bool) -> Vec<Option<u32>> {
-    let mut dist = vec![None; CELLS * (ter.rows() / 2)];
+    let w = ter.cols() / 2;
+    let mut dist = vec![None; w * (ter.rows() / 2)];
     if !fits(ter, from.0, from.1, &wall) {
         return dist;
     }
-    dist[from.1 * CELLS + from.0] = Some(0);
+    dist[from.1 * w + from.0] = Some(0);
     let mut todo = std::collections::VecDeque::from([from]);
     while let Some((x, y)) = todo.pop_front() {
-        let d = dist[y * CELLS + x].map(|d| d + 1);
+        let d = dist[y * w + x].map(|d| d + 1);
         for (nx, ny) in neighbours(x, y) {
-            if dist[ny * CELLS + nx].is_none() && fits(ter, nx, ny, &wall) {
-                dist[ny * CELLS + nx] = d;
+            if dist[ny * w + nx].is_none() && fits(ter, nx, ny, &wall) {
+                dist[ny * w + nx] = d;
                 todo.push_back((nx, ny));
             }
         }

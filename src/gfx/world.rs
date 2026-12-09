@@ -2,7 +2,7 @@
 
 use super::{Gfx, player_color, rank_color, z};
 use crate::game::*;
-use crate::geom::{FIELD, SUB, SUBS};
+use crate::geom::{FIELD, SUB};
 use crate::rules::Rank;
 use crate::terrain::{Terrain, Tile};
 use bevy::prelude::*;
@@ -30,27 +30,32 @@ pub fn plugin(app: &mut App) {
     );
 }
 
-/// Border plus ground, the 208-unit ground texture stacked up a tall City Run map.
-fn spawn_floor(commands: &mut Commands, gfx: &Gfx, height: f32) {
+/// Border plus ground: the 208-unit ground texture tiled up a tall City Run map and across a LARGE VERSUS field.
+fn spawn_floor(commands: &mut Commands, gfx: &Gfx, width: f32, height: f32) {
     commands.spawn((
-        Sprite { color: Color::srgb(0.22, 0.25, 0.30), custom_size: Some(Vec2::new(FIELD + 4.0, height + 4.0)), ..default() },
-        Transform::from_xyz(FIELD / 2.0, height / 2.0, z::GROUND - 0.1),
+        Sprite { color: Color::srgb(0.22, 0.25, 0.30), custom_size: Some(Vec2::new(width + 4.0, height + 4.0)), ..default() },
+        Transform::from_xyz(width / 2.0, height / 2.0, z::GROUND - 0.1),
         DespawnOnExit(Screen::Stage),
     ));
+    let px = 4.0; // ground texture pixels per unit
     let mut y = 0.0;
     while y < height {
         let h = (height - y).min(FIELD);
-        let px = 4.0; // ground texture pixels per unit
-        commands.spawn((
-            Sprite {
-                image: gfx.ground.clone(),
-                custom_size: Some(Vec2::new(FIELD, h)),
-                rect: Some(Rect::new(0.0, (FIELD - h) * px, FIELD * px, FIELD * px)),
-                ..default()
-            },
-            Transform::from_xyz(FIELD / 2.0, y + h / 2.0, z::GROUND),
-            DespawnOnExit(Screen::Stage),
-        ));
+        let mut x = 0.0;
+        while x < width {
+            let w = (width - x).min(FIELD);
+            commands.spawn((
+                Sprite {
+                    image: gfx.ground.clone(),
+                    custom_size: Some(Vec2::new(w, h)),
+                    rect: Some(Rect::new(0.0, (FIELD - h) * px, w * px, FIELD * px)),
+                    ..default()
+                },
+                Transform::from_xyz(x + w / 2.0, y + h / 2.0, z::GROUND),
+                DespawnOnExit(Screen::Stage),
+            ));
+            x += w;
+        }
         y += h;
     }
 }
@@ -58,14 +63,14 @@ fn spawn_floor(commands: &mut Commands, gfx: &Gfx, height: f32) {
 fn sync_terrain(mut commands: Commands, gfx: Res<Gfx>, terrain: Option<ResMut<Terrain>>, mut sprites: ResMut<TerrainSprites>) {
     let Some(mut terrain) = terrain else { return };
     if sprites.0.is_empty() {
-        sprites.0 = vec![None; SUBS * terrain.rows()];
-        spawn_floor(&mut commands, &gfx, terrain.height());
+        sprites.0 = vec![None; terrain.cols() * terrain.rows()];
+        spawn_floor(&mut commands, &gfx, terrain.width(), terrain.height());
     }
     if terrain.dirty.is_empty() {
         return;
     }
     for (x, y) in std::mem::take(&mut terrain.dirty) {
-        let i = y * SUBS + x;
+        let i = y * terrain.cols() + x;
         if let Some(old) = sprites.0[i].take() {
             commands.entity(old).try_despawn();
         }
@@ -194,20 +199,16 @@ fn tank_looks(
     }
 }
 
-/// The shield bubble: on shielded tanks, and on VERSUS bases while they can't be hurt (ADR 0022).
 fn shield_rings(
     mut commands: Commands,
     gfx: Res<Gfx>,
     time: Res<Time>,
-    run: Res<StageRun>,
-    session: Res<Session>,
-    tanks: Query<(Entity, Has<Shield>, Has<Base>, Option<&HasRing>), Or<(With<Tank>, With<Base>)>>,
-    mut rings: Query<(&mut Transform, &mut Sprite), (Without<Tank>, Without<Base>)>,
+    tanks: Query<(Entity, Has<Shield>, Option<&HasRing>), With<Tank>>,
+    mut rings: Query<(&mut Transform, &mut Sprite), Without<Tank>>,
 ) {
     let t = time.elapsed_secs();
-    let bases_safe = crate::game::combat::base_safe(session.mode == Mode::Versus, run.clock);
-    for (e, shield, base, ring) in &tanks {
-        match (shield || base && bases_safe, ring) {
+    for (e, shielded, ring) in &tanks {
+        match (shielded, ring) {
             (true, None) => {
                 let child = commands
                     .spawn((

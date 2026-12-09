@@ -262,7 +262,7 @@ fn refresh(
             Pick::Classic => (opened("STAGE", progress.open(Mode::Classic, settings.easy_mode), crate::levels::stage_count()), GOLD),
             Pick::City => (opened("DISTRICT", progress.open(Mode::City, settings.easy_mode), CITY_DISTRICTS), GOLD),
             Pick::Versus if session.players() < 2 => ("NEEDS 2 PLAYERS".into(), DIM),
-            Pick::Versus => (format!("{} MAPS", crate::versus_map::count()), GOLD),
+            Pick::Versus => (format!("{} MAPS", crate::versus_map::count(false) + crate::versus_map::count(true)), GOLD),
         };
         set_text(&mut t, s);
         color.0 = c;

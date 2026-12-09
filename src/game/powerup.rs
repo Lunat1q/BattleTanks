@@ -6,40 +6,51 @@ use crate::levels;
 use crate::rng::Rng;
 use crate::terrain::{Terrain, Tile};
 
-/// Random cell-aligned spot away from the base. Pure for testing.
-pub fn random_spot(rng: &mut Rng) -> Vec2 {
+/// Random cell-aligned spot on a field `w` cells wide (and at least as tall), away from the bottom base. Pure for
+/// testing.
+pub fn random_spot(rng: &mut Rng, w: usize) -> Vec2 {
+    let mid = w as f32 * CELL / 2.0;
     loop {
-        let p = Vec2::new((2 + rng.below(23)) as f32 * CELL, (2 + rng.below(23)) as f32 * CELL);
-        if !(p.y < 40.0 && (72.0..136.0).contains(&p.x)) {
+        let p = Vec2::new((2 + rng.below(w as u32 - 3)) as f32 * CELL, (2 + rng.below(w as u32 - 3)) as f32 * CELL);
+        if !(p.y < 40.0 && (mid - 32.0..mid + 32.0).contains(&p.x)) {
             return p;
         }
     }
 }
 
-/// A classic drop spot a player can drive onto: no brick, steel or water under it, and reachable from player 1's
-/// spawn without crossing steel or water. Regression (owner): drops landed inside steel and in water.
-pub fn classic_spot(rng: &mut Rng, ter: &Terrain) -> Vec2 {
-    let reach = levels::steps(ter, (8, 0), levels::hard_wall);
-    let ok = |p: Vec2| {
-        let (x, y) = ((p.x / CELL) as usize - 1, (p.y / CELL) as usize - 1);
-        !ter.blocks_tank(rect_at(p, TILE)) && reach[y * CELLS + x].is_some()
-    };
-    // ponytail: 100 tries, then player 1's spawn (always open); a field that is nearly all wall would want a scan.
-    (0..100).map(|_| random_spot(rng)).find(|&p| ok(p)).unwrap_or(Vec2::new(72.0, 8.0))
+/// Player 1's spawn on `ter`: the tank's bottom-left cell and its centre (two tiles left of the base).
+fn spawn_of(ter: &Terrain) -> ((usize, usize), Vec2) {
+    let at = Vec2::new(ter.width() / 2.0 - 32.0, 8.0);
+    ((((at.x - 8.0) / CELL) as usize, 0), at)
 }
 
-/// A VERSUS drop with no armies: open ground in the middle band (cell rows 10-15), reachable from player 1's spawn.
+/// A spot a player can drive onto: no brick, steel or water under it, and reachable from player 1's spawn without
+/// crossing steel or water.
+fn drivable(ter: &Terrain, reach: &[Option<u32>], p: Vec2) -> bool {
+    let (x, y) = ((p.x / CELL) as usize - 1, (p.y / CELL) as usize - 1);
+    !ter.blocks_tank(rect_at(p, TILE)) && reach[y * (ter.cols() / 2) + x].is_some()
+}
+
+/// A classic (or VERSUS) drop spot a player can drive onto. Regression (owner): drops landed inside steel and in
+/// water.
+pub fn classic_spot(rng: &mut Rng, ter: &Terrain) -> Vec2 {
+    let (from, spawn) = spawn_of(ter);
+    let reach = levels::steps(ter, from, levels::hard_wall);
+    // ponytail: 100 tries, then player 1's spawn (always open); a field that is nearly all wall would want a scan.
+    (0..100).map(|_| random_spot(rng, ter.cols() / 2)).find(|&p| drivable(ter, &reach, p)).unwrap_or(spawn)
+}
+
+/// A VERSUS drop with no armies: open ground in the middle band (cell rows 10-15 of 26, the same six rows round the
+/// halfway line on LARGE), reachable from player 1's spawn.
 pub fn middle_spot(rng: &mut Rng, ter: &Terrain) -> Vec2 {
-    let reach = levels::steps(ter, (8, 0), levels::hard_wall);
-    let ok = |p: Vec2| {
-        let (x, y) = ((p.x / CELL) as usize - 1, (p.y / CELL) as usize - 1);
-        !ter.blocks_tank(rect_at(p, TILE)) && reach[y * CELLS + x].is_some()
-    };
+    let (from, _) = spawn_of(ter);
+    let reach = levels::steps(ter, from, levels::hard_wall);
+    let (w, h) = (ter.cols() / 2, ter.rows() / 2);
     // ponytail: 100 tries, then the field's centre (usually open); a walled middle would want a scan.
     (0..100)
-        .map(|_| Vec2::new((2 + rng.below(23)) as f32 * CELL, (11 + rng.below(5)) as f32 * CELL))
-        .find(|&p| ok(p))
-        .unwrap_or(Vec2::splat(104.0))
+        .map(|_| Vec2::new((2 + rng.below(w as u32 - 3)) as f32 * CELL, (h / 2 - 2 + rng.below(5) as usize) as f32 * CELL))
+        .find(|&p| drivable(ter, &reach, p))
+        .unwrap_or(Vec2::new(ter.width() / 2.0, ter.height() / 2.0))
 }
 
 /// City Run has no base, so no shovel.
@@ -62,7 +73,7 @@ pub fn spawn_random(
         None => (rng.pick(&rules::PowerKind::ALL), classic_spot(rng, ter)),
         Some(reach) => {
             // ponytail: 40 random tries, then the view centre; fine for maps that aren't mostly wall.
-            let open = (0..40).map(|_| random_spot(rng) + lift).find(|&p| !ter.blocks_tank(rect_at(p, TILE)) && reach.ok(p));
+            let open = (0..40).map(|_| random_spot(rng, CELLS) + lift).find(|&p| !ter.blocks_tank(rect_at(p, TILE)) && reach.ok(p));
             (rng.pick(&CITY_POWERS), open.unwrap_or(lift + Vec2::splat(104.0)))
         }
     };
@@ -168,9 +179,12 @@ mod tests {
     fn spots_avoid_the_base_and_stay_inside() {
         let mut rng = Rng::new(3);
         for _ in 0..500 {
-            let p = random_spot(&mut rng);
+            let p = random_spot(&mut rng, CELLS);
             assert!((16.0..=192.0).contains(&p.x) && (16.0..=192.0).contains(&p.y), "{p}");
             assert!(!(p.y < 40.0 && (72.0..136.0).contains(&p.x)), "{p}");
+            let p = random_spot(&mut rng, 2 * CELLS);
+            assert!((16.0..=400.0).contains(&p.x) && (16.0..=400.0).contains(&p.y), "LARGE {p}");
+            assert!(!(p.y < 40.0 && (176.0..240.0).contains(&p.x)), "LARGE: away from its base {p}");
         }
     }
 
@@ -188,9 +202,26 @@ mod tests {
             for _ in 0..300 {
                 let p = classic_spot(&mut rng, &ter);
                 assert!(fine(&ter, &reach, p), "stage {n}: drop at {p} is walled in or blocked");
-                old_misses += usize::from(!fine(&ter, &reach, random_spot(&mut rng)));
+                old_misses += usize::from(!fine(&ter, &reach, random_spot(&mut rng, CELLS)));
             }
         }
         assert!(old_misses > 0, "the plain picker should hit steel/water somewhere, or this test proves nothing");
+    }
+
+    #[test]
+    fn large_versus_drops_land_where_a_player_can_drive() {
+        let mut rng = Rng::new(5);
+        for n in 1..=crate::versus_map::count(true) {
+            let ter = crate::versus_map::load(n, true);
+            let (from, _) = spawn_of(&ter);
+            let reach = levels::steps(&ter, from, levels::hard_wall);
+            for _ in 0..100 {
+                let p = classic_spot(&mut rng, &ter);
+                assert!(drivable(&ter, &reach, p) && p.x < ter.width() - 8.0, "map {n}: drop at {p}");
+                let m = middle_spot(&mut rng, &ter);
+                assert!(drivable(&ter, &reach, m), "map {n}: middle drop at {m}");
+                assert!((m.y - ter.height() / 2.0).abs() <= 3.0 * CELL, "map {n}: {m} round the halfway line");
+            }
+        }
     }
 }

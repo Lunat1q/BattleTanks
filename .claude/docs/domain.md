@@ -355,12 +355,16 @@ can't be read is never written.
   keeps its height, turrets, minis and placed enemies (the world board's district table depends on them). No 8-row
   stretch of street appears twice anywhere in City Run (tested).
 
-## VERSUS (`game/versus.rs`, `versus_map.rs`, `ui/versus.rs`, ADR 0019, 0020; plan M18)
+## VERSUS (`game/versus.rs`, `versus_map.rs`, `ui/versus.rs`, ADR 0019-0023; plan M18, M27, M28)
 Built so far: the duel (V1), NPC armies (V2), setup, draft and rounds (V3), maps from the stages (V4).
 - Title → PLAY → VERSUS with both players joined (on one couch or over LAN) opens **VERSUS SETUP** (steel heading; either
-  pad): MAP (tiles in rows of 9: RANDOM "?" and each map's mini-map), NPC ARMY (OFF / 10 / 20 / 30 points, default 20),
-  ROUNDS (1, best of 3, best of 5; default 3). Up/down picks a row, left/right changes it, A starts, B back to PLAY.
-  The choices are kept until the game closes. RANDOM picks a map by the gameplay dice each round.
+  pad): SIZE (LARGE / NORMAL, default LARGE), MAP (tiles in rows of 9 for that size: RANDOM "?" and each map's
+  mini-map; a new size starts on RANDOM), NPC ARMY (OFF / 10 / 20 / 30 points, default 20), ROUNDS (1, best of 3,
+  best of 5; default 3). Up/down picks a row, left/right changes it, A starts, B back to PLAY.
+  The choices are kept until the game closes. RANDOM picks a map of the chosen size by the gameplay dice each round.
+- **LARGE** (ADR 0023, owner: on the classic field the first rush decided the round): 52 x 52 cells, twice as wide
+  and tall, seen whole: the camera zooms out so the field fills the same part of the screen (tanks look half as
+  big; the HUD is unchanged). The bases sit in the middle of each back row, player 1 two tiles left of theirs.
 - With armies on, the **DRAFT** comes next: a card per player, each worked with that player's own pad. Rows LIGHT,
   SCOUT, GUNNER, HEAVY (icon in the side's NPC colour, cost, count) and AUTO MIX; up/down picks, left/right takes one
   off or adds one if the points left allow, A on AUTO MIX fills the mixed army, A elsewhere is READY (B takes it
@@ -374,12 +378,17 @@ Built so far: the duel (V1), NPC armies (V2), setup, draft and rounds (V3), maps
   field. First the 3 hand-drawn `levels/versus/NN.txt`, then the bottom half of every classic stage that passes the
   map rules (`versus_map::sound`, checked at startup): player 1's spawn and the NPC corners reach the top base (bricks
   open), steel over each ring in the centre lane, no dead-end pockets (as classic). 23 of 30 stages pass (not 6, 8,
-  13, 30: centre lane open; not 17, 23, 27: walled off), so 26 maps.
+  13, 30: centre lane open; not 17, 23, 27: walled off), so 26 maps. LARGE maps: two whole classic stages side by
+  side (stage n left of n + 1) as the bottom half, turned for the top; an open court round each base (2 cells round
+  the ring, 3 over it) with a 4-cell steel bar on top; the same rules; all 30 pairs pass, so 30 LARGE maps.
 - Sides: the players' shells always hit each other, whatever FRIENDLY FIRE says, and destroy the tank (level-4
   armour holds once, as against enemies). Shells of the two sides cancel each other. A base takes damage only from
-  the other side: your own shell pops on it harmlessly. Neither base can be hurt for the first 30 s of play (ADR
-  0022, owner: rushing the other base decided every round; `rules::VERSUS_BASE_GRACE`); they wear the shield bubble
-  until then.
+  the other side: your own shell pops on it harmlessly, and your side's shells (yours and your NPCs') never
+  take a brick off your own ring, not even a near miss's strip (owner; `Terrain::bullet_hit_sparing`). For the first 30 s of play both base rings are steel (ADR
+  0022, 0023, owner: rushing the other base decided every round; `rules::VERSUS_BASE_GRACE`), flashing back to brick
+  for 0.12 s, at first every 2 s, at the end four times a second (`GRACE_FLASH_RATE`), so both players see the grace
+  run out. Every steel phase rebuilds the ring; a flash is too short to shoot through, but a star-3 shell breaks
+  steel. Then the rings are fresh brick. A shovel during the grace keeps its own 20 s.
 - Unlimited tanks (ADR 0020, owner), but each loss in a round waits longer to come back beside the own base:
   1, 3, 5, 7, 10, 15 s, then 5 s more each time, at most 30 s (the spawn twinkle included; `rules::versus_respawn`).
   The HUD shows `LOST n` and, while waiting, `BACK IN n`. Star level 0 each round, a shield on each respawn, no
@@ -401,12 +410,18 @@ Built so far: the duel (V1), NPC armies (V2), setup, draft and rounds (V3), maps
   its brick ring (owner); NPCs of the two sides fight each other. Whatever a side destroys counts for its player (owner): NPCs in
   the results' "NPCs destroyed", the other player's tank in "tanks destroyed", whether the player or their army shot.
 - **Power-ups** (+500, picked up by players only): dropped by flashing NPCs anywhere a player can drive; with armies
-  OFF one appears in the middle band (cell rows 10-15) every 20 s. In VERSUS:
+  OFF one appears in the middle band (cell rows 10-15; on LARGE the six rows round the halfway line) every 20 s. In VERSUS:
   helmet and star as usual; the **clock** freezes the other side, player and NPCs, for 5 s (tinted icy); the
   **grenade** destroys the other side's NPCs on the field; the **shovel** turns your own base's ring to steel for 20 s;
   the **tank** makes your next respawn wait one step shorter.
 - No world board, no achievements, the local hi score untouched; the HUD hides the HI line. Music: its own pool, the fast
   stage tracks and the mini-boss fights shuffled.
+- **CPU opponent** (test aid, `BT_BOT=1`, `game/bot.rs`): once player 1 joins on the title, player 2's card is the
+  CPU. It readies at once in the draft. In a round it shoots a hostile tank (or the other base once the bases are
+  open) that lines up with no steel between, after 0.25 s; otherwise it drives a tank-sized path (bricks shot away)
+  to the other player when they come near its base or near it, else to the other base; while the rings are steel it
+  waits two thirds of the way there. Never shoots into its own base or ring. Does nothing in other modes; offline
+  only.
 - **Over LAN** (V5): same flow, each player on their own machine; the setup takes either player's pad, each draft
   card its own player's. Every menu runs in the lockstep, so both machines pick the same RANDOM map and armies; the
   snapshot carries the match and both armies. Menu cursors kept between visits start fresh in each LAN session.
@@ -470,6 +485,7 @@ same rules, each machine draws it and plays its own sound and rumble.
 
 ## Known gaps / deliberate omissions
 - VERSUS: no army count on the HUD (the classic reserve icons stay hidden).
+- VERSUS: the CPU opponent is an env switch (`BT_BOT=1`), not a menu choice; it ignores power-ups.
 - LAN: two players only, same network, same version; a phone acting as a hotspot host may not be found (the beacon
   guesses a /24 broadcast); no reconnect after a drop.
 - The world board can't stop a careful cheat who extracts the key and fakes a plausible stage log (open source).
@@ -528,4 +544,5 @@ same rules, each machine draws it and plays its own sound and rumble.
 | BOOT CAMP's road arrow flickered at the top middle between steps (owner) | it showed while the step hadn't begun, and `begun` drops for a frame on every step change | `Drill::on_the_road`: read off the view's position, not `begun` |
 | BOOT CAMP's new bottom edge line flickered (owner) | the line and the dark margin under it were two sprites at the same z: their draw order swapped per frame | the line a little in front (`z::TREES + 0.75`) |
 | Teacher's Pet's description ran off its ACHIEVEMENTS row, cut mid-line (0.8.2, owner) | 102 letters wrap past a row's one line | shortened; `descriptions_fit_one_row` caps them at 86 |
+| VERSUS NPCs still broke their own base's ring though they hold fire into it (owner) | a shell finds brick on its 4-wide line but clears a 16-wide strip, so a shot skimming past the ring (or into brick just over it) took ring bricks | a side's shells never clear its own ring (`bullet_hit_sparing`), tested |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

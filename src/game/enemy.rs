@@ -15,11 +15,13 @@ pub fn turret_dir(pos: Vec2, target: Vec2) -> Dir {
 
 /// Would a shell from `pos` heading `dir` fly into side `side`'s base or its brick ring? A VERSUS NPC holds its
 /// fire then (owner: they shot holes in their own ring).
-pub fn into_own_fort(pos: Vec2, dir: Dir, side: usize) -> bool {
-    let fort = Rect::new(88.0, 0.0, 120.0, 24.0);
-    let fort = if side == 0 { fort } else { Rect::new(FIELD - fort.max.x, FIELD - fort.max.y, FIELD - fort.min.x, FIELD - fort.min.y) };
+/// `field`: the square field's width (`FIELD`, twice that on LARGE).
+pub fn into_own_fort(pos: Vec2, dir: Dir, side: usize, field: f32) -> bool {
+    let mid = field / 2.0;
+    let fort = Rect::new(mid - 16.0, 0.0, mid + 16.0, 24.0);
+    let fort = if side == 0 { fort } else { Rect::new(field - fort.max.x, field - fort.max.y, field - fort.min.x, field - fort.min.y) };
     // The shell's lane: 4 wide, from the tank to past the field's edge.
-    let lane = Rect::from_corners(pos, pos + dir.vec() * 2.0 * FIELD).inflate(2.0);
+    let lane = Rect::from_corners(pos, pos + dir.vec() * 2.0 * field).inflate(2.0);
     crate::geom::overlaps(lane, fort)
 }
 
@@ -145,7 +147,7 @@ pub fn think(
                 Team::Npc(side) => {
                     let hostile = tanks.iter().filter(|(t, _)| t.side() != Some(side)).map(|(_, p)| *p);
                     let near = hostile.min_by(|a, b| a.distance(pos).total_cmp(&b.distance(pos)));
-                    let base = super::versus::BASES[1 - side];
+                    let base = super::versus::bases(terrain.width())[1 - side];
                     (near.filter(|_| rng.chance(0.4)).unwrap_or(base), side == 0)
                 }
                 // Mostly the base; sometimes the nearest player. No base (City Run): always the players.
@@ -175,7 +177,7 @@ pub fn think(
         if gun.trigger {
             ai.fire_in = rng.range(lo, hi);
             if let Team::Npc(side) = tank.team {
-                gun.trigger = !into_own_fort(pos, tank.dir, side);
+                gun.trigger = !into_own_fort(pos, tank.dir, side, terrain.width());
             }
         }
     }
@@ -241,14 +243,18 @@ mod tests {
     #[test]
     fn npcs_never_fire_into_their_own_base_or_ring() {
         // Player 1's base is bottom centre, its ring x 88..120, y 0..24.
-        assert!(into_own_fort(Vec2::new(104.0, 100.0), Dir::Down, 0), "straight down onto the base");
-        assert!(into_own_fort(Vec2::new(90.0, 100.0), Dir::Down, 0), "onto the ring's edge");
-        assert!(into_own_fort(Vec2::new(8.0, 16.0), Dir::Right, 0), "across the back row into the ring");
-        assert!(!into_own_fort(Vec2::new(8.0, 30.0), Dir::Right, 0), "just above the ring");
-        assert!(!into_own_fort(Vec2::new(104.0, 100.0), Dir::Up, 0), "away from it");
-        assert!(!into_own_fort(Vec2::new(104.0, 100.0), Dir::Down, 1), "the other base is fair game");
-        assert!(into_own_fort(Vec2::new(104.0, 100.0), Dir::Up, 1));
-        assert!(into_own_fort(Vec2::new(200.0, 192.0), Dir::Left, 1), "player 2's back row");
+        assert!(into_own_fort(Vec2::new(104.0, 100.0), Dir::Down, 0, FIELD), "straight down onto the base");
+        assert!(into_own_fort(Vec2::new(90.0, 100.0), Dir::Down, 0, FIELD), "onto the ring's edge");
+        assert!(into_own_fort(Vec2::new(8.0, 16.0), Dir::Right, 0, FIELD), "across the back row into the ring");
+        assert!(!into_own_fort(Vec2::new(8.0, 30.0), Dir::Right, 0, FIELD), "just above the ring");
+        assert!(!into_own_fort(Vec2::new(104.0, 100.0), Dir::Up, 0, FIELD), "away from it");
+        assert!(!into_own_fort(Vec2::new(104.0, 100.0), Dir::Down, 1, FIELD), "the other base is fair game");
+        assert!(into_own_fort(Vec2::new(104.0, 100.0), Dir::Up, 1, FIELD));
+        assert!(into_own_fort(Vec2::new(200.0, 192.0), Dir::Left, 1, FIELD), "player 2's back row");
+        let large = 2.0 * FIELD;
+        assert!(into_own_fort(Vec2::new(208.0, 300.0), Dir::Down, 0, large), "LARGE: the base is in the middle");
+        assert!(!into_own_fort(Vec2::new(104.0, 300.0), Dir::Down, 0, large), "the classic spot is open ground there");
+        assert!(into_own_fort(Vec2::new(208.0, 100.0), Dir::Up, 1, large));
     }
 
     #[test]

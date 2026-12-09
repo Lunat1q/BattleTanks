@@ -2,6 +2,7 @@
 //! Logic entities carry no sprites; `gfx` attaches visuals when they appear.
 
 pub mod boss;
+pub mod bot;
 pub mod city;
 pub mod cloud;
 pub mod combat;
@@ -226,16 +227,24 @@ pub struct StageRun {
 #[derive(Resource, Default)]
 pub struct Paused(pub bool);
 
-/// Visible slice of the field: `bottom..bottom + FIELD`. Always 0 on a classic stage; City Run scrolls it.
+/// Visible square of the field: `bottom..bottom + size` up, `0..size` across. `size` is `FIELD`, but a LARGE VERSUS
+/// field is seen whole, zoomed out (ADR 0023). `bottom` is always 0 on a classic stage; City Run scrolls it.
 /// Tanks can't leave it and bullets pop at its edges.
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub struct View {
     pub bottom: f32,
+    pub size: f32,
+}
+
+impl Default for View {
+    fn default() -> Self {
+        View { bottom: 0.0, size: crate::geom::FIELD }
+    }
 }
 
 impl View {
     pub fn top(&self) -> f32 {
-        self.bottom + crate::geom::FIELD
+        self.bottom + self.size
     }
 }
 
@@ -519,5 +528,5 @@ pub fn plugin(app: &mut App) {
                 .chain()
                 .in_set(Sim),
         )
-        .add_plugins((stage::plugin, city::plugin, progress::plugin, drill::plugin));
+        .add_plugins((stage::plugin, city::plugin, progress::plugin, drill::plugin, bot::plugin));
 }

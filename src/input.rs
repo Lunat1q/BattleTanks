@@ -18,6 +18,8 @@ pub enum Device {
     Pad(Entity),
     /// Player slot 0/1 of a LAN session (`net`): the same on both machines, fed from the lockstep.
     Net(u8),
+    /// The CPU opponent (`game::bot`, `BT_BOT=1`): its input is made from the field each frame.
+    Bot,
 }
 
 #[derive(Clone, Copy, Default, Debug, PartialEq)]

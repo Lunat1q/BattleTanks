@@ -135,13 +135,13 @@ pub fn city_backdrop() -> Image {
     img
 }
 
-/// A classic stage at one pixel per terrain sub-cell, for its stage tile: bricks, steel, water, trees, ice, and
-/// the base in gold. Nearest sampling keeps it crisp.
+/// A classic stage (or a VERSUS map, LARGE ones too) at one pixel per terrain sub-cell, for its tile: bricks, steel,
+/// water, trees, ice, and the bottom base in gold. Nearest sampling keeps it crisp.
 pub fn stage_map(t: &crate::terrain::Terrain) -> Image {
     use crate::terrain::Tile;
-    let n = crate::geom::SUBS;
+    let (n, mid) = (t.cols(), t.cols() / 2);
     let px = |x: usize, y: usize| -> [u8; 4] {
-        if (24..28).contains(&x) && y < 4 {
+        if (mid - 2..mid + 2).contains(&x) && y < 4 {
             return [255, 204, 82, 255]; // the base
         }
         let rgb = match t.get(x, y) {

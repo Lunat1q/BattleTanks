@@ -55,7 +55,8 @@ pub struct Gfx {
     /// Classic stage tiles' mini-maps, stage 1 first.
     pub stage_maps: Vec<Handle<Image>>,
     /// VERSUS map tiles' mini-maps, map 1 first.
-    pub versus_maps: Vec<Handle<Image>>,
+    /// VERSUS map tiles by size: NORMAL, LARGE.
+    pub versus_maps: [Vec<Handle<Image>>; 2],
     pub brick: Handle<Image>,
     pub steel: Handle<Image>,
     pub trees: Handle<Image>,
@@ -151,7 +152,9 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         title_logo: add(art_title::block_text(&art_title::LOGO, 4.0)),
         card_frame: add(art_title::card_frame()),
         stage_maps: (1..=crate::levels::stage_count()).map(|n| add(art_map::stage_map(&crate::levels::load(n).terrain))).collect(),
-        versus_maps: (1..=crate::versus_map::count()).map(|n| add(art_map::stage_map(&crate::versus_map::load(n)))).collect(),
+        versus_maps: [false, true].map(|large| {
+            (1..=crate::versus_map::count(large)).map(|n| add(art_map::stage_map(&crate::versus_map::load(n, large)))).collect()
+        }),
         brick: add(art_world::brick()),
         steel: add(art_world::steel()),
         trees: add(art_world::trees()),

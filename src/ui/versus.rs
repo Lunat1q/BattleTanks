@@ -1,4 +1,4 @@
-//! VERSUS screens (ADR 0019) around the duel: VERSUS SETUP (map, NPC army points, rounds; either pad) and the
+//! VERSUS screens (ADR 0019) around the duel: VERSUS SETUP (size, map, NPC army points, rounds; either pad) and the
 //! results after each round: who took it, round wins per player, tanks destroyed. A plays the next round, or a
 //! rematch with the same setup once the match is decided; B goes back to the title.
 
@@ -19,11 +19,13 @@ pub fn plugin(app: &mut App) {
         .add_systems(Update, input.run_if(in_state(Screen::VersusResults)));
 }
 
-/// The setup under the cursor, kept between matches: the row (MAP, NPC ARMY, ROUNDS) and each row's choice
-/// (map 0 = RANDOM, else 1-based; indexes into `ARMY_BUDGETS` / `MATCH_ROUNDS`).
+/// The setup under the cursor, kept between matches: the row (SIZE, MAP, NPC ARMY, ROUNDS) and each row's choice
+/// (LARGE or NORMAL; map 0 = RANDOM, else 1-based among that size's maps; indexes into `ARMY_BUDGETS` /
+/// `MATCH_ROUNDS`).
 #[derive(Resource, Clone, Copy, PartialEq, Debug)]
 struct Setup {
     row: usize,
+    large: bool,
     map: usize,
     army: usize,
     rounds: usize,
@@ -31,25 +33,36 @@ struct Setup {
 
 impl Default for Setup {
     fn default() -> Self {
-        Setup { row: 0, map: 0, army: 2, rounds: 1 }
+        // LARGE first (ADR 0023, owner: on NORMAL the first rush decided the round).
+        Setup { row: 0, large: true, map: 0, army: 2, rounds: 1 }
     }
 }
+
+/// Rows of the setup, top to bottom.
+const ROWS: usize = 4;
 
 pub(super) fn reset(world: &mut World) {
     world.insert_resource(Setup::default());
 }
 
 impl Setup {
-    /// Up/down picks a row, left/right changes its choice; everything stops at its ends. True if anything moved.
-    fn step(&mut self, dir: Dir, maps: usize) -> bool {
+    /// Up/down picks a row, left/right changes its choice; everything stops at its ends. A new size starts on RANDOM
+    /// (map numbers are per size). `maps`: how many maps each size has, NORMAL then LARGE. True if anything moved.
+    fn step(&mut self, dir: Dir, maps: [usize; 2]) -> bool {
         let before = *self;
         match dir {
             Dir::Up => self.row = self.row.saturating_sub(1),
-            Dir::Down => self.row = (self.row + 1).min(2),
+            Dir::Down => self.row = (self.row + 1).min(ROWS - 1),
+            Dir::Left | Dir::Right if self.row == 0 => {
+                self.large = dir == Dir::Right;
+                if self.large != before.large {
+                    self.map = 0;
+                }
+            }
             Dir::Left | Dir::Right => {
                 let (v, last) = match self.row {
-                    0 => (&mut self.map, maps),
-                    1 => (&mut self.army, ARMY_BUDGETS.len() - 1),
+                    1 => (&mut self.map, maps[self.large as usize]),
+                    2 => (&mut self.army, ARMY_BUDGETS.len() - 1),
                     _ => (&mut self.rounds, MATCH_ROUNDS.len() - 1),
                 };
                 *v = if dir == Dir::Left { v.saturating_sub(1) } else { (*v + 1).min(last) };
@@ -60,9 +73,11 @@ impl Setup {
 
     fn line(&self, row: usize) -> String {
         let s = match row {
-            0 if self.map == 0 => "MAP   RANDOM".into(),
-            0 => format!("MAP   {}", self.map),
-            1 => match ARMY_BUDGETS[self.army] {
+            0 if self.large => "SIZE   LARGE".into(),
+            0 => "SIZE   NORMAL".into(),
+            1 if self.map == 0 => "MAP   RANDOM".into(),
+            1 => format!("MAP   {}", self.map),
+            2 => match ARMY_BUDGETS[self.army] {
                 0 => "NPC ARMY   OFF".into(),
                 n => format!("NPC ARMY   {n} POINTS"),
             },
@@ -75,52 +90,68 @@ impl Setup {
     }
 }
 
+/// A map tile: its size (LARGE?) and number (0 = RANDOM).
 #[derive(Component)]
-struct MapTile(usize);
+struct MapTile(bool, usize);
+
+/// The tile grid of one size (LARGE?); only the chosen size's shows.
+#[derive(Component)]
+struct MapGrid(bool);
+
+fn map_counts() -> [usize; 2] {
+    [false, true].map(crate::versus_map::count)
+}
 
 fn spawn_setup(mut commands: Commands, gfx: Res<Gfx>, setup: Res<Setup>, mut heads: Headings) {
     commands.spawn((screen_root(), DespawnOnExit(Screen::VersusSetup))).with_children(|root| {
         root.spawn(heads.node("VERSUS", Block::Steel, 7.0));
         root.spawn(Node { height: vh(1), ..default() });
-        root.spawn((text(setup.line(0), 3.6, INK), MenuLine(0)));
-        root.spawn(Node {
-            display: Display::Grid,
-            grid_template_columns: RepeatedGridTrack::auto(9),
-            column_gap: vh(1.2),
-            row_gap: vh(1.2),
-            ..default()
-        })
-        .with_children(|row| {
-            for i in 0..=crate::versus_map::count() {
-                row.spawn((
-                    Node {
-                        width: vh(10),
-                        height: vh(10),
-                        border: UiRect::all(vh(0.5)),
-                        border_radius: BorderRadius::all(vh(1.2)),
-                        align_items: AlignItems::Center,
-                        justify_content: JustifyContent::Center,
-                        ..default()
-                    },
-                    BorderColor::all(DIM),
-                    BackgroundColor(Color::srgb(0.06, 0.065, 0.08)),
-                    Outline::new(vh(0.5), vh(0.5), Color::NONE),
-                    MapTile(i),
-                ))
-                .with_children(|tile| {
-                    if i == 0 {
-                        tile.spawn(text("?", 6.0, GOLD));
-                    } else {
-                        tile.spawn((
-                            ImageNode::new(gfx.versus_maps[i - 1].clone()),
-                            Node { width: percent(100), height: percent(100), border_radius: BorderRadius::all(vh(0.7)), ..default() },
-                        ));
-                    }
-                });
-            }
-        });
+        for row in 0..2 {
+            root.spawn((text(setup.line(row), 3.6, INK), MenuLine(row)));
+        }
+        for large in [false, true] {
+            root.spawn((
+                Node {
+                    display: if large == setup.large { Display::Grid } else { Display::None },
+                    grid_template_columns: RepeatedGridTrack::auto(9),
+                    column_gap: vh(1.2),
+                    row_gap: vh(1.2),
+                    ..default()
+                },
+                MapGrid(large),
+            ))
+            .with_children(|row| {
+                for i in 0..=crate::versus_map::count(large) {
+                    row.spawn((
+                        Node {
+                            width: vh(10),
+                            height: vh(10),
+                            border: UiRect::all(vh(0.5)),
+                            border_radius: BorderRadius::all(vh(1.2)),
+                            align_items: AlignItems::Center,
+                            justify_content: JustifyContent::Center,
+                            ..default()
+                        },
+                        BorderColor::all(DIM),
+                        BackgroundColor(Color::srgb(0.06, 0.065, 0.08)),
+                        Outline::new(vh(0.5), vh(0.5), Color::NONE),
+                        MapTile(large, i),
+                    ))
+                    .with_children(|tile| {
+                        if i == 0 {
+                            tile.spawn(text("?", 6.0, GOLD));
+                        } else {
+                            tile.spawn((
+                                ImageNode::new(gfx.versus_maps[large as usize][i - 1].clone()),
+                                Node { width: percent(100), height: percent(100), border_radius: BorderRadius::all(vh(0.7)), ..default() },
+                            ));
+                        }
+                    });
+                }
+            });
+        }
         root.spawn(Node { height: vh(1), ..default() });
-        for row in 1..3 {
+        for row in 2..ROWS {
             root.spawn((text(setup.line(row), 3.6, INK), MenuLine(row)));
         }
         root.spawn(Node { height: vh(2), ..default() });
@@ -136,14 +167,14 @@ fn setup_input(
     mut sfx: MessageWriter<Sfx>,
 ) {
     let nav = devices.menu();
-    if nav.nav.is_some_and(|d| setup.step(d, crate::versus_map::count())) {
+    if nav.nav.is_some_and(|d| setup.step(d, map_counts())) {
         sfx.write(Sfx::MenuMove);
     }
     if nav.back {
         next.set(Screen::Play);
     } else if nav.confirm || nav.start {
         let budget = ARMY_BUDGETS[setup.army];
-        commands.insert_resource(Match::new(setup.map, budget, MATCH_ROUNDS[setup.rounds]));
+        commands.insert_resource(Match { large: setup.large, ..Match::new(setup.map, budget, MATCH_ROUNDS[setup.rounds]) });
         sfx.write(Sfx::MenuPick);
         next.set(if budget > 0 { Screen::Draft } else { Screen::Stage });
     }
@@ -154,16 +185,23 @@ fn setup_refresh(
     setup: Res<Setup>,
     mut lines: Query<(&MenuLine, &mut Text, &mut TextColor)>,
     mut tiles: Query<(&MapTile, &mut BorderColor, &mut Outline)>,
+    mut grids: Query<(&MapGrid, &mut Node)>,
 ) {
+    for (grid, mut node) in &mut grids {
+        let want = if grid.0 == setup.large { Display::Grid } else { Display::None };
+        if node.display != want {
+            node.display = want;
+        }
+    }
     let pulse = 0.75 + 0.25 * (time.elapsed_secs() * 5.0).sin();
     for (line, mut t, mut color) in &mut lines {
         set_text(&mut t, setup.line(line.0));
         color.0 = if line.0 == setup.row { INK } else { DIM };
     }
     for (tile, mut border, mut outline) in &mut tiles {
-        let chosen = tile.0 == setup.map;
+        let chosen = tile.1 == setup.map && tile.0 == setup.large;
         *border = BorderColor::all(if chosen { GOLD } else { DIM });
-        outline.color = if chosen && setup.row == 0 { Color::WHITE.with_alpha(pulse) } else { Color::NONE };
+        outline.color = if chosen && setup.row == 1 { Color::WHITE.with_alpha(pulse) } else { Color::NONE };
     }
 }
 
@@ -252,23 +290,35 @@ mod tests {
 
     #[test]
     fn setup_rows_stop_at_their_ends() {
+        let maps = [3, 5];
         let mut s = Setup::default();
-        assert!(!s.step(Dir::Left, 3), "RANDOM is the first map");
-        assert!(!s.step(Dir::Up, 3));
-        for _ in 0..5 {
-            s.step(Dir::Right, 3);
+        assert_eq!(s.line(0), "> SIZE   LARGE <", "LARGE first");
+        assert!(!s.step(Dir::Up, maps));
+        assert!(!s.step(Dir::Right, maps));
+        s.step(Dir::Down, maps);
+        assert!(!s.step(Dir::Left, maps), "RANDOM is the first map");
+        for _ in 0..7 {
+            s.step(Dir::Right, maps);
+        }
+        assert_eq!(s.map, 5, "LARGE has its own maps");
+        assert_eq!(s.line(1), "> MAP   5 <");
+        s.step(Dir::Up, maps);
+        assert!(s.step(Dir::Left, maps));
+        assert_eq!((s.large, s.map), (false, 0), "a new size starts on RANDOM");
+        s.step(Dir::Down, maps);
+        for _ in 0..7 {
+            s.step(Dir::Right, maps);
         }
         assert_eq!(s.map, 3);
-        assert_eq!(s.line(0), "> MAP   3 <");
-        s.step(Dir::Down, 3);
-        s.step(Dir::Left, 3);
-        s.step(Dir::Left, 3);
-        s.step(Dir::Left, 3);
-        assert_eq!((s.army, s.line(1).as_str()), (0, "> NPC ARMY   OFF <"));
-        s.step(Dir::Down, 3);
-        assert!(!s.step(Dir::Down, 3));
-        s.step(Dir::Right, 3);
-        assert!(!s.step(Dir::Right, 3));
-        assert_eq!(s.line(2), "> ROUNDS   BEST OF 5 <");
+        s.step(Dir::Down, maps);
+        for _ in 0..3 {
+            s.step(Dir::Left, maps);
+        }
+        assert_eq!((s.army, s.line(2).as_str()), (0, "> NPC ARMY   OFF <"));
+        s.step(Dir::Down, maps);
+        assert!(!s.step(Dir::Down, maps));
+        s.step(Dir::Right, maps);
+        assert!(!s.step(Dir::Right, maps));
+        assert_eq!(s.line(3), "> ROUNDS   BEST OF 5 <");
     }
 }
