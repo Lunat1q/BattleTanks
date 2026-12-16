@@ -99,7 +99,7 @@ pub fn fly_bullets(
                 break;
             }
             if let Some(&(side, at)) = bases.iter().find(|(_, at)| overlaps(r, rect_at(*at, TILE))) {
-                if run.base_alive[side] && hurts_base(b.team, side, versus) && !super::director::god() {
+                if run.base_alive[side] && hurts_base(b.team, side, versus) {
                     if let Team::Player(p) = b.team {
                         feats.write(Feat::OwnBase { slot: p });
                     }
@@ -190,7 +190,7 @@ pub fn resolve_hits(
             continue;
         }
         let Ok((tank, tf, enemy, shield, stunned, armour)) = tanks.get_mut(hit.target) else { continue };
-        let shielded = shield || armour || (matches!(tank.team, Team::Player(_)) && super::director::god() && !versus);
+        let shielded = shield || armour;
         let pos = tf.translation.xy();
         match (tank.team, hit.by, enemy) {
             (Team::Enemy, Team::Player(p), Some(mut enemy)) => {

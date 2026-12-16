@@ -136,7 +136,9 @@ fn banner(
     let Some(run) = run else { return };
     let Ok((mut shown, mut img)) = q.single_mut() else { return };
     let Ok((mut vis, parent)) = plate.single_mut() else { return };
-    let (s, m) = banner_head(run.phase, &session, &duel);
+    // Trailer staging (`BT_NO_CLEAR`): a boss kill mid-trailer without the CLEAR banner over it.
+    let phase = if run.phase == Phase::Won && std::env::var_os("BT_NO_CLEAR").is_some() { Phase::Play } else { run.phase };
+    let (s, m) = banner_head(phase, &session, &duel);
     if shown.0 != s {
         if !s.is_empty() {
             img.image = heads.image(&s, m);
@@ -150,7 +152,7 @@ fn banner(
         set_text(&mut t, name);
     }
     // Dark enough that a brick heading reads over a brick field.
-    let back = match run.phase {
+    let back = match phase {
         Phase::Intro => 0.85,
         Phase::Play => 0.0,
         _ => 0.55,

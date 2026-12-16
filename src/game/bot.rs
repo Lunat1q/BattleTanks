@@ -16,11 +16,14 @@ use crate::terrain::{Terrain, Tile};
 /// Seconds a target must stay lined up before the bot fires (a human-ish reaction).
 const REACTION: f32 = 0.25;
 /// How far off a shell's line (units) a target may be and still be hit: half a tank.
-const SLACK: f32 = 6.0;
+pub(crate) const SLACK: f32 = 6.0;
 /// The bot looks for shots this far.
 const SIGHT: f32 = 220.0;
 /// Seconds between re-planning the path.
 const REPLAN: f32 = 0.5;
+/// Seconds a new heading is kept before the path may turn the tank again (the path flickers at cell edges, which
+/// made the tank spin).
+const HOLD: f32 = 0.2;
 
 pub fn plugin(app: &mut App) {
     if std::env::var("BT_BOT").is_ok() {
@@ -50,14 +53,41 @@ pub(crate) struct Brain {
     last: Vec2,
     still: f32,
     dodge: Option<(Dir, f32)>,
+    /// The path's heading, kept `HOLD` at least.
+    turn: Hold,
 }
 
-/// The way to face from `from` so a shell hits `target` (within `SLACK` of its line), if any.
-pub fn in_line(from: Vec2, target: Vec2) -> Option<Dir> {
+/// A heading kept a while before the next turn: inputs that flip every frame (a path at a cell edge, a dodge that
+/// faces a shell, then steps aside) otherwise spin the tank on the spot.
+#[derive(Default)]
+pub(crate) struct Hold {
+    held: Option<Dir>,
+    kept: f32,
+}
+
+impl Hold {
+    /// `want`, unless the last heading is younger than `secs`.
+    pub(crate) fn keep(&mut self, want: Dir, dt: f32, secs: f32) -> Dir {
+        self.kept += dt;
+        match self.held {
+            Some(h) if h != want && self.kept < secs => h,
+            Some(h) if h == want => h,
+            _ => {
+                self.held = Some(want);
+                self.kept = 0.0;
+                want
+            }
+        }
+    }
+}
+
+/// The way to face from `from` so a shell hits `target` (within `slack` of its line: `SLACK` for a tank, more for a
+/// big one), if any.
+pub fn in_line(from: Vec2, target: Vec2, slack: f32) -> Option<Dir> {
     let d = target - from;
-    if d.x.abs() <= SLACK {
+    if d.x.abs() <= slack {
         Some(if d.y > 0.0 { Dir::Up } else { Dir::Down })
-    } else if d.y.abs() <= SLACK {
+    } else if d.y.abs() <= slack {
         Some(if d.x > 0.0 { Dir::Right } else { Dir::Left })
     } else {
         None
@@ -80,11 +110,12 @@ pub fn cell_of(pos: Vec2) -> (usize, usize) {
 }
 
 /// The way to the neighbouring cell nearest the goal on `plan` (`w` cells wide), if `cell` is on it and not there yet.
-pub fn next_step(plan: &[Option<u32>], w: usize, cell: (usize, usize)) -> Option<Dir> {
+/// Of equally near ones, `ahead` (the way it faces) wins, so it drives straight runs instead of a staircase.
+pub fn next_step(plan: &[Option<u32>], w: usize, cell: (usize, usize), ahead: Option<Dir>) -> Option<Dir> {
     let at = |(x, y): (usize, usize)| if x < w { plan.get(y * w + x).copied().flatten() } else { None };
     let here = at(cell)?;
     let (x, y) = cell;
-    neighbours(x, y).filter_map(|n| at(n).filter(|&d| d < here).map(|d| (d, n))).min_by_key(|&(d, _)| d).map(|(_, (nx, ny))| {
+    let way = |(nx, ny): (usize, usize)| {
         if nx > x {
             Dir::Right
         } else if nx < x {
@@ -94,7 +125,11 @@ pub fn next_step(plan: &[Option<u32>], w: usize, cell: (usize, usize)) -> Option
         } else {
             Dir::Down
         }
-    })
+    };
+    neighbours(x, y)
+        .filter_map(|n| at(n).filter(|&d| d < here).map(|d| (d, way(n))))
+        .min_by_key(|&(d, dir)| (d, Some(dir) != ahead))
+        .map(|(_, dir)| dir)
 }
 
 /// `goal`, or the nearest cell round it a tank fits in (the goal may sit in steel or a ring), as a plan's target.
@@ -154,16 +189,16 @@ pub(crate) fn drive(
     let [mine, theirs] = [p, 1 - p].map(|s| super::versus::bases(field)[s]);
     let open = super::versus::grace_ring(run.clock).is_none();
     let foe = tanks.iter().find(|(_, t)| t.team == Team::Player(1 - p)).map(|(tf, _)| tf.translation.xy());
-    let mut targets: Vec<Vec2> = tanks
+    let mut targets: Vec<(Vec2, f32)> = tanks
         .iter()
         .filter(|(_, t)| t.team.side() == Some(1 - p))
-        .map(|(tf, _)| tf.translation.xy())
-        .filter(|t| t.distance(pos) < SIGHT)
+        .map(|(tf, _)| (tf.translation.xy(), SLACK))
+        .filter(|t| t.0.distance(pos) < SIGHT)
         .collect();
     if open && run.base_alive[1 - p] {
-        targets.push(theirs);
+        targets.push((theirs, SLACK));
     }
-    targets.sort_by(|a, b| a.distance(pos).total_cmp(&b.distance(pos)));
+    targets.sort_by(|a, b| a.0.distance(pos).total_cmp(&b.0.distance(pos)));
     // Where to go: the other player if they threaten its base or come close, else the other base; while the bases
     // can't be hurt, a spot two thirds of the way there, to wait for them to open.
     let goal = match foe {
@@ -175,20 +210,26 @@ pub(crate) fn drive(
     steer(brain, dt, (pos, facing, size), &targets, goal, ter, |d| !super::enemy::into_own_fort(pos, d, p, field))
 }
 
-/// One tank's input towards `goal`: shoot the nearest of `targets` that lines up with no steel between (after
+/// One tank's input towards `goal`: shoot the nearest of `targets` (centre, slack) that lines up with no steel between (after
 /// `REACTION`), else follow a tank-sized path (bricks shot away), sidestepping when stuck. `safe` vetoes firing a way
 /// (its own base). Shared by the VERSUS bot and the trailer pilot (`game::director`).
 pub(crate) fn steer(
     brain: &mut Brain,
     dt: f32,
     (pos, facing, size): (Vec2, Dir, f32),
-    targets: &[Vec2],
+    targets: &[(Vec2, f32)],
     goal: Vec2,
     ter: &Terrain,
     safe: impl Fn(Dir) -> bool,
 ) -> Intent {
     let mut it = Intent::default();
-    let shot = targets.iter().filter_map(|&t| in_line(pos, t).filter(|&d| clear_shot(ter, pos, t) && safe(d))).next();
+    // Keep shooting the way it faces while something there lines up (a little further off, so a target drifting
+    // along its edge doesn't swing it to and fro), else turn to the nearest that lines up.
+    let ok = |d: Dir| safe(d);
+    let line = |extra: f32| {
+        targets.iter().filter_map(move |&(t, slack)| in_line(pos, t, slack + extra).filter(|&d| clear_shot(ter, pos, t) && ok(d)))
+    };
+    let shot = line(3.0).find(|&d| d == facing).or_else(|| line(0.0).next());
     if let Some(d) = shot {
         brain.aim += dt;
         it.dir = Some(d);
@@ -212,10 +253,10 @@ pub(crate) fn steer(
         it.dir = Some(d);
         return it;
     }
-    let step = next_step(&brain.plan, ter.cols() / 2, cell_of(pos));
-    // Near the goal: close the last units straight (a shot lines up only within `SLACK`), then wait.
+    let step = next_step(&brain.plan, ter.cols() / 2, cell_of(pos), Some(facing));
+    // Near the goal: close the last units straight until a shot would line up (`SLACK`), then wait.
     let off = goal - pos;
-    if step.is_none() && pos.distance(goal) < 2.0 * CELL && off.abs().max_element() <= 2.0 {
+    if step.is_none() && pos.distance(goal) < 2.0 * CELL && off.abs().max_element() < SLACK - 1.0 {
         return it;
     }
     let want = step.unwrap_or_else(|| {
@@ -228,6 +269,7 @@ pub(crate) fn steer(
             Dir::Down
         }
     });
+    let want = brain.turn.keep(want, dt, HOLD);
     if brain.still > 0.6 {
         brain.still = 0.0;
         let side = if want.is_vertical() { [Dir::Left, Dir::Right] } else { [Dir::Up, Dir::Down] };
@@ -248,9 +290,9 @@ mod tests {
     #[test]
     fn lines_up_only_within_half_a_tank() {
         let at = Vec2::new(100.0, 100.0);
-        assert_eq!(in_line(at, Vec2::new(105.0, 300.0)), Some(Dir::Up));
-        assert_eq!(in_line(at, Vec2::new(20.0, 96.0)), Some(Dir::Left));
-        assert_eq!(in_line(at, Vec2::new(110.0, 20.0)), None);
+        assert_eq!(in_line(at, Vec2::new(105.0, 300.0), SLACK), Some(Dir::Up));
+        assert_eq!(in_line(at, Vec2::new(20.0, 96.0), SLACK), Some(Dir::Left));
+        assert_eq!(in_line(at, Vec2::new(110.0, 20.0), SLACK), None);
     }
 
     #[test]
@@ -265,6 +307,15 @@ mod tests {
     }
 
     #[test]
+    fn a_new_heading_is_kept_a_moment() {
+        let mut turn = Hold::default();
+        assert_eq!(turn.keep(Dir::Up, 0.016, HOLD), Dir::Up);
+        assert_eq!(turn.keep(Dir::Left, 0.016, HOLD), Dir::Up, "the path flickered");
+        assert_eq!(turn.keep(Dir::Left, HOLD, HOLD), Dir::Left, "held long enough");
+        assert_eq!(turn.keep(Dir::Left, 0.016, HOLD), Dir::Left);
+    }
+
+    #[test]
     fn follows_the_plan_downhill() {
         let ter = crate::versus_map::load(1, true);
         let goal = cell_of(crate::game::versus::bases(ter.width())[0]);
@@ -272,14 +323,25 @@ mod tests {
         let w = ter.cols() / 2;
         // Walk the plan from player 2's spawn: every step gets nearer, and it gets there.
         let mut cell = cell_of(crate::game::versus::spawns(ter.width())[1].0);
-        let mut moves = 0;
-        while let Some(d) = next_step(&plan, w, cell) {
+        let (mut moves, mut turns, mut last) = (0, 0, None);
+        while let Some(d) = next_step(&plan, w, cell, last) {
             let v = d.vec();
             cell = ((cell.0 as f32 + v.x) as usize, (cell.1 as f32 + v.y) as usize);
             moves += 1;
+            turns += (last.is_some_and(|l| l != d)) as usize;
+            last = Some(d);
             assert!(moves < w * w, "goes round in circles");
         }
         assert_eq!(plan[cell.1 * w + cell.0], Some(0), "ends on the goal");
         assert!(moves > w / 2, "a real drive across the field");
+        assert!(turns * 4 < moves, "straight runs, not a staircase: {turns} turns in {moves} steps");
+    }
+
+    #[test]
+    fn of_equal_steps_keeps_going_the_way_it_faces() {
+        // Open 3 x 3 plan, goal top-right: from the bottom-left both Up and Right are a step nearer.
+        let plan: Vec<Option<u32>> = (0..9).map(|i| Some((2 - i % 3) + (2 - i / 3))).collect();
+        assert_eq!(next_step(&plan, 3, (0, 0), Some(Dir::Up)), Some(Dir::Up));
+        assert_eq!(next_step(&plan, 3, (0, 0), Some(Dir::Right)), Some(Dir::Right));
     }
 }

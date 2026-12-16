@@ -8,6 +8,7 @@ use crate::game::Sfx;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use bevy::time::TimeUpdateStrategy;
+use bevy::window::{Monitor, PrimaryMonitor, PrimaryWindow, WindowPosition};
 use std::collections::BTreeMap;
 use std::io::Write;
 use std::sync::mpsc::{Sender, channel};
@@ -41,7 +42,8 @@ pub fn plugin(app: &mut App) {
     let writer = std::thread::spawn(move || write_video(rx, &out));
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Rec { dir, frames: (secs * 60.0) as u32, frame: 0, tx, writer: Some(writer), log: String::new() })
-        .add_systems(Last, capture);
+        .add_systems(Update, place)
+        .add_systems(Last, capture.run_if(|w: Query<&Window, With<PrimaryWindow>>| w.iter().any(|w| w.visible)));
 }
 
 /// Frames arrive out of order: hold them until their turn, then feed ffmpeg's raw input.
@@ -54,12 +56,12 @@ fn write_video(rx: std::sync::mpsc::Receiver<Frame>, out: &str) {
             let size = format!("{w}x{h}");
             let args = ["-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", &size, "-r", "60", "-i", "-"];
             let enc = ["-c:v", "libx264", "-preset", "medium", "-crf", "14", "-pix_fmt", "yuv420p", out];
-            std::process::Command::new("ffmpeg")
-                .args(args)
-                .args(enc)
-                .stdin(std::process::Stdio::piped())
-                .spawn()
-                .expect("BT_REC needs ffmpeg on PATH")
+            let mut cmd = std::process::Command::new("ffmpeg");
+            cmd.args(args).args(enc).stdin(std::process::Stdio::piped());
+            // No console window of its own: one popping up took the focus from the owner's fullscreen game.
+            #[cfg(windows)]
+            std::os::windows::process::CommandExt::creation_flags(&mut cmd, 0x0800_0000); // CREATE_NO_WINDOW
+            cmd.spawn().expect("BT_REC needs ffmpeg on PATH")
         });
         _ = child.stdin.as_mut().unwrap().write_all(bytes);
     };
@@ -78,6 +80,20 @@ fn write_video(rx: std::sync::mpsc::Receiver<Frame>, out: &str) {
         drop(child.stdin.take());
         _ = child.wait();
     }
+}
+
+/// Shows the hidden window centred on a monitor other than the primary one (the primary if there is no other), once
+/// the monitors are known. (`MonitorSelection::Index` at creation found none yet.)
+fn place(mut windows: Query<&mut Window, With<PrimaryWindow>>, monitors: Query<(&Monitor, Has<PrimaryMonitor>)>) {
+    let Ok(mut w) = windows.single_mut() else { return };
+    if w.visible {
+        return;
+    }
+    let Some((m, _)) = monitors.iter().min_by_key(|(_, primary)| *primary) else { return };
+    let size = IVec2::new(w.physical_width() as i32, w.physical_height() as i32);
+    let room = IVec2::new(m.physical_width as i32, m.physical_height as i32);
+    w.position = WindowPosition::At(m.physical_position + (room - size).max(IVec2::ZERO) / 2);
+    w.visible = true;
 }
 
 fn capture(mut commands: Commands, mut rec: ResMut<Rec>, mut sfx: MessageReader<Sfx>, mut exit: MessageWriter<AppExit>) {

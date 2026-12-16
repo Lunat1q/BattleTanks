@@ -69,7 +69,8 @@ src/
     bot.rs            # BT_BOT=1: CPU opponent in player 2's slot (Device::Bot): seats on the title, readies in the draft,
                       # makes VERSUS input in PreUpdate (in_line / clear_shot / next_step pure; path = levels::steps) (ADR 0023);
                       # steer (shoot what lines up, else path to a goal) shared with director
-    director.rs       # trailer staging (dev only): BT_PILOT autopilot for the keyboard players (pilot_goal pure), BT_GOD,
+    director.rs       # trailer staging (dev only): BT_PILOT autopilot for the keyboard players (pilot_goal, guard, duel pure),
+                      # fair_fire (no point-blank enemy shots at a pilot), BT_BOSS_MID, BT_NO_CLEAR,
                       # BT_LEVEL, BT_BOSS_HP, BT_GRENADE, BT_VIEW_START
     stage.rs          # OnEnter build (classic or city), spawn_enemy, respawn point, timers, borrow a tank, win/lose, pause (+ app in background), pad loss
     city.rs           # City Run: scroll the View, wake placed enemies, reinforcements (only on Reach cells), turret->gate, reveal secrets, cull

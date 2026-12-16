@@ -127,6 +127,11 @@ pub fn run_with(platform: Platform, extra: impl FnOnce(&mut App)) {
         primary_window: Some(Window {
             title: "Battle Tanks".into(),
             mode: if rec { bevy::window::WindowMode::Windowed } else { settings.window_mode() },
+            // A recording runs beside whatever the owner has open (a fullscreen game minimises when another window
+            // turns up on its monitor): it opens hidden and unfocused, and `rec` shows it on a second monitor.
+            focused: !rec,
+            visible: !rec,
+            window_level: if rec { bevy::window::WindowLevel::AlwaysOnBottom } else { default() },
             resolution,
             present_mode: settings.present_mode(),
             ..default()
