@@ -70,6 +70,11 @@ pub fn block_size(words: &[(&str, Block)]) -> Vec2 {
 
 /// `words` built from their blocks at `k` px per unit, with a drop shadow, transparent around the letters.
 pub fn block_text(words: &[(&str, Block)], k: f32) -> Image {
+    block_canvas(words, k).into_image()
+}
+
+/// `block_text` as a canvas (the promo writer saves it as a PNG).
+pub fn block_canvas(words: &[(&str, Block)], k: f32) -> Canvas {
     let (cols, grid) = cells(words);
     let Vec2 { x: w, y: h } = block_size(words);
     let mut c = Canvas::new(w, h, k);
@@ -86,7 +91,7 @@ pub fn block_text(words: &[(&str, Block)], k: f32) -> Image {
             None => [0.0; 4],
         }
     });
-    c.into_image()
+    c
 }
 
 /// The title logo: "BATTLE" in brick, "TANKS" in steel.

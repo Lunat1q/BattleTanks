@@ -21,6 +21,8 @@ non-Steam game, played with **controllers**. Two players on one keyboard also wo
 | Achievement badge sheet (look at it) | `BT_BADGE_SHEET=<scratch>/badges.png cargo test badge_sheet -- --ignored` |
 | Regenerate app icon | `cargo test write_icon_file -- --ignored` → `assets/icon.ico` + `icon.png` (commit both) |
 | Smoke run + screenshot | `BT_SHOT=<scratch>/shot.png BT_STAGE=2 BT_SHOT_AT=8 ./target/debug/battle_tanks.exe --windowed` |
+| Trailer scene (video) | `BT_REC=<scratch>/scene BT_REC_SECS=30 BT_PILOT=1 BT_GOD=1 BT_BOSS=10 ./target/debug/battle_tanks.exe --windowed` → `video.mp4` (1080p60, needs `ffmpeg` on PATH) + `sfx.txt` / `sfx/*.wav` for the sound; any smoke scene switch works (`game/director.rs` lists the staging ones) |
+| Trailer text cards | `BT_CARDS="steel:TIRED OF;gold:CAN YOU+brick:BEAT IT?" BT_CARD_DIR=<scratch> cargo test --lib write_promo_cards -- --ignored` → block-letter PNGs |
 | LAN smoke (two copies) | run twice at once: `BT_LAN=host` / `BT_LAN=join`, both with `BT_LAN_BOT=1 BT_LAN_SECS=60 BT_MUTE=1 ... --windowed` (`BT_LAN_VERSUS=1` on both: the bots pick VERSUS); compare their `lan: tick <t> hash <h>` log lines (`BT_DESYNC=<tick>` on the joiner tests the resync) |
 
 - First build compiles Bevy (~3 min). If cargo says a `bevy_*` version "doesn't exist", the local index is stale:

@@ -233,7 +233,7 @@ struct Music {
 pub fn plugin(app: &mut App) {
     // Same mute rule as the sound effects (smoke runs, `BT_MUTE=1`); the bunker still needs its pick.
     app.init_resource::<Jukebox>();
-    if std::env::var_os("BT_SHOT").is_some() || std::env::var_os("BT_MUTE").is_some() {
+    if ["BT_SHOT", "BT_MUTE", "BT_REC"].iter().any(|k| std::env::var_os(k).is_some()) {
         return;
     }
     app.add_systems(Startup, load).add_systems(PostUpdate, (switch, mix).chain());

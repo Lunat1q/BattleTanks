@@ -6,6 +6,7 @@ pub mod bot;
 pub mod city;
 pub mod cloud;
 pub mod combat;
+pub mod director;
 pub mod drill;
 pub mod enemy;
 pub mod powerup;
@@ -533,5 +534,5 @@ pub fn plugin(app: &mut App) {
                 .chain()
                 .in_set(Sim),
         )
-        .add_plugins((stage::plugin, city::plugin, progress::plugin, drill::plugin, bot::plugin));
+        .add_plugins((stage::plugin, city::plugin, progress::plugin, drill::plugin, bot::plugin, director::plugin));
 }

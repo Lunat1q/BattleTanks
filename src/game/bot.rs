@@ -39,7 +39,7 @@ fn seat(mut session: ResMut<Session>, net: Res<crate::net::Net>) {
 }
 
 #[derive(Default)]
-struct Brain {
+pub(crate) struct Brain {
     /// Seconds the current shot has been lined up.
     aim: f32,
     /// The path's goal cell and the steps to it from every cell (`levels::steps`).
@@ -137,7 +137,7 @@ fn think(
     devices.0.push((Device::Bot, it));
 }
 
-fn drive(
+pub(crate) fn drive(
     brain: &mut Brain,
     dt: f32,
     p: usize,
@@ -145,11 +145,10 @@ fn drive(
     ter: &Terrain,
     tanks: &Query<(&Transform, &Tank), Without<Spawning>>,
 ) -> Intent {
-    let mut it = Intent::default();
     let Some((pos, facing, size)) =
         tanks.iter().find(|(_, t)| t.team == Team::Player(p)).map(|(tf, t)| (tf.translation.xy(), t.dir, t.size))
     else {
-        return it;
+        return Intent::default();
     };
     let field = ter.width();
     let [mine, theirs] = [p, 1 - p].map(|s| super::versus::bases(field)[s]);
@@ -165,18 +164,6 @@ fn drive(
         targets.push(theirs);
     }
     targets.sort_by(|a, b| a.distance(pos).total_cmp(&b.distance(pos)));
-    let shot = targets
-        .iter()
-        .filter_map(|&t| in_line(pos, t).filter(|&d| clear_shot(ter, pos, t) && !super::enemy::into_own_fort(pos, d, p, field)))
-        .next();
-    if let Some(d) = shot {
-        brain.aim += dt;
-        it.dir = Some(d);
-        it.fire = brain.aim >= REACTION && facing == d;
-        return it;
-    }
-    brain.aim = 0.0;
-
     // Where to go: the other player if they threaten its base or come close, else the other base; while the bases
     // can't be hurt, a spot two thirds of the way there, to wait for them to open.
     let goal = match foe {
@@ -185,6 +172,30 @@ fn drive(
         Some(f) if f.distance(pos) < 150.0 => f,
         _ => mine.lerp(theirs, 0.65),
     };
+    steer(brain, dt, (pos, facing, size), &targets, goal, ter, |d| !super::enemy::into_own_fort(pos, d, p, field))
+}
+
+/// One tank's input towards `goal`: shoot the nearest of `targets` that lines up with no steel between (after
+/// `REACTION`), else follow a tank-sized path (bricks shot away), sidestepping when stuck. `safe` vetoes firing a way
+/// (its own base). Shared by the VERSUS bot and the trailer pilot (`game::director`).
+pub(crate) fn steer(
+    brain: &mut Brain,
+    dt: f32,
+    (pos, facing, size): (Vec2, Dir, f32),
+    targets: &[Vec2],
+    goal: Vec2,
+    ter: &Terrain,
+    safe: impl Fn(Dir) -> bool,
+) -> Intent {
+    let mut it = Intent::default();
+    let shot = targets.iter().filter_map(|&t| in_line(pos, t).filter(|&d| clear_shot(ter, pos, t) && safe(d))).next();
+    if let Some(d) = shot {
+        brain.aim += dt;
+        it.dir = Some(d);
+        it.fire = brain.aim >= REACTION && facing == d;
+        return it;
+    }
+    brain.aim = 0.0;
     let goal_cell = cell_of(goal);
     brain.replan -= dt;
     if brain.goal != Some(goal_cell) && brain.replan <= 0.0 || brain.plan.is_empty() {
@@ -202,8 +213,10 @@ fn drive(
         return it;
     }
     let step = next_step(&brain.plan, ter.cols() / 2, cell_of(pos));
-    if step.is_none() && pos.distance(goal) < 2.0 * CELL {
-        return it; // there: wait
+    // Near the goal: close the last units straight (a shot lines up only within `SLACK`), then wait.
+    let off = goal - pos;
+    if step.is_none() && pos.distance(goal) < 2.0 * CELL && off.abs().max_element() <= 2.0 {
+        return it;
     }
     let want = step.unwrap_or_else(|| {
         let d = goal - pos;
@@ -224,7 +237,7 @@ fn drive(
     // Bricks ahead: shoot them away (never towards its own fort).
     let ahead = rect_at(pos + want.vec() * 4.0, size);
     let bricks = ter.blocks_tank(ahead) && ter.only(ahead, Tile::Brick);
-    it.fire = facing == want && bricks && !super::enemy::into_own_fort(pos, want, p, field);
+    it.fire = facing == want && bricks && safe(want);
     it
 }
 

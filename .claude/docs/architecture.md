@@ -51,8 +51,10 @@ src/
   audio.rs            # synthesises WAVs at startup; plays Sfx messages (deduped per frame); BT_SHOT/BT_MUTE mute
   music.rs            # one track at a time: pick(screen, mode, stage, boss up) -> pool, next() (opener by stage, then shuffled) [pure]; pauses with the game;
                       # NAMES (OST titles) + Jukebox (the bunker's pick overrides the pool, then plays on down the list)
-  dev.rs              # BT_SHOT smoke hook: auto-join, start stage, screenshot, log average fps, quit;
+  dev.rs              # BT_SHOT smoke hook: auto-join, start stage, screenshot, log average fps, quit (also drives BT_REC scenes);
                       # BT_LAN smoke: auto host/join, bot input, desync nudge, hash log
+  rec.rs              # BT_REC trailer recorder: fixed 1/60 s clock, a screenshot per frame piped in order to ffmpeg (video.mp4),
+                      # sound effects logged per frame (sfx.txt) + their WAVs, for mixing afterwards
   net/                # LAN co-op (ADR 0014)
     mod.rs            # Net resource (host/join/handshake), Driver schedule in Update's place, session start/finish
     lockstep.rs       # ticks: input exchange, fixed-dt step, hash checks, resync, round trip -> input delay, "waiting for" overlay
@@ -65,7 +67,10 @@ src/
     mod.rs            # Screen state, Mode, Session/Slot, StageRun, View (bottom + size: a LARGE VERSUS field shows whole),
                       # components, Fx/Sfx messages, Sim schedule
     bot.rs            # BT_BOT=1: CPU opponent in player 2's slot (Device::Bot): seats on the title, readies in the draft,
-                      # makes VERSUS input in PreUpdate (in_line / clear_shot / next_step pure; path = levels::steps) (ADR 0023)
+                      # makes VERSUS input in PreUpdate (in_line / clear_shot / next_step pure; path = levels::steps) (ADR 0023);
+                      # steer (shoot what lines up, else path to a goal) shared with director
+    director.rs       # trailer staging (dev only): BT_PILOT autopilot for the keyboard players (pilot_goal pure), BT_GOD,
+                      # BT_LEVEL, BT_BOSS_HP, BT_GRENADE, BT_VIEW_START
     stage.rs          # OnEnter build (classic or city), spawn_enemy, respawn point, timers, borrow a tank, win/lose, pause (+ app in background), pad loss
     city.rs           # City Run: scroll the View, wake placed enemies, reinforcements (only on Reach cells), turret->gate, reveal secrets, cull
     drill/            # BOOT CAMP (Mode::Drill)
@@ -114,7 +119,8 @@ src/
     badge_art.rs      # emblems per achievement (flags, shields, tanks drawn for badge size, flames, coins, pranks...)
     badge_city.rs     # City Run emblems: one per district (scarecrow, stall, bridge, church, ironworks, snowflake, anchor,
                       # locomotive, gatehouse, burning citadel) + the City Run extras
-    art_promo.rs      # title banner (pub: paint_banner, used by the Android wrapper); Steam capsules/hero/logo (test-only writer)
+    art_promo.rs      # title banner (pub: paint_banner, used by the Android wrapper); Steam capsules/hero/logo (test-only writer);
+                      # write_promo_cards: trailer text lines in block letters (BT_CARDS)
     boss.rs           # warnings for the boss's attacks: lit row + column while it charges (and until the echo), marked
                       # player lines, red square under an arriving sentry; boss / mini-boss HP bars (bar_width pure)
     fx.rs             # Fx messages -> particles, score pop-ups (Text2d), camera framing (zoomed out by View.size) + shake; achievement stars (Record.news grows

@@ -294,6 +294,11 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   fast blink for the last 5 s; stashes, secrets, BOOT CAMP items stay (owner; NES replaced the drop at the next carrier)
 - [ ] Owner: is 20 s right on the couch / in VERSUS LARGE (a long drive to a far drop)?
 
+### M30 — Trailer tooling (dev only)
+- [x] `BT_REC` recorder (fixed clock, every frame to ffmpeg, sound-effect log + WAVs), `BT_PILOT` autopilot
+  (`bot::steer` for any keyboard slot), staging switches (`BT_GOD`, `BT_LEVEL`, `BT_BOSS_HP`, `BT_GRENADE`,
+  `BT_VIEW_START`, `BT_SCREEN=joined2`, `BT_NO_KEYS`), block-letter trailer cards (`write_promo_cards`)
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

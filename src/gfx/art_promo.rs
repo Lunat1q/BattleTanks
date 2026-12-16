@@ -172,6 +172,35 @@ mod tests {
         assert_eq!((flipped[3], flipped[7]), (0, 255));
     }
 
+    /// Trailer text in block letters: `BT_CARDS="brick:TIRED OF;steel:ONE-TAP GAMES?;gold:CAN YOU+brick:BEAT IT?"`
+    /// writes one transparent PNG per `;` line (`+` joins words of other blocks) to `BT_CARD_DIR` as `<n>.png`, at
+    /// `BT_CARD_K` px per unit (default 3).
+    #[test]
+    #[ignore = "writes trailer text PNGs; needs BT_CARDS and BT_CARD_DIR"]
+    fn write_promo_cards() {
+        use super::super::art_title::{Block, block_canvas};
+        let (Ok(lines), Ok(dir)) = (std::env::var("BT_CARDS"), std::env::var("BT_CARD_DIR")) else { return };
+        let k = std::env::var("BT_CARD_K").ok().and_then(|v| v.parse().ok()).unwrap_or(3.0);
+        for (n, line) in lines.split(';').enumerate() {
+            let words: Vec<(&str, Block)> = line
+                .split('+')
+                .map(|seg| {
+                    let (m, text) = seg.split_once(':').unwrap_or(("brick", seg));
+                    let block = match m {
+                        "steel" => Block::Steel,
+                        "water" => Block::Water,
+                        "ice" => Block::Ice,
+                        "trees" => Block::Trees,
+                        "gold" => Block::Gold,
+                        _ => Block::Brick,
+                    };
+                    (text, block)
+                })
+                .collect();
+            save_png(&block_canvas(&words, k), &format!("{dir}/{n}.png"), false);
+        }
+    }
+
     #[test]
     #[ignore = "writes docs/steam/*.png; run when the art changes"]
     fn write_steam_art() {

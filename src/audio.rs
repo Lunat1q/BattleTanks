@@ -20,7 +20,7 @@ struct Ringing;
 
 pub fn plugin(app: &mut App) {
     // Silent for smoke runs (`BT_SHOT`) and on request (`BT_MUTE=1`), so testing doesn't blast the room.
-    if std::env::var_os("BT_SHOT").is_some() || std::env::var_os("BT_MUTE").is_some() {
+    if ["BT_SHOT", "BT_MUTE", "BT_REC"].iter().any(|k| std::env::var_os(k).is_some()) {
         return;
     }
     app.add_systems(Startup, build).add_systems(PostUpdate, (hush, play));
@@ -150,9 +150,14 @@ pub(crate) const ALL: [Sfx; 19] = [
 ];
 
 fn build(mut commands: Commands, mut sources: ResMut<Assets<AudioSource>>) {
-    let mut rng = Rng::new(42);
-    let map = ALL.iter().map(|&s| (s, sources.add(AudioSource { bytes: wav(&synth(&recipe(s), &mut rng)).into() }))).collect();
+    let map = sounds().into_iter().map(|(s, w)| (s, sources.add(AudioSource { bytes: w.into() }))).collect();
     commands.insert_resource(Sounds(map));
+}
+
+/// Every effect as a WAV (also written out by the trailer recorder, `rec`).
+pub fn sounds() -> Vec<(Sfx, Vec<u8>)> {
+    let mut rng = Rng::new(42);
+    ALL.iter().map(|&s| (s, wav(&synth(&recipe(s), &mut rng)))).collect()
 }
 
 fn play(mut commands: Commands, sounds: Option<Res<Sounds>>, settings: Res<Settings>, mut events: MessageReader<Sfx>) {

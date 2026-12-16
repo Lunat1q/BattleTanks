@@ -20,6 +20,7 @@ mod input;
 mod levels;
 mod music;
 mod net;
+mod rec;
 mod rng;
 mod rules;
 mod scores;
@@ -118,12 +119,15 @@ pub fn run_with(platform: Platform, extra: impl FnOnce(&mut App)) {
     if !platform.gilrs {
         defaults = defaults.disable::<bevy::gilrs::GilrsPlugin>();
     }
+    // The trailer recorder (`rec`) wants exact 1080p frames, whatever the desktop's scaling.
+    let rec = std::env::var_os("BT_REC").is_some();
+    let resolution = if rec { bevy::window::WindowResolution::new(1920, 1080).with_scale_factor_override(1.0) } else { (1600, 900).into() };
     let mut app = App::new();
     app.add_plugins(defaults.set(WindowPlugin {
         primary_window: Some(Window {
             title: "Battle Tanks".into(),
-            mode: settings.window_mode(),
-            resolution: (1600, 900).into(),
+            mode: if rec { bevy::window::WindowMode::Windowed } else { settings.window_mode() },
+            resolution,
             present_mode: settings.present_mode(),
             ..default()
         }),
@@ -143,6 +147,7 @@ pub fn run_with(platform: Platform, extra: impl FnOnce(&mut App)) {
         scores::plugin,
         ui::plugin,
         dev::plugin,
+        rec::plugin,
         net::plugin,
         dev::lan_plugin,
     ));

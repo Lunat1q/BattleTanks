@@ -9,7 +9,9 @@
 //! `versussetup` the VERSUS SETUP screen, `draft` the army draft.
 //! `BT_DRILL=<step>` starts BOOT CAMP at that step, on its station (1 = the start; `BT_ANGER=<n>` sets the general's temper); `BT_BOSS=<district>` a bunker boss test
 //! (`BT_BOSS_TEST=1` also shows the bunker's BOSSES tab: `BT_SCREEN=bunker BT_TAB=3`).
-//! Inert unless `BT_SHOT` is set.
+//! `BT_SCREEN=joined2` the title with both players joined, `BT_NO_KEYS=1` a host without a keyboard (pad hints only).
+//! Inert unless `BT_SHOT` is set, or `BT_REC` (the trailer recorder, `rec`: the same scenes, no screenshot; it quits).
+//! Trailer staging switches (autopilot, god mode, ...) live in `game::director`.
 
 use crate::game::{Mode, Screen, Session, Slot, StageLog, View};
 use crate::input::Device;
@@ -18,7 +20,7 @@ use bevy::render::view::screenshot::{Screenshot, save_to_disk};
 
 #[derive(Resource)]
 struct Shot {
-    path: String,
+    path: Option<String>,
     stage: usize,
     city: usize,
     versus: usize,
@@ -32,7 +34,10 @@ struct Shot {
 }
 
 pub fn plugin(app: &mut App) {
-    let Ok(path) = std::env::var("BT_SHOT") else { return };
+    let path = std::env::var("BT_SHOT").ok();
+    if path.is_none() && std::env::var_os("BT_REC").is_none() {
+        return;
+    }
     let num = |k: &str, d: f32| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
     let city = num("BT_CITY", 0.0) as usize;
     let versus = num("BT_VERSUS", 0.0) as usize;
@@ -43,6 +48,9 @@ pub fn plugin(app: &mut App) {
     // `BT_ACHIEVE=1`: achievements on, the host calls only logged, to look at the menu and the run summary.
     if std::env::var("BT_ACHIEVE").is_ok() {
         app.world_mut().resource_mut::<crate::Platform>().achieve = Some(|k, n| info!("achieve: {k} {n}"));
+    }
+    if std::env::var("BT_NO_KEYS").is_ok() {
+        app.world_mut().resource_mut::<crate::Platform>().keyboard = false;
     }
     if std::env::var("BT_BOSS_TEST").is_ok() || std::env::var("BT_BOSS").is_ok() {
         app.world_mut().resource_mut::<crate::Platform>().boss_test = true;
@@ -143,6 +151,7 @@ fn run(
             Ok("lan") => next.set(Screen::Lan),
             Ok("bunker") => next.set(Screen::Bunker),
             Ok("joined") if session.players() == 0 => session.slots[0] = Some(Slot::new(Device::KeysLeft)),
+            Ok("joined2") if session.players() == 0 => session.slots = keys(),
             Ok("stages") if session.players() == 0 => {
                 // Shown only, not saved.
                 session.slots = keys();
@@ -221,9 +230,10 @@ fn run(
             _ => {}
         }
     }
+    let Some(path) = shot.path.clone() else { return };
     if shot.t > shot.at && !shot.taken {
         shot.taken = true;
-        commands.spawn(Screenshot::primary_window()).observe(save_to_disk(shot.path.clone()));
+        commands.spawn(Screenshot::primary_window()).observe(save_to_disk(path));
     }
     if shot.t > shot.at + 1.5 {
         info!("smoke: {:.0} fps average", shot.frames as f32 / shot.t);
