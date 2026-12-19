@@ -297,7 +297,7 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 ### M30 — Trailer tooling (dev only)
 - [x] `BT_REC` recorder (fixed clock, every frame to ffmpeg, sound-effect log + WAVs), `BT_PILOT` autopilot
   (`bot::steer` for any keyboard slot), staging switches (`BT_LEVEL`, `BT_BOSS_HP`, `BT_BOSS_MID`, `BT_NO_CLEAR`, `BT_GRENADE`,
-  `BT_VIEW_START`, `BT_SCREEN=joined2`, `BT_NO_KEYS`), block-letter trailer cards (`write_promo_cards`)
+  `BT_VIEW_START`, `BT_SCREEN=joined2`, `BT_NO_KEYS`, `BT_SOLO`: a classic stage with player 1 only), block-letter trailer cards (`write_promo_cards`)
 
 ## Current state
 

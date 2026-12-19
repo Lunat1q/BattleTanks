@@ -9,7 +9,7 @@
 //! `versussetup` the VERSUS SETUP screen, `draft` the army draft.
 //! `BT_DRILL=<step>` starts BOOT CAMP at that step, on its station (1 = the start; `BT_ANGER=<n>` sets the general's temper); `BT_BOSS=<district>` a bunker boss test
 //! (`BT_BOSS_TEST=1` also shows the bunker's BOSSES tab: `BT_SCREEN=bunker BT_TAB=3`).
-//! `BT_SCREEN=joined2` the title with both players joined, `BT_NO_KEYS=1` a host without a keyboard (pad hints only).
+//! `BT_SOLO=1` starts a classic stage with player 1 only. `BT_SCREEN=joined2` the title with both players joined, `BT_NO_KEYS=1` a host without a keyboard (pad hints only).
 //! Inert unless `BT_SHOT` is set, or `BT_REC` (the trailer recorder, `rec`: the same scenes, no screenshot; it quits).
 //! Trailer staging switches (autopilot, god mode, ...) live in `game::director`.
 
@@ -78,7 +78,9 @@ fn run(
     shot.t += time.delta_secs();
     shot.frames += 1;
     if shot.stage > 0 && *state.get() == Screen::Title && session.players() == 0 {
-        session.slots = [Some(Slot::new(Device::KeysLeft)), Some(Slot::new(Device::KeysRight))];
+        // `BT_SOLO=1`: player 1 only (a lone tank for a calm trailer opening).
+        let two = if std::env::var("BT_SOLO").is_ok() { None } else { Some(Slot::new(Device::KeysRight)) };
+        session.slots = [Some(Slot::new(Device::KeysLeft)), two];
         session.stage = shot.stage;
         next.set(Screen::Stage);
     }
