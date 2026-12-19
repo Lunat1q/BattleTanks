@@ -311,7 +311,8 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [x] Smoke screenshots: de (settings, play, stage, BOOT CAMP), fr (BOOT CAMP, district banner), ja (play, settings,
   stage, achievements), ar (play), ru (play, stage)
 - [ ] Native-speaker review of each table (owner arranges); until then the tables are drafts
-- [ ] Owner: try it on the TV / phone (device language picked up, text sizes, Arabic)
+- [x] Owner: tried it on the phone, looks good (2026-12-19)
+- [ ] Owner: try it on the TV (device language picked up, text sizes, Arabic)
 - [ ] Later: mirrored layout for Arabic, translated CHANGELOG / OST / sound test names, CJK column alignment, katakana
   block glyphs
 
