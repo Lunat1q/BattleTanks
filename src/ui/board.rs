@@ -96,11 +96,11 @@ fn open(mut entry: ResMut<Entry>, mut online: ResMut<Online>, session: Res<Sessi
 
 fn spawn(mut commands: Commands, session: Res<Session>, mut heads: Headings) {
     let run = match (session.mode, session.log.last()) {
-        (Mode::City, Some(l)) => format!("DISTRICT {}   TIME {}", l.stage, scores::clock_text(l.tenths)),
-        _ => format!("SCORE {}", session.team_score()),
+        (Mode::City, Some(l)) => tf("DISTRICT {}   TIME {}", &[&l.stage, &scores::clock_text(l.tenths)]),
+        _ => tf("SCORE {}", &[&session.team_score()]),
     };
     commands.spawn((screen_root(), DespawnOnExit(Screen::Board))).with_children(|r| {
-        r.spawn(heads.node("WORLD BOARD", Block::Water, 7.0));
+        r.spawn(heads.node(t("WORLD BOARD"), Block::Water, 7.0));
         r.spawn(text(run, 3.8, DIM));
         r.spawn((text("", 3.6, INK), OnlineText));
         r.spawn((text("", 3.0, DIM), HintText));
@@ -195,21 +195,21 @@ fn show(
                 format!("{}P {letters}{}", slot + 1, if entry.ready[k] { " OK" } else { "   " })
             })
             .collect();
-        (format!("enter your name\n\n{}", names.join("\n")), "up/down letter   left/right move   A send   B skip")
+        (format!("{}\n\n{}", t("enter your name"), names.join("\n")), t("up/down letter   left/right move   A send   B skip"))
     } else if online.sending() {
-        ("sending score...".to_string(), "")
+        (t("sending score...").to_string(), "")
     } else {
         match &online.result {
-            Some(Ok(b)) => (board_text(b, session.players(), (session.mode == Mode::City).then_some(session.stage)), "press A"),
-            Some(Err(_)) => ("offline - score not sent".to_string(), "press A"),
-            None => (String::new(), "press A"),
+            Some(Ok(b)) => (board_text(b, session.players(), (session.mode == Mode::City).then_some(session.stage)), t("press A")),
+            Some(Err(_)) => (t("offline - score not sent").to_string(), t("press A")),
+            None => (String::new(), t("press A")),
         }
     };
-    if let Ok(mut t) = text.single_mut() {
-        set_text(&mut t, body);
+    if let Ok(mut txt) = text.single_mut() {
+        set_text(&mut txt, body);
     }
-    if let Ok(mut t) = hint.single_mut() {
-        set_text(&mut t, help.to_string());
+    if let Ok(mut txt) = hint.single_mut() {
+        set_text(&mut txt, help.to_string());
     }
 }
 
@@ -217,10 +217,10 @@ fn show(
 /// are clear times in tenths).
 pub fn board_text(b: &scores::Board, players: usize, district: Option<usize>) -> String {
     let head = match b.rank {
-        Some(r) => format!("WORLD RANK #{r} OF {}", b.total),
-        None => format!("OUTSIDE THE TOP 1000 ({} RUNS)", b.total),
+        Some(r) => tf("WORLD RANK #{} OF {}", &[&r, &b.total]),
+        None => tf("OUTSIDE THE TOP 1000 ({} RUNS)", &[&b.total]),
     };
-    let board = district.map_or(format!("{players}P BOARD"), |d| format!("DISTRICT {d} {players}P FASTEST"));
+    let board = district.map_or(tf("{}P BOARD", &[&players]), |d| tf("DISTRICT {} {}P FASTEST", &[&d, &players]));
     let mut out = format!("{head}\n{board}\n");
     let mut last = 0;
     for row in b.rows.iter().filter(|r| shown(r.rank, b.rank)) {

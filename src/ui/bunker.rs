@@ -15,7 +15,7 @@ use crate::settings::Settings;
 use std::sync::LazyLock;
 
 const ROWS: usize = 14;
-const TABS: [&str; 4] = ["CHANGELOG", "OST", "SOUND TEST", "BOSSES"];
+const TABS: [&str; 4] = [en("CHANGELOG"), en("OST"), en("SOUND TEST"), en("BOSSES")];
 const BOSS_TAB: usize = 3;
 /// Opens the BOSSES tab: left right, left right, up, down, left right, A, B, B, A.
 const BOSS_COMBO: [Key; 12] = {
@@ -102,7 +102,7 @@ fn boss_line(d: usize) -> String {
         .into_iter()
         .filter_map(|(on, name)| on.then_some(name))
         .collect();
-    let name = crate::city_map::name(d).to_uppercase();
+    let name = crate::city_map::title(d);
     format!("{d:>2}  {name:<14} HP {hp:>2}   BARRAGE, SENTRIES{}", tricks.iter().map(|t| format!(", {t}")).collect::<String>())
 }
 
@@ -116,11 +116,11 @@ fn spawn(mut commands: Commands, mut heads: Headings, mut rec: ResMut<Record>, p
     let found = platform.achieve.is_some() && rec.unlock("look_both_ways");
     let root = Node { row_gap: vh(1.2), ..screen_root() };
     commands.spawn((root, DespawnOnExit(Screen::Bunker))).with_children(|root| {
-        root.spawn(heads.node("BUNKER", Block::Steel, 7.0));
+        root.spawn(heads.node(crate::lang::t("BUNKER"), Block::Steel, 7.0));
         if found {
-            root.spawn(text("ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS", 3.0, GOLD));
+            root.spawn(text(crate::lang::t("ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS"), 3.0, GOLD));
         } else {
-            root.spawn(text("you found the secret bunker", 3.0, DIM));
+            root.spawn(text(crate::lang::t("you found the secret bunker"), 3.0, DIM));
         }
         root.spawn(Node { column_gap: vh(5), margin: UiRect::top(vh(1.0)), ..default() }).with_children(|tabs| {
             for t in 0..TABS.len() {
@@ -259,9 +259,9 @@ fn refresh(
             ""
         };
         let state = match (playing, jukebox.1) {
-            (false, _) => "",
-            (true, false) => "   PLAYING",
-            (true, true) => "   PAUSED",
+            (false, _) => String::new(),
+            (true, false) => format!("   {}", crate::lang::t("PLAYING")),
+            (true, true) => format!("   {}", crate::lang::t("PAUSED")),
         };
         set_text(&mut s, format!("{mark}{line}{state}"));
         color.0 = match t {
@@ -274,18 +274,18 @@ fn refresh(
     }
     for (tab, mut s, mut color) in &mut tabs {
         let shown = tab.0 < b.tabs() && (tab.0 != BOSS_TAB || platform.boss_test);
-        set_text(&mut s, if shown { menu_label(tab.0 == t, TABS[tab.0]) } else { String::new() });
+        set_text(&mut s, if shown { menu_label(tab.0 == t, crate::lang::t(TABS[tab.0])) } else { String::new() });
         color.0 = if tab.0 == t { GOLD } else { DIM };
     }
     if let Ok(mut s) = footer.single_mut() {
         let hint = match t {
-            0 => "up/down  scroll      left/right  tab      B  back",
-            1 if settings.music == 0 => "MUSIC is off in SETTINGS - turn it up to listen",
-            1 => "A  play / pause      up/down  pick      left/right  tab      B  back",
-            2 => "A  play      up/down  pick      left/right  tab      B  back",
-            _ if session.players() == 0 => "press A to join, then A to fight      B  back",
-            _ if session.players() == 1 => "A  fight      2nd player: A to join      B  back",
-            _ => "A  fight (2 players)      up/down  pick      B  back",
+            0 => crate::lang::t("up/down  scroll      left/right  tab      B  back"),
+            1 if settings.music == 0 => crate::lang::t("MUSIC is off in SETTINGS - turn it up to listen"),
+            1 => crate::lang::t("A  play / pause      up/down  pick      left/right  tab      B  back"),
+            2 => crate::lang::t("A  play      up/down  pick      left/right  tab      B  back"),
+            _ if session.players() == 0 => crate::lang::t("press A to join, then A to fight      B  back"),
+            _ if session.players() == 1 => crate::lang::t("A  fight      2nd player: A to join      B  back"),
+            _ => crate::lang::t("A  fight (2 players)      up/down  pick      B  back"),
         };
         set_text(&mut s, hint.into());
     }

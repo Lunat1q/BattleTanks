@@ -1,0 +1,1262 @@
+# Japanese (ja). Blocks of two lines: the English key, then its translation; \n = line break.
+# Draft by Claude: needs a native speaker's review before it ships (plan M31).
+
+Basic Training
+基礎訓練
+
+Graduate from General Boomsworth's BOOT CAMP.
+ブームズワース将軍の新兵訓練を修了する。
+
+Teacher's Pet
+先生のお気に入り
+
+Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing.
+新兵訓練を完璧に：戦車損失なし、同士討ちなし、司令部無傷。
+
+First Blood
+初陣
+
+Destroy your first enemy tank.
+初めて敵戦車を撃破する。
+
+Rookie
+新兵
+
+Clear stage 1.
+ステージ1をクリアする。
+
+Veteran
+ベテラン
+
+Clear stage 10.
+ステージ10をクリアする。
+
+Commander
+指揮官
+
+Clear stage 20.
+ステージ20をクリアする。
+
+Last Stand
+最後の砦
+
+Clear stage 30.
+ステージ30をクリアする。
+
+Second Lap
+二周目
+
+Clear stage 31: the maps start over, the enemies don't.
+ステージ31をクリア：マップは最初から、敵はそのまま。
+
+Flawless
+完璧
+
+Clear a classic stage without losing a tank.
+戦車を失わずにクラシックのステージをクリアする。
+
+Iron Wall
+鉄壁
+
+Clear 5 classic stages in a row without losing a tank, in one run.
+1回のプレイで戦車を失わずにクラシック5ステージ連続クリア。
+
+Lone Wolf
+一匹狼
+
+Clear stage 20 in a one-player run.
+1人プレイでステージ20をクリアする。
+
+Brothers in Arms
+戦友
+
+Clear a classic stage with two players.
+2人でクラシックのステージをクリアする。
+
+City Duo
+シティコンビ
+
+Clear a City Run district with two players.
+2人でシティランの地区をクリアする。
+
+LAN Party
+LANパーティー
+
+Clear a stage or district in LAN co-op.
+LAN協力プレイでステージか地区をクリアする。
+
+Lifeline
+命綱
+
+Borrow a spare tank from your partner.
+相棒から予備の戦車を借りる。
+
+Off the Beaten Track
+道なき道
+
+Flattened the farms, the hedges and one very confused scarecrow.
+畑も生け垣も、とても困ったカカシも、全部ぺしゃんこ。
+
+Everything Must Go
+在庫一掃
+
+Clearance sale: the stalls, the arcades and the stallholders' tanks.
+閉店セール：屋台も、アーケードも、店主の戦車も。
+
+Lock, Stock and Barrel
+水門突破
+
+Took the locks, the bridges and the boss's last barrel.
+水門も橋も、ボスの最後の砲身もいただいた。
+
+Urban Renewal
+都市再開発
+
+The church has a new skylight. You're welcome.
+教会に新しい天窓ができた。どういたしまして。
+
+Strike While the Iron's Hot
+鉄は熱いうちに
+
+Cooled the ironworks down. Permanently.
+製鉄所は冷え切った。永遠に。
+
+Cool Under Fire
+冷静沈着
+
+Kept your head on the ice. Most of the other tanks didn't.
+氷の上でも冷静だった。他の戦車はそうでもなかった。
+
+Dock Holiday
+港の休日
+
+Every container opened, every crane bent. Shipping is delayed.
+コンテナは全開、クレーンは全部曲がった。出荷は遅延中。
+
+Off the Rails
+脱線
+
+The 5:15 to the Citadel is cancelled due to tanks on the line.
+5時15分発シタデル行きは運休。線路上に戦車あり。
+
+Gatecrasher
+押し入り
+
+Didn't knock.
+ノックはしなかった。
+
+Siege the Day
+攻城の日
+
+The Citadel has fallen. Somebody tell the boss, he's still on fire.
+シタデル陥落。誰かボスに教えてやれ、まだ燃えてるぞ。
+
+Untouchable
+アンタッチャブル
+
+Clear a district without losing a tank.
+戦車を失わずに地区をクリアする。
+
+Ghost
+ゴースト
+
+Clear The Citadel without losing a tank.
+戦車を失わずにシタデルをクリアする。
+
+Digger
+発掘者
+
+Open a secret stash.
+秘密の隠し場所を開ける。
+
+Treasure Hunter
+トレジャーハンター
+
+Open all 3 secret stashes in one district.
+1つの地区の秘密の隠し場所を3つ全部開ける。
+
+Boss Slayer
+ボスキラー
+
+Destroy 10 district bosses.
+地区ボスを10体撃破する。
+
+Wallbreaker
+城壁崩し
+
+Destroy 100 bastion turrets.
+要塞の砲台を100基撃破する。
+
+Tank Buster
+戦車バスター
+
+Destroy 100 enemy tanks.
+敵戦車を100両撃破する。
+
+Scrap Dealer
+スクラップ屋
+
+Destroy 1,000 enemy tanks.
+敵戦車を1,000両撃破する。
+
+Tank Graveyard
+戦車の墓場
+
+Destroy 5,000 enemy tanks.
+敵戦車を5,000両撃破する。
+
+Can Opener
+缶切り
+
+Destroy 100 HEAVY tanks.
+重戦車を100両撃破する。
+
+Hot Streak
+連勝街道
+
+Destroy 10 enemies in a row without losing a tank.
+戦車を失わずに敵を10両連続撃破する。
+
+Rampage
+大暴れ
+
+Destroy 25 enemies in a row without losing a tank.
+戦車を失わずに敵を25両連続撃破する。
+
+Unstoppable
+止められない
+
+Destroy 50 enemies in a row without losing a tank.
+戦車を失わずに敵を50両連続撃破する。
+
+Twenty Grand
+2万点
+
+Score 20,000 points in one classic run.
+クラシック1回で20,000点を取る。
+
+Fifty Grand
+5万点
+
+Score 50,000 points in one classic run.
+クラシック1回で50,000点を取る。
+
+Six Figures
+6桁
+
+Score 100,000 points in one classic run.
+クラシック1回で100,000点を取る。
+
+Clean Sweep
+一掃
+
+Destroy 4 or more enemies with one grenade.
+手榴弾1個で敵を4両以上撃破する。
+
+Fully Loaded
+フル装備
+
+Reach star level 3.
+スターレベル3に到達する。
+
+With Friends Like These
+こんな友達がいれば
+
+Stun your partner with friendly fire and watch an enemy finish the job.
+同士討ちで相棒を止め、敵がとどめを刺すのを見届ける。
+
+Star Thief
+スター泥棒
+
+Take every star in a City Run district while your partner gets none.
+相棒に1つも渡さず、地区のスターを全部取る。
+
+Own Goal
+オウンゴール
+
+Shoot your own base.
+自分の基地を撃つ。
+
+Borrowed Time
+借りた時間
+
+Take your partner's last spare tank and lose it within 10 seconds.
+相棒の最後の予備戦車を借りて10秒以内に失う。
+
+Loan Shark
+高利貸し
+
+Borrow 5 tanks from your partner in one run.
+1回のプレイで相棒から戦車を5両借りる。
+
+Conscientious Objector
+良心的兵役拒否
+
+Clear a classic stage in two-player without a single kill. Your partner did all 20.
+2人でクラシックを1両も倒さずクリア。相棒が20両全部倒した。
+
+Backseat Driver
+後部座席の運転手
+
+Be out of tanks when your partner clears the stage alone.
+相棒が1人でステージをクリアした時、戦車切れでいる。
+
+Overkill
+やりすぎ
+
+Use a grenade on an empty field.
+敵のいない場所で手榴弾を使う。
+
+Six Pack
+シックスパック
+
+Destroy 6 enemies with one grenade.
+手榴弾1個で敵を6両撃破する。
+
+Mutual Destruction
+相打ち
+
+You and an enemy destroy each other in the same moment.
+敵と同時に撃破し合う。
+
+Hanging by a Thread
+首の皮一枚
+
+Clear a classic stage with every brick of the base ring shot away.
+基地の壁のレンガが全部なくなった状態でクリア。
+
+Friendly Fire Enthusiast
+同士討ちマニア
+
+Stun your partner 10 times in one stage.
+1ステージで相棒を10回止める。
+
+Bathroom Break
+トイレ休憩
+
+Pause 10 times in one stage.
+1ステージで10回ポーズする。
+
+Bullet Ballet
+砲弾バレエ
+
+Cancel 100 enemy shells with your own.
+敵の砲弾を自分の砲弾で100発相殺する。
+
+Look Both Ways
+左右確認
+
+Crossed a two-lane road the way Mum taught you, then honked. On the very first screen.
+母に習ったとおり二車線を渡り、クラクション。最初の画面で。
+
+CLASSIC
+クラシック
+
+DUO
+コンビ
+
+CITY
+シティ
+
+CITY+
+シティ+
+
+COMBAT
+戦闘
+
+FUN
+おふざけ
+
+OUTSKIRTS
+郊外
+
+MARKET ROW
+市場通り
+
+CANAL WARD
+運河地区
+
+OLD TOWN
+旧市街
+
+IRONWORKS
+製鉄所
+
+FROST PARK
+氷の公園
+
+HARBOUR
+港湾
+
+RAIL YARDS
+操車場
+
+CITADEL GATE
+シタデル門
+
+THE CITADEL
+シタデル
+
+FIRE
+射撃
+
+PAUSE
+ポーズ
+
+UP
+上
+
+DOWN
+下
+
+LEFT
+左
+
+RIGHT
+右
+
+CONTROLLER
+コントローラー
+
+KEYS 1
+キー1
+
+KEYS 2
+キー2
+
+ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM.
+気をつけ、新兵！わしはブームズワース将軍。今日から貴様はわしの悩みの種だ。
+
+PRESS A
+Aを押せ
+
+HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP.
+司令部はこの道の先だ。そこまでずっとしごいてやる。遅れるなよ。
+
+LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!
+運転を見せてみろ。スティックか十字キー。あの光る四角に乗れ。できれば今日中にな！
+
+DRIVE TO THE TARGET
+目標まで走れ
+
+BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!
+レンガの壁だ。Aで撃て。砲弾はレンガが朝飯だ。ぶち抜け！
+
+SHOOT THROUGH THE BRICK
+レンガを撃ち抜け
+
+STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT.
+鋼鉄だ！砲弾は跳ね返る。鋼鉄と口論するな。回り込め。
+
+GO ROUND THE STEEL
+鋼鉄を回り込め
+
+WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP.
+水だ。戦車は泳げんぞ、新兵。砲弾は飛び越えるが貴様は無理だ。切れ目を探せ。
+
+CROSS AT THE GAP
+切れ目から渡れ
+
+TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE.
+木は戦車を隠す。入れ。見えん。やっと静かになった。
+
+HIDE IN THE TREES
+木に隠れろ
+
+ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE.
+氷だ！スティックを離しても滑り続ける。四角で止まれ。わしの氷の上で泣くな。
+
+STOP ON THE ICE
+氷の上で止まれ
+
+HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT.
+ヘルメット：10秒間のバリアだ。取れ。すぐに必要になる。
+
+PICK UP THE HELMET
+ヘルメットを取れ
+
+GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!
+砲台だ！ヘルメットが光っている間は弾が当たらん。あの通路を走り抜けろ！
+
+RUN PAST THE GUNS
+砲台の前を抜けろ
+
+STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL.
+スターだ！1つごとに主砲が凶暴になる。3つで鋼鉄を砕ける。
+
+PICK UP THREE STARS
+スターを3つ取れ
+
+REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!
+鋼鉄を覚えているか？今度は口論していい。あの金庫に撃ち込め！
+
+BREAK INTO THE STEEL
+鋼鉄を破れ
+
+A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW.
+4つ目のスターだ。これで戦車が浮く。そう、浮くのだ。理由は聞くな。
+
+PICK UP THE FOURTH STAR
+4つ目のスターを取れ
+
+SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE.
+あの島まで泳げ。スター4つは1発だけ身代わりにもなる。1発だぞ！それで消える。
+
+SWIM TO THE ISLAND
+島まで泳げ
+
+PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!
+遊びは終わりだ、スターは没収。軽戦車：遅い、鈍い、簡単。貴様と同じだ。撃破しろ！
+
+DESTROY THE LIGHT TANK
+軽戦車を撃破しろ
+
+A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!
+偵察車だ。噂並みに速い。いた場所ではなく、行く先を狙え！
+
+DESTROY THE SCOUT
+偵察車を撃破しろ
+
+A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO.
+砲戦車だ。弾が速い。先に撃て。次も撃て。
+
+DESTROY THE GUNNER
+砲戦車を撃破しろ
+
+A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!
+重戦車だ。3発耐え、効いてくると青ざめる。撃ち続けろ！
+
+DESTROY THE HEAVY
+重戦車を撃破しろ
+
+THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP.
+3両だ！全部出てきたら手榴弾を取れ。敵は全部ポンだ。
+
+GRAB THE GRENADE
+手榴弾を取れ
+
+CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS.
+時計：取れば全員凍りつく。あとは分かるな。
+
+FREEZE THEM, FINISH THEM
+凍らせて片付けろ
+
+THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL.
+あの金の星が司令部だ。吹き飛べば箱に入って帰国だ。スコップで鋼鉄の壁を作れる。
+
+PICK UP THE SHOVEL
+スコップを取れ
+
+AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO.
+予備の戦車だ。愛着を持つな。どうせ失う。みんなそうだ。
+
+PICK UP THE TANK
+戦車を取れ
+
+FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!
+最終試験！6両が司令部に迫る。点滅するやつは土産を落とす。守り抜け！
+
+DEFEND HQ: 6 TANKS
+司令部を守れ：6両
+
+MY TANK! THAT'S COMING OUT OF YOUR PAY!
+わしの戦車が！給料から引いておくぞ！
+
+WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!
+今のは何だ？！目をつぶっていたのか？！
+
+ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!
+また1両？！いくらすると思っている？！
+
+SHELLS ARE FOR DODGING, RECRUIT! DODGING!
+砲弾はよけるものだ、新兵！よけるのだ！
+
+I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!
+ショッピングカートの方がまだうまく走るぞ！
+
+MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!
+わしの祖母の方がよけるのがうまい、銅像なのにな！
+
+STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!
+撃ち合いはやめろ！敵に取っておけ！
+
+YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!
+司令部を撃っただと？！味方の司令部を？！最初からだ！
+
+THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!
+司令部をやられた！信じられん！最初からだ！
+
+I'M NOT GETTING ANY YOUNGER, RECRUIT!
+わしも若くはないのだぞ、新兵！
+
+ANY DAY NOW! THE WAR WON'T WAIT!
+早くしろ！戦争は待ってくれんぞ！
+
+ADEQUATE.
+まあまあだ。
+
+FINE. NEXT!
+よし。次！
+
+HMPF. LUCKY.
+ふん。まぐれだ。
+
+DON'T LET IT GO TO YOUR HEAD.
+調子に乗るなよ。
+
+THAT'LL DO.
+それでいい。
+
+ACCEPTABLE. BARELY.
+合格点だ。ぎりぎりな。
+
+FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!
+完璧だ。泣いてなどいない、煙のせいだ。今日から貴様は戦車兵だ。解散！
+
+NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!
+悪くないぞ、新兵。良くもないが、悪くない。合格だ。解散！
+
+YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!
+合格だ。ぎりぎりな。わしは執務室で紙袋に息を吹き込んでいる。解散！
+
+YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!
+合格だ、ただしわしがもう限界だからだ。とっとと消えろ！
+
+lost sync
+同期が外れた
+
+lost the connection
+接続が切れた
+
+the partner left
+相棒が退出した
+
+waiting for {}...
+{} を待っています...
+
+can't look for games here: {}
+ここではゲームを探せません：{}
+
+can't host: {}
+ホストできません：{}
+
+{} runs v{}, this is v{}
+{} は v{}、こちらは v{}
+
+the host hung up
+ホストが切断した
+
+can't reach {}: {}
+{} に接続できません：{}
+
+join failed: {}
+参加に失敗：{}
+
+that host speaks another protocol
+ホストのプロトコルが違います
+
+LIGHT
+軽戦車
+
+SCOUT
+偵察車
+
+GUNNER
+砲戦車
+
+HEAVY
+重戦車
+
+FPS LIMIT
+FPS上限
+
+VSYNC
+垂直同期
+
+FULLSCREEN
+フルスクリーン
+
+SOUND FX
+効果音
+
+MUSIC
+音楽
+
+SCREEN SHAKE
+画面の揺れ
+
+SHOW FPS
+FPS表示
+
+FRIENDLY FIRE
+同士討ち
+
+VIBRATION
+振動
+
+EASY MODE
+イージーモード
+
+P2 MENUS
+2Pのメニュー操作
+
+LANGUAGE
+言語
+
+ON
+オン
+
+OFF
+オフ
+
+OFF - 2P NOT RANKED
+オフ - 2Pはランク外
+
+ON - NOT RANKED
+オン - ランク外
+
+OFF - 1P ONLY
+オフ - 1Pのみ
+
+AUTO ({})
+自動（{}）
+
+ACHIEVEMENTS
+実績
+
+{} of {} points earned   |   {} / {} unlocked
+{} / {} ポイント獲得   |   {} / {} 解除
+
+left/right  category      up/down  scroll      B  back
+左右  カテゴリー      上下  スクロール      B  戻る
+
+Hidden achievement - keep playing to find it.
+隠し実績 - プレイを続けて見つけよう。
+
+DISTRICT {}   TIME {}
+地区 {}   タイム {}
+
+SCORE {}
+スコア {}
+
+WORLD BOARD
+世界ランキング
+
+enter your name
+名前を入力
+
+up/down letter   left/right move   A send   B skip
+上下 文字   左右 移動   A 送信   B スキップ
+
+sending score...
+スコアを送信中...
+
+press A
+Aを押す
+
+offline - score not sent
+オフライン - スコアは送信されませんでした
+
+WORLD RANK #{} OF {}
+世界ランク {}位 / {}
+
+OUTSIDE THE TOP 1000 ({} RUNS)
+トップ1000圏外（{}プレイ）
+
+{}P BOARD
+{}P ランキング
+
+DISTRICT {} {}P FASTEST
+地区{} {}P 最速
+
+CHANGELOG
+更新履歴
+
+OST
+OST
+
+SOUND TEST
+サウンドテスト
+
+BOSSES
+ボス
+
+BUNKER
+地下壕
+
+ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS
+実績解除：左右確認
+
+you found the secret bunker
+秘密の地下壕を見つけた
+
+PLAYING
+再生中
+
+PAUSED
+一時停止
+
+up/down  scroll      left/right  tab      B  back
+上下  スクロール      左右  タブ      B  戻る
+
+MUSIC is off in SETTINGS - turn it up to listen
+設定で音楽がオフです - 聴くには上げてください
+
+A  play / pause      up/down  pick      left/right  tab      B  back
+A  再生 / 一時停止      上下  選択      左右  タブ      B  戻る
+
+A  play      up/down  pick      left/right  tab      B  back
+A  再生      上下  選択      左右  タブ      B  戻る
+
+press A to join, then A to fight      B  back
+Aで参加、もう一度Aで戦闘      B  戻る
+
+A  fight      2nd player: A to join      B  back
+A  戦闘      2P：Aで参加      B  戻る
+
+A  fight (2 players)      up/down  pick      B  back
+A  戦闘（2人）      上下  選択      B  戻る
+
+CITY RUN
+シティラン
+
+left/right choose   A start   B back   -   power-ups reset every district
+左右 選択   A 開始   B 戻る   -   パワーアップは地区ごとにリセット
+
+BEST {}
+ベスト {}
+
+CLEARED
+クリア済み
+
+DISTRICT {}
+地区 {}
+
+CONTROLS
+操作設定
+
+{} is {} {}'s only button
+{} は {} {} の唯一のボタンです
+
+{} is {} {}'s only key
+{} は {} {} の唯一のキーです
+
+{} is the most - change or remove one
+最大 {} 個まで - 変更か削除を
+
+{} needs at least one button
+{} にはボタンが1つ以上必要です
+
+{} needs at least one key
+{} にはキーが1つ以上必要です
+
+STICK DEAD ZONE
+スティックのデッドゾーン
+
+RESET {}
+{} をリセット
+
+BACK
+戻る
+
+move: D-pad / left stick      menus: A confirm, B back
+移動：十字キー / 左スティック      メニュー：A 決定、B 戻る
+
+menus: FIRE confirms, Backspace goes back
+メニュー：射撃で決定、Backspaceで戻る
+
+press a button for {} {} ... {}      Backspace cancels
+{} {} のボタンを押してください ... {}      Backspaceでキャンセル
+
+press a key for {} {} ... {}      Backspace or B cancels
+{} {} のキーを押してください ... {}      BackspaceかBでキャンセル
+
+left / right  pick a tab      {} back
+左右  タブ選択      {} 戻る
+
+left / right  change - raise it if the tank turns by itself      {} back
+左右  変更 - 戦車が勝手に曲がるなら上げる      {} 戻る
+
+{} change      {} remove      {} back
+{} 変更      {} 削除      {} 戻る
+
+{} add a button      {} back
+{} ボタン追加      {} 戻る
+
+{} add a key      {} back
+{} キー追加      {} 戻る
+
+{} pick      {} back
+{} 選択      {} 戻る
+
+AUTO MIX
+自動編成
+
+{}  {} PT   {}
+{}  {} PT   {}
+
+DRAFT
+部隊編成
+
+{} points each - NPCs join the fight one by one
+各 {} ポイント - NPCは1両ずつ参戦
+
+PLAYER {}
+プレイヤー {}
+
+each on their own pad:   up/down choose   left/right count   A ready   B back
+各自のパッドで：   上下 選択   左右 数   A 準備完了   B 戻る
+
+READY   B change
+準備完了   B 変更
+
+{} POINTS LEFT   A ready
+残り {} ポイント   A 準備完了
+
+GENERAL BOOMSWORTH
+ブームズワース将軍
+
+BOOT CAMP
+新兵訓練
+
+OBJECTIVE
+目標
+
+GENERAL'S TEMPER
+将軍の機嫌
+
+DRILL {} / {}
+訓練 {} / {}
+
+DRIVE ON
+前進せよ
+
+A: CONTINUE
+A：次へ
+
+HI SCORES
+ハイスコア
+
+world top 10
+世界トップ10
+
+up/down pick   left/right change   B back
+上下 選択   左右 変更   B 戻る
+
+the world board is not available in this build
+このバージョンでは世界ランキングを利用できません
+
+loading
+読み込み中
+
+can't reach the world board - A to retry
+世界ランキングに接続できません - Aで再試行
+
+no runs yet - be the first!
+まだ記録がありません - 一番乗りしよう！
+
+TIME
+タイム
+
+KILLS
+撃破
+
+SCORE
+スコア
+
+STAGES
+ステージ
+
+NAME
+名前
+
+fastest clear first
+最速順
+
+your best on this machine  {}
+この端末でのベスト  {}
+
+MODE
+モード
+
+PLAYERS
+人数
+
+1 PLAYER
+1人
+
+2 PLAYERS
+2人
+
+DISTRICT
+地区
+
+OUT
+脱落
+
+BORROW IN {}
+借用まで {}
+
+A: BORROW A TANK
+A：戦車を借りる
+
+LOST {}
+損失 {}
+
+BACK IN {}
+復帰まで {}
+
+POWER {}
+パワー {}
+
+HI {}
+ハイ {}
+
+LAN CO-OP
+LAN協力
+
+two players, one game, same Wi-Fi
+2人で1つのゲーム、同じWi-Fi
+
+one player picks HOST GAME, the other joins it  |  A pick  B back
+1人がホスト、もう1人が参加  |  A 選択  B 戻る
+
+CANCEL
+キャンセル
+
+JOIN  {}
+参加  {}
+
+HOST GAME
+ホストする
+
+HOSTING AS {}
+ホスト名 {}
+
+waiting for player 2...
+プレイヤー2を待っています...
+
+CONNECTING...
+接続中...
+
+(no games found yet)
+（まだゲームが見つかりません）
+
+VERSUS
+対戦
+
+the general's drill
+将軍の訓練
+
+30 stages - defend your base
+30ステージ - 基地を守れ
+
+10 districts - beat the boss
+10地区 - ボスを倒せ
+
+1 on 1 - destroy the other base
+1対1 - 相手の基地を破壊
+
+PLAY
+プレイ
+
+left/right choose   down rerun boot camp   A play   B back
+左右 選択   下 新兵訓練をもう一度   A プレイ   B 戻る
+
+left/right choose   A play   B back
+左右 選択   A プレイ   B 戻る
+
+NEW RECRUITS START HERE
+新兵はここから
+
+AFTER BOOT CAMP
+新兵訓練の後で
+
+NEEDS 2 PLAYERS
+2人必要
+
+{} MAPS
+{}マップ
+
+RERUN BOOT CAMP
+新兵訓練をもう一度
+
+ALL CLEARED
+全クリア
+
+UP TO DISTRICT {}
+地区{}まで
+
+UP TO STAGE {}
+ステージ{}まで
+
+RESUME
+再開
+
+QUIT TO TITLE
+タイトルへ
+
+EXIT GAME
+ゲーム終了
+
+ROUND {}
+ラウンド {}
+
+DISMISSED
+解散
+
+STAGE {}
+ステージ {}
+
+DISTRICT CLEAR
+地区クリア
+
+STAGE CLEAR
+ステージクリア
+
+GAME OVER
+ゲームオーバー
+
+LEAVE LAN
+LANを抜ける
+
+{}P controller disconnected - press A on a controller
+{}P のコントローラーが外れました - コントローラーでAを押してください
+
+DISTRICT {} CLEAR
+地区{} クリア
+
+STAGE {} CLEAR
+ステージ{} クリア
+
+press A to continue
+Aで続ける
+
+reached district {}
+地区{}に到達
+
+reached stage {}
+ステージ{}に到達
+
+HI SCORE  {}
+ハイスコア  {}
+
+EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off
+イージーモード\n\n戦車を失ってもスターは全部ではなく1つだけ減る。\n予備戦車が2両増え、復活後の\nシールドが長くなる。\n\nイージーモードで開いたステージと地区は\nイージーモードでのみ開く。イージーのプレイは\n世界ランキングに載らず、実績も得られない。\nハイスコアは記録される。\n\nA  オンにする        B  オフのまま
+
+SETTINGS
+設定
+
+left / right to change   B to go back
+左右で変更   Bで戻る
+
+move to choose   A start   B back   -   clear a stage to open the next
+移動で選択   A 開始   B 戻る   -   ステージをクリアすると次が開く
+
++{} TIME
++{} タイム
+
+stick / D-pad move   A fire / pick   B back   Start pause
+スティック / 十字キー 移動   A 射撃 / 選択   B 戻る   Start ポーズ
+
+keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause
+キー：1P WASD + Space   2P 矢印 + Enter   Backspace 戻る   Esc ポーズ
+
+LAN: {}
+LAN：{}
+
+KEYS WASD
+キー WASD
+
+KEYS ARROWS
+キー 矢印
+
+CPU
+CPU
+
+CONTROLLER FOUND
+コントローラー検出
+
+PRESS A TO JOIN
+Aを押して参加
+
+or Space / Enter
+または Space / Enter
+
+READY   B leave
+準備完了   B 抜ける
+
+LAN  round trip {} ms  -  input delay {} ({} ms)
+LAN  往復 {} ms  -  入力遅延 {}（{} ms）
+
+LAN  measuring the connection...
+LAN  接続を測定中...
+
+EXIT
+終了
+
+NEW ACHIEVEMENTS
+新しい実績
+
+press A to continue      up/down  more
+Aで続ける      上下  さらに表示
+
++{} POINTS   |   {} NEW   |   {} / {} UNLOCKED
++{} ポイント   |   新規 {}   |   {} / {} 解除
+
+SIZE   LARGE
+サイズ   大
+
+SIZE   NORMAL
+サイズ   通常
+
+MAP   RANDOM
+マップ   ランダム
+
+MAP   {}
+マップ   {}
+
+NPC ARMY   OFF
+NPC部隊   なし
+
+NPC ARMY   {} POINTS
+NPC部隊   {} ポイント
+
+ROUNDS   1
+ラウンド   1
+
+ROUNDS   BEST OF {}
+ラウンド   {}本勝負
+
+up/down choose   left/right change   A start   B back
+上下 選択   左右 変更   A 開始   B 戻る
+
+DRAW
+引き分け
+
+PLAYER {} WINS
+プレイヤー{}の勝ち
+
+takes the match {} - {}
+試合に勝利 {} - {}
+
+match drawn {} - {}
+試合は引き分け {} - {}
+
+takes round {} (best of {})
+第{}ラウンド勝利（{}本勝負）
+
+round {} drawn (best of {})
+第{}ラウンド引き分け（{}本勝負）
+
+{} tanks destroyed
+戦車撃破 {}
+
+{} NPCs destroyed
+NPC撃破 {}
+
+A rematch   B title
+A 再戦   B タイトル
+
+A next round   B title
+A 次のラウンド   B タイトル

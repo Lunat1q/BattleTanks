@@ -131,19 +131,19 @@ impl Rows<'_, '_> {
                 img.color = if done { Color::WHITE } else { Color::srgb(0.42, 0.42, 0.48) };
             }
         }
-        for (r, mut t, mut color) in &mut self.texts {
+        for (r, mut txt, mut color) in &mut self.texts {
             if r.0 != slot {
                 continue;
             }
             let (s, c) = match r.1 {
                 Part::Name if secret => ("???".to_string(), DIM),
-                Part::Name => (a.name.to_string(), if done { GOLD } else { LOCKED }),
-                Part::Desc if secret => ("Hidden achievement - keep playing to find it.".to_string(), DIM),
-                Part::Desc if counting => (format!("{}   {} / {}", a.desc, rec.steps_of(a), a.steps), DIM),
-                Part::Desc => (a.desc.to_string(), if done { INK } else { DIM }),
+                Part::Name => (t(a.name).to_string(), if done { GOLD } else { LOCKED }),
+                Part::Desc if secret => (t("Hidden achievement - keep playing to find it.").to_string(), DIM),
+                Part::Desc if counting => (format!("{}   {} / {}", t(a.desc), rec.steps_of(a), a.steps), DIM),
+                Part::Desc => (t(a.desc).to_string(), if done { INK } else { DIM }),
                 Part::Pts => (a.pts.to_string(), if done { GOLD } else { DIM }),
             };
-            set_text(&mut t, s);
+            set_text(&mut txt, s);
             color.0 = c;
         }
         for (r, mut node) in &mut self.bars {

@@ -20,6 +20,7 @@ non-Steam game, played with **controllers**. Two players on one keyboard also wo
 | Redraw City Run districts | `cargo test write_city_districts -- --ignored` → `levels/city/*.txt` (commit; overwrites hand edits) |
 | Achievement badge sheet (look at it) | `BT_BADGE_SHEET=<scratch>/badges.png cargo test badge_sheet -- --ignored` |
 | Regenerate app icon | `cargo test write_icon_file -- --ignored` → `assets/icon.ico` + `icon.png` (commit both) |
+| Font subsets (after editing `lang/ja`, `zh`, `ko`, `ar`) | `python tools/fonts.py` → `assets/fonts/*-subset.ttf` (commit; needs `pip install fonttools`) |
 | Smoke run + screenshot | `BT_SHOT=<scratch>/shot.png BT_STAGE=2 BT_SHOT_AT=8 ./target/debug/battle_tanks.exe --windowed` |
 | Trailer scene (video) | `BT_REC=<scratch>/scene BT_REC_SECS=30 BT_PILOT=1 BT_BOSS=8 BT_BOSS_MID=1 BT_BOSS_HP=0.25 BT_NO_CLEAR=1 ./target/debug/battle_tanks.exe --windowed` → `video.mp4` (1080p60, needs `ffmpeg` on PATH) + `sfx.txt` / `sfx/*.wav` for the sound; any smoke scene switch works (`game/director.rs` lists the staging ones; `BT_PILOT_LOG=1` logs each pilot turn). The window opens unfocused on a second monitor; start it without a console of its own (PowerShell `Start-Process -NoNewWindow`), since a new console takes the focus and minimises the owner's fullscreen game |
 | Trailer text cards | `BT_CARDS="steel:TIRED OF;gold:CAN YOU+brick:BEAT IT?" BT_CARD_DIR=<scratch> cargo test --lib write_promo_cards -- --ignored` → block-letter PNGs |
@@ -30,13 +31,13 @@ non-Steam game, played with **controllers**. Two players on one keyboard also wo
 - **Agents build and test; they don't play.** The only allowed run is the smoke hook above (auto-joins two
   keyboard players, screenshots, exits by itself; sound is muted while `BT_SHOT` is set, `BT_MUTE=1` mutes
   any run). Use it after visual or startup changes and *look at the PNG*.
-  `BT_STAGE=0` screenshots the title (`BT_SCREEN=joined` with player 1 joined, `play` the mode cards, `stages` the classic stage tiles (9 open), `settings` the settings screen, `achievements` the list, `unlocks` the NEW ACHIEVEMENTS screen, `results` / `gameover` / `cityresults` / `board` a made-up run, `city` the district map, `lan` LAN CO-OP, `hiscores`, `bunker` the secret bunker (`BT_TAB=1` OST, `2` sound test); `BT_ACHIEVE=1` turns achievements on with logged host calls). `BT_FRESH=1` shows a new player's progress (PLAY before BOOT CAMP). `BT_DRILL=<step>` starts BOOT CAMP at that step (`BT_ANGER=<n>` sets the general's temper), `BT_BOSS=<district>` a bunker boss test (`BT_BOSS_TEST=1` with `BT_SCREEN=bunker BT_TAB=3` shows the BOSSES tab). `BT_VERSUS=<map>` starts a VERSUS round on that map (`BT_LARGE=1`: among the LARGE maps; `BT_BOT=1`: player 2 is the CPU, also in a normal run), `BT_SCREEN=versus` the VERSUS results, `versussetup` VERSUS SETUP, `draft` the army draft. In a stage `BT_PAUSE=1` opens the pause menu, `BT_OUT=<secs>` shows player 2 out with that much borrow wait left (HUD only; `-1` = ready) and `BT_FLYOUT=<secs>` fakes two unlocks that long before the shot (achievement stars). It logs `smoke: N fps average` on exit. Write screenshots to the scratchpad, never the repo.
+  `BT_STAGE=0` screenshots the title (`BT_SCREEN=joined` with player 1 joined, `play` the mode cards, `stages` the classic stage tiles (9 open), `settings` the settings screen, `achievements` the list, `unlocks` the NEW ACHIEVEMENTS screen, `results` / `gameover` / `cityresults` / `board` a made-up run, `city` the district map, `lan` LAN CO-OP, `hiscores`, `bunker` the secret bunker (`BT_TAB=1` OST, `2` sound test); `BT_ACHIEVE=1` turns achievements on with logged host calls). `BT_FRESH=1` shows a new player's progress (PLAY before BOOT CAMP). `BT_DRILL=<step>` starts BOOT CAMP at that step (`BT_ANGER=<n>` sets the general's temper), `BT_BOSS=<district>` a bunker boss test (`BT_BOSS_TEST=1` with `BT_SCREEN=bunker BT_TAB=3` shows the BOSSES tab). `BT_VERSUS=<map>` starts a VERSUS round on that map (`BT_LARGE=1`: among the LARGE maps; `BT_BOT=1`: player 2 is the CPU, also in a normal run), `BT_SCREEN=versus` the VERSUS results, `versussetup` VERSUS SETUP, `draft` the army draft. In a stage `BT_PAUSE=1` opens the pause menu, `BT_OUT=<secs>` shows player 2 out with that much borrow wait left (HUD only; `-1` = ready) and `BT_FLYOUT=<secs>` fakes two unlocks that long before the shot (achievement stars). `BT_LANG=<code>` (de, fr, es, pt, it, pl, tr, ru, ar, zh, ja, ko, en) runs in that language. Smoke and LAN-smoke windows open hidden and unfocused, then show on a second monitor (the owner works on the first). It logs `smoke: N fps average` on exit. Write screenshots to the scratchpad, never the repo.
 
 ## Tech stack
 
 - Rust 2024 edition, Bevy 0.20.1 with `default-features = false` + `2d`, `ui`, `bevy_audio`, `wav`, `png`.
 - Gamepads via Bevy's gilrs backend (XInput/WGI on Windows — what Sunshine's virtual pads and Steam Input expose).
-- No other dependencies. RNG is our own xorshift (`rng.rs`). Art and sound are generated at startup (ADR 0002).
+- One more crate: `sys-locale` (the device's language; bevy_text already builds it). RNG is our own xorshift (`rng.rs`). Art and sound are generated at startup (ADR 0002).
   The world board shells out to the OS `curl` (ADR 0009); its game key lives in the gitignored `scores.key` (ask the
   owner; never commit it). Without the file the build is simply offline.
 - Bevy 0.20 is newer than most training data: **check the API in `~/.cargo/registry/src/*/bevy_*-0.20.*`
@@ -64,6 +65,9 @@ non-Steam game, played with **controllers**. Two players on one keyboard also wo
 
 ## Conventions
 
+- **Every player-facing string goes through `t("...")` / `tf("... {}", &[&x])` / `en("...")` (ADR 0024)** and gets a
+  line in all 12 `lang/<code>.txt` tables in the same change; `lang::tests` fails otherwise. Keep a translation's
+  holes and `\n`s; uppercase where the English is; achievement descriptions within 86 letters (CJK count 2).
 - One file ≈ one responsibility, **≤ ~300 lines**; split when it grows (see `gfx/art_*.rs`).
 - Plugins are functions: `pub fn plugin(app: &mut App)`. Each module registers its own systems.
 - Gameplay systems live in the `Sim` set (one `.chain()` in `game/mod.rs`); it only runs while a stage is

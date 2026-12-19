@@ -105,8 +105,8 @@ fn reset_session(mut session: ResMut<Session>, devices: Res<DeviceIntents>) {
 
 /// The controls that this host has, one line each.
 fn hints(platform: &crate::Platform) -> Vec<&'static str> {
-    let pad = "stick / D-pad move   A fire / pick   B back   Start pause";
-    let keys = "keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause";
+    let pad = t("stick / D-pad move   A fire / pick   B back   Start pause");
+    let keys = t("keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause");
     std::iter::once(pad).chain(platform.keyboard.then_some(keys)).collect()
 }
 
@@ -172,19 +172,19 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, net: Res<
                     });
                 }
                 row.spawn(card(slot)).with_children(|c| {
-                    c.spawn(text(format!("PLAYER {}", slot + 1), 4.4, color));
+                    c.spawn(text(tf("PLAYER {}", &[&(slot + 1)]), 4.4, color));
                     c.spawn((text("", 2.8, INK), CardLine(slot, 0)));
                     c.spawn((text("", 2.4, DIM), CardLine(slot, 1)));
                 });
             }
         });
         root.spawn(Node { height: vh(3), ..default() });
-        root.spawn(text(format!("HI SCORE  {}", session.hi_score), 3.0, DIM));
+        root.spawn(text(tf("HI SCORE  {}", &[&session.hi_score]), 3.0, DIM));
         if net.linked() {
             root.spawn((text("", 2.6, DIM), PingLine));
         }
         if !net.linked() && !net.note.is_empty() {
-            root.spawn(text(format!("LAN: {}", net.note), 2.6, RED));
+            root.spawn(text(tf("LAN: {}", &[&net.note]), 2.6, RED));
         }
         for hint in hints(&platform) {
             root.spawn(text(hint, 2.2, DIM));
@@ -194,11 +194,11 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, net: Res<
 
 fn device_name(d: Device, net: &Net) -> String {
     match d {
-        Device::KeysLeft => "KEYS WASD".into(),
-        Device::KeysRight => "KEYS ARROWS".into(),
-        Device::Pad(_) => "CONTROLLER".into(),
+        Device::KeysLeft => t("KEYS WASD").into(),
+        Device::KeysRight => t("KEYS ARROWS").into(),
+        Device::Pad(_) => t("CONTROLLER").into(),
         Device::Net(i) => net.names[i as usize].to_uppercase(),
-        Device::Bot => "CPU".into(),
+        Device::Bot => t("CPU").into(),
     }
 }
 
@@ -294,9 +294,9 @@ fn input(
 /// What an empty card says: a controller that is on but hasn't joined, or just how to join.
 fn empty_card(free_pad: bool, keyboard: bool) -> (&'static str, &'static str) {
     match (free_pad, keyboard) {
-        (true, _) => ("CONTROLLER FOUND", "PRESS A TO JOIN"),
-        (false, true) => ("PRESS A TO JOIN", "or Space / Enter"),
-        (false, false) => ("PRESS A TO JOIN", ""),
+        (true, _) => (t("CONTROLLER FOUND"), t("PRESS A TO JOIN")),
+        (false, true) => (t("PRESS A TO JOIN"), t("or Space / Enter")),
+        (false, false) => (t("PRESS A TO JOIN"), ""),
     }
 }
 
@@ -318,43 +318,43 @@ fn refresh(
     let mut free = devices.0.iter().filter(|(d, _)| matches!(d, Device::Pad(_)) && !joined.contains(d)).filter(|_| !net.linked());
     let card_text: Vec<(String, String)> = (0..2)
         .map(|i| match &session.slots[i] {
-            Some(s) => (device_name(s.device, &net), "READY   B leave".into()),
+            Some(s) => (device_name(s.device, &net), t("READY   B leave").into()),
             None => {
                 let (a, b) = empty_card(free.next().is_some(), platform.keyboard && !net.linked());
                 (a.into(), b.into())
             }
         })
         .collect();
-    for (mut t, mut color, line, card, ping) in &mut lines {
+    for (mut txt, mut color, line, card, ping) in &mut lines {
         if ping {
             let s = match net.ping {
-                Some((rtt, delay)) => format!("LAN  round trip {rtt} ms  -  input delay {delay} ({} ms)", (delay * 50).div_ceil(3)),
-                None => "LAN  measuring the connection...".into(),
+                Some((rtt, delay)) => tf("LAN  round trip {} ms  -  input delay {} ({} ms)", &[&rtt, &delay, &(delay * 50).div_ceil(3)]),
+                None => t("LAN  measuring the connection...").into(),
             };
-            set_text(&mut t, s);
+            set_text(&mut txt, s);
         }
         if let Some(MenuLine(i)) = line {
             let label = match items.get(*i) {
-                Some(Item::Play) => "PLAY",
-                Some(Item::Lan) => "LAN CO-OP",
-                Some(Item::HiScores) => "HI SCORES",
-                Some(Item::Achievements) => "ACHIEVEMENTS",
-                Some(Item::Settings) => "SETTINGS",
-                Some(Item::Exit) => "EXIT",
-                Some(Item::Leave) => "LEAVE LAN",
+                Some(Item::Play) => t("PLAY"),
+                Some(Item::Lan) => t("LAN CO-OP"),
+                Some(Item::HiScores) => t("HI SCORES"),
+                Some(Item::Achievements) => t("ACHIEVEMENTS"),
+                Some(Item::Settings) => t("SETTINGS"),
+                Some(Item::Exit) => t("EXIT"),
+                Some(Item::Leave) => t("LEAVE LAN"),
                 None => "",
             };
-            set_text(&mut t, menu_label(menu.sel == *i, label));
+            set_text(&mut txt, menu_label(menu.sel == *i, label));
             // The modes wait for a player.
             let waiting = session.players() == 0 && items.get(*i) == Some(&Item::Play);
             color.0 = if waiting { DIM } else { INK };
         }
         if let Some(&CardLine(i, row)) = card {
             let (a, b) = &card_text[i];
-            set_text(&mut t, if row == 0 { a.clone() } else { b.clone() });
+            set_text(&mut txt, if row == 0 { a.clone() } else { b.clone() });
             // The line that says to press A blinks.
             let base = if row == 0 { INK } else { DIM };
-            let press = session.slots[i].is_none() && (if row == 0 { a } else { b }).starts_with("PRESS");
+            let press = session.slots[i].is_none() && (if row == 0 { a } else { b }) == t("PRESS A TO JOIN");
             color.0 = if press { SLOT_COLORS[i].with_alpha(blink) } else { base };
         }
     }

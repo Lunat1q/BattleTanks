@@ -80,18 +80,18 @@ pub fn table(session: &Session, view: Option<TallyView>) -> String {
     out += "\n";
     if let Some(l) = cleared.filter(|_| view.is_some_and(|v| v.bonus)) {
         if session.mode == Mode::City {
-            out += &format!("\n{:8}{:>16}", "TIME", crate::scores::clock_text(l.tenths));
+            out += &format!("\n{:8}{:>16}", t("TIME"), crate::scores::clock_text(l.tenths));
         } else {
             out += &format!("\n{:8}", format!("{}:{:02}", l.tenths / 600, l.tenths / 10 % 60));
             for _ in &present {
-                out += &format!("{:>16}", format!("+{} TIME", session.bonus));
+                out += &format!("{:>16}", tf("+{} TIME", &[&session.bonus]));
             }
         }
     } else if cleared.is_some() {
         out += "\n";
     }
     let show_total = view.is_none_or(|v| v.total);
-    out += &format!("\n{:8}", if show_total { "SCORE" } else { "" });
+    out += &format!("\n{:8}", if show_total { t("SCORE") } else { "" });
     for &i in &present {
         let score = session.slots[i].as_ref().map_or(0, |s| s.score);
         out += &format!("{:>16}", if show_total { score.to_string() } else { String::new() });

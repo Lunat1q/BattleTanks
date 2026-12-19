@@ -1,5 +1,6 @@
 //! BOOT CAMP's script: the stations up the drill road (`levels/drill.txt`, one screen each) and the general's steps.
 
+use crate::lang::en;
 use crate::rules::EnemyKind::{self, Armor, Basic, Fast, Power};
 use crate::rules::PowerKind::{self, Grenade, Helmet, Shovel, Star, Tank};
 use bevy::math::Vec2;
@@ -87,52 +88,77 @@ pub const GUNS: [Vec2; 3] = [v(56.0, 760.0), v(104.0, 760.0), v(152.0, 760.0)];
 pub const EXAM: [EnemyKind; 6] = [Basic, Fast, Basic, Power, Fast, Armor];
 
 pub const STEPS: [Step; 24] = [
-    step(0, "ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM.", "PRESS A", Goal::Talk),
-    step(0, "HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP.", "PRESS A", Goal::Talk),
+    step(0, en("ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM."), en("PRESS A"), Goal::Talk),
+    step(0, en("HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP."), en("PRESS A"), Goal::Talk),
     step(
         0,
-        "LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!",
-        "DRIVE TO THE TARGET",
+        en("LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!"),
+        en("DRIVE TO THE TARGET"),
         reach(24.0, 64.0),
     ),
-    step(0, "BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!", "SHOOT THROUGH THE BRICK", reach(104.0, 168.0)),
-    step(1, "STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT.", "GO ROUND THE STEEL", reach(104.0, 320.0)),
-    step(1, "WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP.", "CROSS AT THE GAP", reach(32.0, 384.0)),
-    step(2, "TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE.", "HIDE IN THE TREES", reach(48.0, 504.0)),
+    step(
+        0,
+        en("BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!"),
+        en("SHOOT THROUGH THE BRICK"),
+        reach(104.0, 168.0),
+    ),
+    step(
+        1,
+        en("STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT."),
+        en("GO ROUND THE STEEL"),
+        reach(104.0, 320.0),
+    ),
+    step(
+        1,
+        en("WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP."),
+        en("CROSS AT THE GAP"),
+        reach(32.0, 384.0),
+    ),
+    step(2, en("TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE."), en("HIDE IN THE TREES"), reach(48.0, 504.0)),
     step(
         2,
-        "ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE.",
-        "STOP ON THE ICE",
+        en("ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE."),
+        en("STOP ON THE ICE"),
         reach(152.0, 600.0),
     ),
     step(
         3,
-        "HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT.",
-        "PICK UP THE HELMET",
+        en("HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT."),
+        en("PICK UP THE HELMET"),
         Goal::Clear(&[Helmet], &[]),
     ),
     step(
         3,
-        "GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!",
-        "RUN PAST THE GUNS",
+        en("GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!"),
+        en("RUN PAST THE GUNS"),
         Goal::Run(v(184.0, 744.0), &GUNS),
     ),
     step(
         4,
-        "STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL.",
-        "PICK UP THREE STARS",
+        en("STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL."),
+        en("PICK UP THREE STARS"),
         Goal::Clear(&[Star, Star, Star], &[]),
     ),
     stars(
-        step(4, "REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!", "BREAK INTO THE STEEL", reach(104.0, 960.0)),
+        step(
+            4,
+            en("REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!"),
+            en("BREAK INTO THE STEEL"),
+            reach(104.0, 960.0),
+        ),
         Stars::AtLeast(3),
     ),
-    step(5, "A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW.", "PICK UP THE FOURTH STAR", Goal::Clear(&[Star], &[])),
+    step(
+        5,
+        en("A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW."),
+        en("PICK UP THE FOURTH STAR"),
+        Goal::Clear(&[Star], &[]),
+    ),
     stars(
         step(
             5,
-            "SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE.",
-            "SWIM TO THE ISLAND",
+            en("SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE."),
+            en("SWIM TO THE ISLAND"),
             reach(104.0, 1160.0),
         ),
         Stars::AtLeast(4),
@@ -140,53 +166,64 @@ pub const STEPS: [Step; 24] = [
     stars(
         step(
             6,
-            "PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!",
-            "DESTROY THE LIGHT TANK",
+            en("PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!"),
+            en("DESTROY THE LIGHT TANK"),
             Goal::Clear(&[], &[Basic]),
         ),
         Stars::Off,
     ),
-    step(6, "A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!", "DESTROY THE SCOUT", Goal::Clear(&[], &[Fast])),
-    step(6, "A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO.", "DESTROY THE GUNNER", Goal::Clear(&[], &[Power])),
-    step(6, "A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!", "DESTROY THE HEAVY", Goal::Clear(&[], &[Armor])),
+    step(6, en("A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!"), en("DESTROY THE SCOUT"), Goal::Clear(&[], &[Fast])),
+    step(6, en("A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO."), en("DESTROY THE GUNNER"), Goal::Clear(&[], &[Power])),
+    step(6, en("A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!"), en("DESTROY THE HEAVY"), Goal::Clear(&[], &[Armor])),
     step(
         6,
-        "THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP.",
-        "GRAB THE GRENADE",
+        en("THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP."),
+        en("GRAB THE GRENADE"),
         Goal::Clear(&[Grenade], &[Basic, Basic, Basic]),
     ),
     step(
         6,
-        "CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS.",
-        "FREEZE THEM, FINISH THEM",
+        en("CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS."),
+        en("FREEZE THEM, FINISH THEM"),
         Goal::Clear(&[PowerKind::Clock], &[Fast, Basic, Fast]),
     ),
     step(
         7,
-        "THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL.",
-        "PICK UP THE SHOVEL",
+        en("THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL."),
+        en("PICK UP THE SHOVEL"),
         Goal::Clear(&[Shovel], &[]),
     ),
-    step(7, "AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO.", "PICK UP THE TANK", Goal::Clear(&[Tank], &[])),
-    step(7, "FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!", "DEFEND HQ: 6 TANKS", Goal::Clear(&[], &EXAM)),
+    step(7, en("AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO."), en("PICK UP THE TANK"), Goal::Clear(&[Tank], &[])),
+    step(
+        7,
+        en("FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!"),
+        en("DEFEND HQ: 6 TANKS"),
+        Goal::Clear(&[], &EXAM),
+    ),
     // The last line depends on how the drill went (`graduation`).
-    step(7, "", "PRESS A", Goal::Talk),
+    step(7, "", en("PRESS A"), Goal::Talk),
 ];
 
 pub const LOST: [&str; 6] = [
-    "MY TANK! THAT'S COMING OUT OF YOUR PAY!",
-    "WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!",
-    "ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!",
-    "SHELLS ARE FOR DODGING, RECRUIT! DODGING!",
-    "I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!",
-    "MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!",
+    en("MY TANK! THAT'S COMING OUT OF YOUR PAY!"),
+    en("WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!"),
+    en("ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!"),
+    en("SHELLS ARE FOR DODGING, RECRUIT! DODGING!"),
+    en("I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!"),
+    en("MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!"),
 ];
-pub const STUNNED: &str = "STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!";
-pub const OWN_HQ: &str = "YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!";
-pub const HQ_LOST: &str = "THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!";
-pub const NAG: [&str; 2] = ["I'M NOT GETTING ANY YOUNGER, RECRUIT!", "ANY DAY NOW! THE WAR WON'T WAIT!"];
-pub const PRAISE: [&str; 6] =
-    ["ADEQUATE.", "FINE. NEXT!", "HMPF. LUCKY.", "DON'T LET IT GO TO YOUR HEAD.", "THAT'LL DO.", "ACCEPTABLE. BARELY."];
+pub const STUNNED: &str = en("STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!");
+pub const OWN_HQ: &str = en("YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!");
+pub const HQ_LOST: &str = en("THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!");
+pub const NAG: [&str; 2] = [en("I'M NOT GETTING ANY YOUNGER, RECRUIT!"), en("ANY DAY NOW! THE WAR WON'T WAIT!")];
+pub const PRAISE: [&str; 6] = [
+    en("ADEQUATE."),
+    en("FINE. NEXT!"),
+    en("HMPF. LUCKY."),
+    en("DON'T LET IT GO TO YOUR HEAD."),
+    en("THAT'LL DO."),
+    en("ACCEPTABLE. BARELY."),
+];
 
 /// Achievements for finishing, by how many times he got angry.
 pub fn medals(anger: u32) -> &'static [&'static str] {
@@ -196,9 +233,9 @@ pub fn medals(anger: u32) -> &'static [&'static str] {
 /// His last words, by how many times he got angry.
 pub fn graduation(anger: u32) -> &'static str {
     match anger {
-        0 => "FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!",
-        1..=3 => "NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!",
-        4..=8 => "YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!",
-        _ => "YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!",
+        0 => en("FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!"),
+        1..=3 => en("NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!"),
+        4..=8 => en("YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!"),
+        _ => en("YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!"),
     }
 }

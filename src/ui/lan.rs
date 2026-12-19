@@ -41,23 +41,23 @@ fn close(mut net: ResMut<Net>, platform: Res<Platform>) {
 
 fn spawn(mut commands: Commands, mut heads: Headings) {
     commands.spawn((screen_root(), DespawnOnExit(Screen::Lan))).with_children(|root| {
-        root.spawn(heads.node("LAN CO-OP", Block::Water, 7.5));
-        root.spawn(text("two players, one game, same Wi-Fi", 3.0, DIM));
+        root.spawn(heads.node(t("LAN CO-OP"), Block::Water, 7.5));
+        root.spawn(text(t("two players, one game, same Wi-Fi"), 3.0, DIM));
         root.spawn(Node { height: vh(3), ..default() });
         root.spawn((text("", 4.4, INK), Node { flex_direction: FlexDirection::Column, ..default() }, Body));
         root.spawn(Node { height: vh(3), ..default() });
         root.spawn((text("", 3.0, RED), Note));
-        root.spawn(text("one player picks HOST GAME, the other joins it  |  A pick  B back", 2.4, DIM));
+        root.spawn(text(t("one player picks HOST GAME, the other joins it  |  A pick  B back"), 2.4, DIM));
     });
 }
 
 /// Menu entries: HOST GAME, one per host heard, BACK; or just CANCEL while hosting or joining.
 fn entries(net: &Net) -> Vec<String> {
     if net.hosting() || net.joining() {
-        return vec!["CANCEL".into()];
+        return vec![t("CANCEL").into()];
     }
-    let hosts = net.finder.iter().flat_map(|f| &f.found).map(|f| format!("JOIN  {}", f.name.to_uppercase()));
-    std::iter::once("HOST GAME".to_string()).chain(hosts).chain(std::iter::once("BACK".into())).collect()
+    let hosts = net.finder.iter().flat_map(|f| &f.found).map(|f| tf("JOIN  {}", &[&f.name.to_uppercase()]));
+    std::iter::once(t("HOST GAME").to_string()).chain(hosts).chain(std::iter::once(t("BACK").into())).collect()
 }
 
 fn input(
@@ -101,22 +101,22 @@ fn input(
 fn refresh(net: Res<Net>, sel: Res<Sel>, mut body: Query<&mut Text, (With<Body>, Without<Note>)>, mut note: Query<&mut Text, With<Note>>) {
     let mut lines = Vec::new();
     if net.hosting() {
-        lines.push(format!("HOSTING AS {}", net.name.to_uppercase()));
-        lines.push("waiting for player 2...".into());
+        lines.push(tf("HOSTING AS {}", &[&net.name.to_uppercase()]));
+        lines.push(t("waiting for player 2...").into());
         lines.push(String::new());
     } else if net.joining() {
-        lines.push("CONNECTING...".into());
+        lines.push(t("CONNECTING...").into());
         lines.push(String::new());
     }
     let items = entries(&net);
     lines.extend(items.iter().enumerate().map(|(i, s)| menu_label(sel.0 == i, s)));
     if items.len() == 2 {
-        lines.insert(1, "(no games found yet)".into());
+        lines.insert(1, t("(no games found yet)").into());
     }
-    if let Ok(mut t) = body.single_mut() {
-        set_text(&mut t, lines.join("\n"));
+    if let Ok(mut txt) = body.single_mut() {
+        set_text(&mut txt, lines.join("\n"));
     }
-    if let Ok(mut t) = note.single_mut() {
-        set_text(&mut t, net.note.clone());
+    if let Ok(mut txt) = note.single_mut() {
+        set_text(&mut txt, net.note.clone());
     }
 }

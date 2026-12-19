@@ -1,0 +1,1262 @@
+# Chinese (Simplified) (zh). Blocks of two lines: the English key, then its translation; \n = line break.
+# Draft by Claude: needs a native speaker's review before it ships (plan M31).
+
+Basic Training
+基础训练
+
+Graduate from General Boomsworth's BOOT CAMP.
+从布姆斯沃斯将军的新兵训练结业。
+
+Teacher's Pet
+老师的宠儿
+
+Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing.
+完美完成新兵训练：不损失坦克、不误伤队友、指挥部屹立。
+
+First Blood
+第一滴血
+
+Destroy your first enemy tank.
+摧毁你的第一辆敌方坦克。
+
+Rookie
+菜鸟
+
+Clear stage 1.
+通过第 1 关。
+
+Veteran
+老兵
+
+Clear stage 10.
+通过第 10 关。
+
+Commander
+指挥官
+
+Clear stage 20.
+通过第 20 关。
+
+Last Stand
+最后防线
+
+Clear stage 30.
+通过第 30 关。
+
+Second Lap
+第二圈
+
+Clear stage 31: the maps start over, the enemies don't.
+通过第 31 关：地图从头再来，敌人可不会。
+
+Flawless
+完美无缺
+
+Clear a classic stage without losing a tank.
+不损失坦克通过一个经典关卡。
+
+Iron Wall
+铜墙铁壁
+
+Clear 5 classic stages in a row without losing a tank, in one run.
+一局内连续 5 个经典关卡不损失坦克。
+
+Lone Wolf
+独狼
+
+Clear stage 20 in a one-player run.
+在单人游戏中通过第 20 关。
+
+Brothers in Arms
+战友
+
+Clear a classic stage with two players.
+两人通过一个经典关卡。
+
+City Duo
+城市搭档
+
+Clear a City Run district with two players.
+两人通过一个城市突袭城区。
+
+LAN Party
+局域网派对
+
+Clear a stage or district in LAN co-op.
+在局域网合作中通过一个关卡或城区。
+
+Lifeline
+救命稻草
+
+Borrow a spare tank from your partner.
+向队友借一辆备用坦克。
+
+Off the Beaten Track
+另辟蹊径
+
+Flattened the farms, the hedges and one very confused scarecrow.
+农场、树篱和一个非常困惑的稻草人，全被压平了。
+
+Everything Must Go
+清仓大甩卖
+
+Clearance sale: the stalls, the arcades and the stallholders' tanks.
+全部清空：摊位、拱廊和摊主们的坦克。
+
+Lock, Stock and Barrel
+闸门与炮管
+
+Took the locks, the bridges and the boss's last barrel.
+拿下了船闸、桥梁和首领的最后一根炮管。
+
+Urban Renewal
+旧城改造
+
+The church has a new skylight. You're welcome.
+教堂多了一个新天窗。不客气。
+
+Strike While the Iron's Hot
+趁热打铁
+
+Cooled the ironworks down. Permanently.
+钢铁厂冷却了。永久地。
+
+Cool Under Fire
+冷静沉着
+
+Kept your head on the ice. Most of the other tanks didn't.
+你在冰上保持了冷静。大多数坦克可没有。
+
+Dock Holiday
+码头假期
+
+Every container opened, every crane bent. Shipping is delayed.
+每个集装箱都打开了，每台吊车都弯了。发货延迟。
+
+Off the Rails
+脱轨
+
+The 5:15 to the Citadel is cancelled due to tanks on the line.
+开往堡垒的 5:15 列车停运：轨道上有坦克。
+
+Gatecrasher
+不速之客
+
+Didn't knock.
+没敲门。
+
+Siege the Day
+攻城之日
+
+The Citadel has fallen. Somebody tell the boss, he's still on fire.
+堡垒已陷落。谁去告诉首领，他还在着火。
+
+Untouchable
+不可触碰
+
+Clear a district without losing a tank.
+不损失坦克通过一个城区。
+
+Ghost
+幽灵
+
+Clear The Citadel without losing a tank.
+不损失坦克通过堡垒。
+
+Digger
+挖掘者
+
+Open a secret stash.
+打开一个秘密藏宝点。
+
+Treasure Hunter
+寻宝猎人
+
+Open all 3 secret stashes in one district.
+打开一个城区的全部 3 个秘密藏宝点。
+
+Boss Slayer
+首领杀手
+
+Destroy 10 district bosses.
+摧毁 10 个城区首领。
+
+Wallbreaker
+破城者
+
+Destroy 100 bastion turrets.
+摧毁 100 座堡垒炮塔。
+
+Tank Buster
+坦克克星
+
+Destroy 100 enemy tanks.
+摧毁 100 辆敌方坦克。
+
+Scrap Dealer
+废铁商
+
+Destroy 1,000 enemy tanks.
+摧毁 1,000 辆敌方坦克。
+
+Tank Graveyard
+坦克坟场
+
+Destroy 5,000 enemy tanks.
+摧毁 5,000 辆敌方坦克。
+
+Can Opener
+开罐器
+
+Destroy 100 HEAVY tanks.
+摧毁 100 辆重型坦克。
+
+Hot Streak
+手感火热
+
+Destroy 10 enemies in a row without losing a tank.
+不损失坦克连续摧毁 10 个敌人。
+
+Rampage
+横冲直撞
+
+Destroy 25 enemies in a row without losing a tank.
+不损失坦克连续摧毁 25 个敌人。
+
+Unstoppable
+势不可挡
+
+Destroy 50 enemies in a row without losing a tank.
+不损失坦克连续摧毁 50 个敌人。
+
+Twenty Grand
+两万分
+
+Score 20,000 points in one classic run.
+在一局经典模式中得到 20,000 分。
+
+Fifty Grand
+五万分
+
+Score 50,000 points in one classic run.
+在一局经典模式中得到 50,000 分。
+
+Six Figures
+六位数
+
+Score 100,000 points in one classic run.
+在一局经典模式中得到 100,000 分。
+
+Clean Sweep
+一扫而空
+
+Destroy 4 or more enemies with one grenade.
+用一枚手雷摧毁 4 个或更多敌人。
+
+Fully Loaded
+全副武装
+
+Reach star level 3.
+达到星级 3。
+
+With Friends Like These
+有这样的朋友
+
+Stun your partner with friendly fire and watch an enemy finish the job.
+误伤队友使其瘫痪，然后看着敌人补刀。
+
+Star Thief
+偷星贼
+
+Take every star in a City Run district while your partner gets none.
+拿走一个城区的所有星星，队友一颗也没有。
+
+Own Goal
+乌龙球
+
+Shoot your own base.
+射击你自己的基地。
+
+Borrowed Time
+借来的时间
+
+Take your partner's last spare tank and lose it within 10 seconds.
+拿走队友最后一辆备用坦克，并在 10 秒内损失它。
+
+Loan Shark
+放高利贷
+
+Borrow 5 tanks from your partner in one run.
+一局内向队友借 5 辆坦克。
+
+Conscientious Objector
+和平主义者
+
+Clear a classic stage in two-player without a single kill. Your partner did all 20.
+两人通过经典关卡而你一个没打。队友包办了 20 个。
+
+Backseat Driver
+后座司机
+
+Be out of tanks when your partner clears the stage alone.
+队友独自通关时，你已经没有坦克了。
+
+Overkill
+杀鸡用牛刀
+
+Use a grenade on an empty field.
+在空无一敌的场上使用手雷。
+
+Six Pack
+六连包
+
+Destroy 6 enemies with one grenade.
+用一枚手雷摧毁 6 个敌人。
+
+Mutual Destruction
+同归于尽
+
+You and an enemy destroy each other in the same moment.
+你和一个敌人在同一瞬间互相摧毁。
+
+Hanging by a Thread
+千钧一发
+
+Clear a classic stage with every brick of the base ring shot away.
+基地围墙的砖全被打光时通过经典关卡。
+
+Friendly Fire Enthusiast
+误伤爱好者
+
+Stun your partner 10 times in one stage.
+在一个关卡中误伤队友 10 次。
+
+Bathroom Break
+上厕所
+
+Pause 10 times in one stage.
+在一个关卡中暂停 10 次。
+
+Bullet Ballet
+炮弹芭蕾
+
+Cancel 100 enemy shells with your own.
+用自己的炮弹抵消 100 发敌方炮弹。
+
+Look Both Ways
+左右看看
+
+Crossed a two-lane road the way Mum taught you, then honked. On the very first screen.
+像妈妈教的那样过了双车道，然后按了喇叭。就在第一屏。
+
+CLASSIC
+经典
+
+DUO
+搭档
+
+CITY
+城市
+
+CITY+
+城市+
+
+COMBAT
+战斗
+
+FUN
+趣味
+
+OUTSKIRTS
+郊区
+
+MARKET ROW
+集市街
+
+CANAL WARD
+运河区
+
+OLD TOWN
+老城区
+
+IRONWORKS
+钢铁厂
+
+FROST PARK
+冰霜公园
+
+HARBOUR
+港口
+
+RAIL YARDS
+铁路货场
+
+CITADEL GATE
+堡垒大门
+
+THE CITADEL
+堡垒
+
+FIRE
+开火
+
+PAUSE
+暂停
+
+UP
+上
+
+DOWN
+下
+
+LEFT
+左
+
+RIGHT
+右
+
+CONTROLLER
+手柄
+
+KEYS 1
+键盘 1
+
+KEYS 2
+键盘 2
+
+ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM.
+立正，新兵！我是布姆斯沃斯将军，从今天起你就是我的麻烦。
+
+PRESS A
+按 A
+
+HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP.
+指挥部就在这条路的尽头。我会一路操练你过去。尽量跟上。
+
+LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!
+让我看看你怎么开。摇杆或方向键。开到那个发光的方块上。最好是今天！
+
+DRIVE TO THE TARGET
+开到目标处
+
+BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!
+砖墙。按 A 开火。炮弹早餐就吃砖头。轰开它！
+
+SHOOT THROUGH THE BRICK
+打穿砖墙
+
+STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT.
+钢板！你的炮弹只会弹开。永远别跟钢板较劲。绕过去。
+
+GO ROUND THE STEEL
+绕过钢板
+
+WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP.
+水。坦克不会游泳，新兵。炮弹能飞过去，你不能。找到缺口。
+
+CROSS AT THE GAP
+从缺口通过
+
+TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE.
+树林能藏住你的坦克。钻进去。我看不见你了。终于清静了。
+
+HIDE IN THE TREES
+躲进树林
+
+ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE.
+冰面！松开摇杆你还会继续滑。停在方块上。不许在我的冰上哭。
+
+STOP ON THE ICE
+在冰上停稳
+
+HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT.
+头盔：十秒的力场。拿上它。你马上就会用到。
+
+PICK UP THE HELMET
+拿起头盔
+
+GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!
+炮台！头盔发光时，它们的炮弹伤不到你。冲过那条走廊！
+
+RUN PAST THE GUNS
+冲过炮台
+
+STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL.
+星星！每一颗都让你的炮更凶。三颗星就能打碎钢板。
+
+PICK UP THREE STARS
+拿起三颗星
+
+REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!
+还记得钢板吗？现在你可以跟它较劲了。轰进那个金库！
+
+BREAK INTO THE STEEL
+打碎钢板
+
+A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW.
+第四颗星。现在你的坦克能浮起来了。对，浮起来。别问我为什么。
+
+PICK UP THE FOURTH STAR
+拿起第四颗星
+
+SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE.
+游到那个岛上。四颗星还能替你挡一发。就一发！然后就没了。
+
+SWIM TO THE ISLAND
+游到岛上
+
+PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!
+玩够了，星星没收。轻型坦克：又慢又笨又好打。跟你一样。摧毁它！
+
+DESTROY THE LIGHT TANK
+摧毁轻型坦克
+
+A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!
+侦察车。快得像八卦。瞄准它要去的地方，而不是它待过的地方！
+
+DESTROY THE SCOUT
+摧毁侦察车
+
+A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO.
+炮击车。它的炮弹很快。你先开火。第二炮也是你。
+
+DESTROY THE GUNNER
+摧毁炮击车
+
+A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!
+重型坦克。能挨三发，被打疼了就变白。继续猛轰！
+
+DESTROY THE HEAVY
+摧毁重型坦克
+
+THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP.
+来了三个！等它们全出来，就去拿手雷。所有敌人砰的一声。
+
+GRAB THE GRENADE
+拿起手雷
+
+CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS.
+时钟：拿到它，敌人全部冻住。接下来你知道该干什么。
+
+FREEZE THEM, FINISH THEM
+冻住它们，干掉它们
+
+THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL.
+那颗金星就是指挥部。它要是炸了，我们就躺着回家。铁锹能给它围上钢墙。
+
+PICK UP THE SHOVEL
+拿起铁锹
+
+AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO.
+一辆额外的坦克。别产生感情。你会弄丢它的。谁都一样。
+
+PICK UP THE TANK
+拿起坦克
+
+FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!
+期末考试！六辆坦克冲向指挥部。闪烁的会掉宝贝。守住！
+
+DEFEND HQ: 6 TANKS
+守住指挥部：6 辆坦克
+
+MY TANK! THAT'S COMING OUT OF YOUR PAY!
+我的坦克！从你军饷里扣！
+
+WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!
+刚才那是什么？！你闭眼了吗？！
+
+ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!
+又一辆？！你知道那玩意儿多贵吗？！
+
+SHELLS ARE FOR DODGING, RECRUIT! DODGING!
+炮弹是用来躲的，新兵！躲！
+
+I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!
+我见过购物车都开得比你好！
+
+MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!
+我奶奶都躲得比你好，她可是座雕像！
+
+STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!
+别互相打了！留着打敌人！
+
+YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!
+你打了指挥部？！我们自己的指挥部？！从头来！
+
+THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!
+他们炸了指挥部！难以置信！从头来！
+
+I'M NOT GETTING ANY YOUNGER, RECRUIT!
+我可不是越活越年轻，新兵！
+
+ANY DAY NOW! THE WAR WON'T WAIT!
+快点！战争可不等人！
+
+ADEQUATE.
+还行。
+
+FINE. NEXT!
+好。下一个！
+
+HMPF. LUCKY.
+哼。走运。
+
+DON'T LET IT GO TO YOUR HEAD.
+别得意忘形。
+
+THAT'LL DO.
+可以了。
+
+ACCEPTABLE. BARELY.
+勉强合格。
+
+FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!
+完美。我没哭，是烟熏的。你现在是坦克兵了。解散！
+
+NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!
+不错，新兵。不算好，但不坏。通过了。解散！
+
+YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!
+通过了。勉强。我会在办公室里对着纸袋呼吸。解散！
+
+YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!
+通过了，但只是因为我受不了了。从我眼前消失！
+
+lost sync
+同步丢失
+
+lost the connection
+连接断开
+
+the partner left
+队友已离开
+
+waiting for {}...
+正在等待 {}...
+
+can't look for games here: {}
+无法在这里搜索游戏：{}
+
+can't host: {}
+无法创建游戏：{}
+
+{} runs v{}, this is v{}
+{} 运行 v{}，本机是 v{}
+
+the host hung up
+主机已挂断
+
+can't reach {}: {}
+无法连接 {}：{}
+
+join failed: {}
+加入失败：{}
+
+that host speaks another protocol
+该主机使用不同的协议
+
+LIGHT
+轻型
+
+SCOUT
+侦察
+
+GUNNER
+炮击
+
+HEAVY
+重型
+
+FPS LIMIT
+帧率上限
+
+VSYNC
+垂直同步
+
+FULLSCREEN
+全屏
+
+SOUND FX
+音效
+
+MUSIC
+音乐
+
+SCREEN SHAKE
+画面震动
+
+SHOW FPS
+显示帧率
+
+FRIENDLY FIRE
+友军误伤
+
+VIBRATION
+振动
+
+EASY MODE
+简单模式
+
+P2 MENUS
+2P 操作菜单
+
+LANGUAGE
+语言
+
+ON
+开
+
+OFF
+关
+
+OFF - 2P NOT RANKED
+关 - 双人不计排名
+
+ON - NOT RANKED
+开 - 不计排名
+
+OFF - 1P ONLY
+关 - 仅 1P
+
+AUTO ({})
+自动（{}）
+
+ACHIEVEMENTS
+成就
+
+{} of {} points earned   |   {} / {} unlocked
+已获得 {} / {} 点   |   已解锁 {} / {}
+
+left/right  category      up/down  scroll      B  back
+左右  分类      上下  滚动      B  返回
+
+Hidden achievement - keep playing to find it.
+隐藏成就 - 继续游戏来发现它。
+
+DISTRICT {}   TIME {}
+城区 {}   时间 {}
+
+SCORE {}
+得分 {}
+
+WORLD BOARD
+世界排行榜
+
+enter your name
+输入你的名字
+
+up/down letter   left/right move   A send   B skip
+上下 字母   左右 移动   A 发送   B 跳过
+
+sending score...
+正在发送分数...
+
+press A
+按 A
+
+offline - score not sent
+离线 - 分数未发送
+
+WORLD RANK #{} OF {}
+世界排名 第 {} 名 / 共 {}
+
+OUTSIDE THE TOP 1000 ({} RUNS)
+未进前 1000（{} 局）
+
+{}P BOARD
+{}P 排行榜
+
+DISTRICT {} {}P FASTEST
+城区 {} {}P 最快
+
+CHANGELOG
+更新日志
+
+OST
+OST
+
+SOUND TEST
+音效测试
+
+BOSSES
+首领
+
+BUNKER
+地堡
+
+ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS
+成就解锁：左右看看
+
+you found the secret bunker
+你发现了秘密地堡
+
+PLAYING
+播放中
+
+PAUSED
+已暂停
+
+up/down  scroll      left/right  tab      B  back
+上下  滚动      左右  标签      B  返回
+
+MUSIC is off in SETTINGS - turn it up to listen
+设置中音乐已关闭 - 调高音量才能听
+
+A  play / pause      up/down  pick      left/right  tab      B  back
+A  播放 / 暂停      上下  选择      左右  标签      B  返回
+
+A  play      up/down  pick      left/right  tab      B  back
+A  播放      上下  选择      左右  标签      B  返回
+
+press A to join, then A to fight      B  back
+按 A 加入，再按 A 开战      B  返回
+
+A  fight      2nd player: A to join      B  back
+A  开战      2P：按 A 加入      B  返回
+
+A  fight (2 players)      up/down  pick      B  back
+A  开战（2 人）      上下  选择      B  返回
+
+CITY RUN
+城市突袭
+
+left/right choose   A start   B back   -   power-ups reset every district
+左右 选择   A 开始   B 返回   -   道具每个城区重置
+
+BEST {}
+最佳 {}
+
+CLEARED
+已通过
+
+DISTRICT {}
+城区 {}
+
+CONTROLS
+操作
+
+{} is {} {}'s only button
+{} 是 {} {} 唯一的按钮
+
+{} is {} {}'s only key
+{} 是 {} {} 唯一的按键
+
+{} is the most - change or remove one
+最多 {} 个 - 请更换或删除一个
+
+{} needs at least one button
+{} 至少需要一个按钮
+
+{} needs at least one key
+{} 至少需要一个按键
+
+STICK DEAD ZONE
+摇杆死区
+
+RESET {}
+重置{}
+
+BACK
+返回
+
+move: D-pad / left stick      menus: A confirm, B back
+移动：方向键 / 左摇杆      菜单：A 确认，B 返回
+
+menus: FIRE confirms, Backspace goes back
+菜单：开火确认，Backspace 返回
+
+press a button for {} {} ... {}      Backspace cancels
+请为 {} {} 按下按钮 ... {}      Backspace 取消
+
+press a key for {} {} ... {}      Backspace or B cancels
+请为 {} {} 按下按键 ... {}      Backspace 或 B 取消
+
+left / right  pick a tab      {} back
+左右  选择标签      {} 返回
+
+left / right  change - raise it if the tank turns by itself      {} back
+左右  调整 - 坦克自己转向时调高      {} 返回
+
+{} change      {} remove      {} back
+{} 更改      {} 删除      {} 返回
+
+{} add a button      {} back
+{} 添加按钮      {} 返回
+
+{} add a key      {} back
+{} 添加按键      {} 返回
+
+{} pick      {} back
+{} 选择      {} 返回
+
+AUTO MIX
+自动编组
+
+{}  {} PT   {}
+{}  {} 点   {}
+
+DRAFT
+部队编制
+
+{} points each - NPCs join the fight one by one
+每人 {} 点 - NPC 逐个加入战斗
+
+PLAYER {}
+玩家 {}
+
+each on their own pad:   up/down choose   left/right count   A ready   B back
+各用自己的手柄：   上下 选择   左右 数量   A 准备   B 返回
+
+READY   B change
+已准备   B 修改
+
+{} POINTS LEFT   A ready
+剩余 {} 点   A 准备
+
+GENERAL BOOMSWORTH
+布姆斯沃斯将军
+
+BOOT CAMP
+新兵训练
+
+OBJECTIVE
+目标
+
+GENERAL'S TEMPER
+将军的脾气
+
+DRILL {} / {}
+训练 {} / {}
+
+DRIVE ON
+继续前进
+
+A: CONTINUE
+A：继续
+
+HI SCORES
+最高分
+
+world top 10
+世界前 10
+
+up/down pick   left/right change   B back
+上下 选择   左右 更改   B 返回
+
+the world board is not available in this build
+此版本无法使用世界排行榜
+
+loading
+加载中
+
+can't reach the world board - A to retry
+无法连接世界排行榜 - 按 A 重试
+
+no runs yet - be the first!
+还没有记录 - 来当第一名吧！
+
+TIME
+时间
+
+KILLS
+击毁
+
+SCORE
+得分
+
+STAGES
+关卡
+
+NAME
+名字
+
+fastest clear first
+最快优先
+
+your best on this machine  {}
+本机最佳成绩  {}
+
+MODE
+模式
+
+PLAYERS
+玩家
+
+1 PLAYER
+1 名玩家
+
+2 PLAYERS
+2 名玩家
+
+DISTRICT
+城区
+
+OUT
+出局
+
+BORROW IN {}
+{} 后可借
+
+A: BORROW A TANK
+A：借一辆坦克
+
+LOST {}
+损失 {}
+
+BACK IN {}
+{} 后返回
+
+POWER {}
+火力 {}
+
+HI {}
+最高 {}
+
+LAN CO-OP
+局域网合作
+
+two players, one game, same Wi-Fi
+两名玩家，一局游戏，同一 Wi-Fi
+
+one player picks HOST GAME, the other joins it  |  A pick  B back
+一人选择创建游戏，另一人加入  |  A 选择  B 返回
+
+CANCEL
+取消
+
+JOIN  {}
+加入  {}
+
+HOST GAME
+创建游戏
+
+HOSTING AS {}
+主机：{}
+
+waiting for player 2...
+正在等待玩家 2...
+
+CONNECTING...
+连接中...
+
+(no games found yet)
+（尚未找到游戏）
+
+VERSUS
+对战
+
+the general's drill
+将军的训练
+
+30 stages - defend your base
+30 个关卡 - 保卫你的基地
+
+10 districts - beat the boss
+10 个城区 - 打败首领
+
+1 on 1 - destroy the other base
+1 对 1 - 摧毁对方基地
+
+PLAY
+开始游戏
+
+left/right choose   down rerun boot camp   A play   B back
+左右 选择   下 重修新兵训练   A 开始   B 返回
+
+left/right choose   A play   B back
+左右 选择   A 开始   B 返回
+
+NEW RECRUITS START HERE
+新兵从这里开始
+
+AFTER BOOT CAMP
+新兵训练之后
+
+NEEDS 2 PLAYERS
+需要 2 名玩家
+
+{} MAPS
+{} 张地图
+
+RERUN BOOT CAMP
+重修新兵训练
+
+ALL CLEARED
+全部通过
+
+UP TO DISTRICT {}
+已到城区 {}
+
+UP TO STAGE {}
+已到第 {} 关
+
+RESUME
+继续
+
+QUIT TO TITLE
+返回标题
+
+EXIT GAME
+退出游戏
+
+ROUND {}
+第 {} 回合
+
+DISMISSED
+解散
+
+STAGE {}
+第 {} 关
+
+DISTRICT CLEAR
+城区通过
+
+STAGE CLEAR
+关卡通过
+
+GAME OVER
+游戏结束
+
+LEAVE LAN
+离开局域网
+
+{}P controller disconnected - press A on a controller
+{}P 手柄已断开 - 请在手柄上按 A
+
+DISTRICT {} CLEAR
+城区 {} 通过
+
+STAGE {} CLEAR
+第 {} 关通过
+
+press A to continue
+按 A 继续
+
+reached district {}
+到达城区 {}
+
+reached stage {}
+到达第 {} 关
+
+HI SCORE  {}
+最高分  {}
+
+EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off
+简单模式\n\n损失坦克只扣一颗星，而不是全部。\n多两辆备用坦克，重生后\n护盾时间更长。\n\n在简单模式中开启的关卡和城区\n只在简单模式中开放。简单模式的成绩\n不进世界排行榜，也不获得成就。\n本机最高分照常记录。\n\nA  开启        B  保持关闭
+
+SETTINGS
+设置
+
+left / right to change   B to go back
+左右 更改   B 返回
+
+move to choose   A start   B back   -   clear a stage to open the next
+移动 选择   A 开始   B 返回   -   通过一关即可开启下一关
+
++{} TIME
++{} 时间
+
+stick / D-pad move   A fire / pick   B back   Start pause
+摇杆 / 方向键 移动   A 开火 / 选择   B 返回   Start 暂停
+
+keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause
+键盘：1P WASD + 空格   2P 方向键 + Enter   Backspace 返回   Esc 暂停
+
+LAN: {}
+局域网：{}
+
+KEYS WASD
+键盘 WASD
+
+KEYS ARROWS
+键盘 方向键
+
+CPU
+CPU
+
+CONTROLLER FOUND
+发现手柄
+
+PRESS A TO JOIN
+按 A 加入
+
+or Space / Enter
+或 空格 / Enter
+
+READY   B leave
+已准备   B 离开
+
+LAN  round trip {} ms  -  input delay {} ({} ms)
+局域网  往返 {} ms  -  输入延迟 {}（{} ms）
+
+LAN  measuring the connection...
+局域网  正在测量连接...
+
+EXIT
+退出
+
+NEW ACHIEVEMENTS
+新成就
+
+press A to continue      up/down  more
+按 A 继续      上下  更多
+
++{} POINTS   |   {} NEW   |   {} / {} UNLOCKED
++{} 点   |   新增 {}   |   已解锁 {} / {}
+
+SIZE   LARGE
+尺寸   大
+
+SIZE   NORMAL
+尺寸   普通
+
+MAP   RANDOM
+地图   随机
+
+MAP   {}
+地图   {}
+
+NPC ARMY   OFF
+NPC 部队   关
+
+NPC ARMY   {} POINTS
+NPC 部队   {} 点
+
+ROUNDS   1
+回合   1
+
+ROUNDS   BEST OF {}
+回合   {} 局制
+
+up/down choose   left/right change   A start   B back
+上下 选择   左右 更改   A 开始   B 返回
+
+DRAW
+平局
+
+PLAYER {} WINS
+玩家 {} 获胜
+
+takes the match {} - {}
+赢得比赛 {} - {}
+
+match drawn {} - {}
+比赛平局 {} - {}
+
+takes round {} (best of {})
+赢得第 {} 回合（{} 局制）
+
+round {} drawn (best of {})
+第 {} 回合平局（{} 局制）
+
+{} tanks destroyed
+摧毁坦克 {}
+
+{} NPCs destroyed
+摧毁 NPC {}
+
+A rematch   B title
+A 再战   B 标题
+
+A next round   B title
+A 下一回合   B 标题

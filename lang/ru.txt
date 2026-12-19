@@ -1,0 +1,1262 @@
+# Russian (ru). Blocks of two lines: the English key, then its translation; \n = line break.
+# Draft by Claude: needs a native speaker's review before it ships (plan M31).
+
+Basic Training
+Курс молодого бойца
+
+Graduate from General Boomsworth's BOOT CAMP.
+Окончи УЧЕБКУ генерала Бумсворта.
+
+Teacher's Pet
+Любимчик учителя
+
+Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing.
+УЧЕБКА без ошибок: ни одного потерянного танка, без огня по своим, штаб цел.
+
+First Blood
+Первая кровь
+
+Destroy your first enemy tank.
+Уничтожь первый вражеский танк.
+
+Rookie
+Новобранец
+
+Clear stage 1.
+Пройди уровень 1.
+
+Veteran
+Ветеран
+
+Clear stage 10.
+Пройди уровень 10.
+
+Commander
+Командир
+
+Clear stage 20.
+Пройди уровень 20.
+
+Last Stand
+Последний рубеж
+
+Clear stage 30.
+Пройди уровень 30.
+
+Second Lap
+Второй круг
+
+Clear stage 31: the maps start over, the enemies don't.
+Пройди уровень 31: карты начинаются заново, враги — нет.
+
+Flawless
+Безупречно
+
+Clear a classic stage without losing a tank.
+Пройди классический уровень, не потеряв ни одного танка.
+
+Iron Wall
+Железная стена
+
+Clear 5 classic stages in a row without losing a tank, in one run.
+Пройди 5 классических уровней подряд без потерь за одну игру.
+
+Lone Wolf
+Одинокий волк
+
+Clear stage 20 in a one-player run.
+Пройди уровень 20 в одиночной игре.
+
+Brothers in Arms
+Братья по оружию
+
+Clear a classic stage with two players.
+Пройди классический уровень вдвоём.
+
+City Duo
+Городской дуэт
+
+Clear a City Run district with two players.
+Пройди район ГОРОДСКОГО ШТУРМА вдвоём.
+
+LAN Party
+LAN-вечеринка
+
+Clear a stage or district in LAN co-op.
+Пройди уровень или район в кооперативе по LAN.
+
+Lifeline
+Спасательный круг
+
+Borrow a spare tank from your partner.
+Одолжи запасной танк у напарника.
+
+Off the Beaten Track
+Бездорожье
+
+Flattened the farms, the hedges and one very confused scarecrow.
+Раскатаны фермы, живые изгороди и одно очень растерянное пугало.
+
+Everything Must Go
+Всё на распродажу
+
+Clearance sale: the stalls, the arcades and the stallholders' tanks.
+Тотальная распродажа: прилавки, аркады и танки торговцев.
+
+Lock, Stock and Barrel
+Шлюзы и стволы
+
+Took the locks, the bridges and the boss's last barrel.
+Взяты шлюзы, мосты и последний ствол босса.
+
+Urban Renewal
+Реконструкция
+
+The church has a new skylight. You're welcome.
+У церкви теперь новое световое окно. Не за что.
+
+Strike While the Iron's Hot
+Куй железо
+
+Cooled the ironworks down. Permanently.
+Металлургический завод остыл. Навсегда.
+
+Cool Under Fire
+Хладнокровие
+
+Kept your head on the ice. Most of the other tanks didn't.
+Ты не потерял голову на льду. Большинство других танков — потеряли.
+
+Dock Holiday
+Портовый отпуск
+
+Every container opened, every crane bent. Shipping is delayed.
+Все контейнеры вскрыты, все краны погнуты. Поставки задерживаются.
+
+Off the Rails
+Сошёл с рельсов
+
+The 5:15 to the Citadel is cancelled due to tanks on the line.
+Поезд 5:15 до Цитадели отменён: на путях танки.
+
+Gatecrasher
+Незваный гость
+
+Didn't knock.
+Не постучал.
+
+Siege the Day
+Лови день осады
+
+The Citadel has fallen. Somebody tell the boss, he's still on fire.
+Цитадель пала. Скажите боссу, он всё ещё горит.
+
+Untouchable
+Неприкасаемый
+
+Clear a district without losing a tank.
+Пройди район, не потеряв ни одного танка.
+
+Ghost
+Призрак
+
+Clear The Citadel without losing a tank.
+Пройди Цитадель, не потеряв ни одного танка.
+
+Digger
+Копатель
+
+Open a secret stash.
+Открой тайник.
+
+Treasure Hunter
+Кладоискатель
+
+Open all 3 secret stashes in one district.
+Открой все 3 тайника в одном районе.
+
+Boss Slayer
+Убийца боссов
+
+Destroy 10 district bosses.
+Уничтожь 10 боссов районов.
+
+Wallbreaker
+Стенолом
+
+Destroy 100 bastion turrets.
+Уничтожь 100 башен бастионов.
+
+Tank Buster
+Истребитель танков
+
+Destroy 100 enemy tanks.
+Уничтожь 100 вражеских танков.
+
+Scrap Dealer
+Старьёвщик
+
+Destroy 1,000 enemy tanks.
+Уничтожь 1 000 вражеских танков.
+
+Tank Graveyard
+Танковое кладбище
+
+Destroy 5,000 enemy tanks.
+Уничтожь 5 000 вражеских танков.
+
+Can Opener
+Консервный нож
+
+Destroy 100 HEAVY tanks.
+Уничтожь 100 ТЯЖЁЛЫХ танков.
+
+Hot Streak
+Горячая серия
+
+Destroy 10 enemies in a row without losing a tank.
+Уничтожь 10 врагов подряд, не потеряв танка.
+
+Rampage
+Буйство
+
+Destroy 25 enemies in a row without losing a tank.
+Уничтожь 25 врагов подряд, не потеряв танка.
+
+Unstoppable
+Неудержимый
+
+Destroy 50 enemies in a row without losing a tank.
+Уничтожь 50 врагов подряд, не потеряв танка.
+
+Twenty Grand
+Двадцать тысяч
+
+Score 20,000 points in one classic run.
+Набери 20 000 очков за одну классическую игру.
+
+Fifty Grand
+Пятьдесят тысяч
+
+Score 50,000 points in one classic run.
+Набери 50 000 очков за одну классическую игру.
+
+Six Figures
+Шестизначный
+
+Score 100,000 points in one classic run.
+Набери 100 000 очков за одну классическую игру.
+
+Clean Sweep
+Генеральная уборка
+
+Destroy 4 or more enemies with one grenade.
+Уничтожь 4 или больше врагов одной гранатой.
+
+Fully Loaded
+Вооружён до зубов
+
+Reach star level 3.
+Достигни 3-го уровня звёзд.
+
+With Friends Like These
+С такими друзьями
+
+Stun your partner with friendly fire and watch an enemy finish the job.
+Оглуши напарника огнём по своим и смотри, как враг его добивает.
+
+Star Thief
+Звёздный вор
+
+Take every star in a City Run district while your partner gets none.
+Собери все звёзды района, оставив напарника без единой.
+
+Own Goal
+Автогол
+
+Shoot your own base.
+Выстрели в собственную базу.
+
+Borrowed Time
+Взаймы
+
+Take your partner's last spare tank and lose it within 10 seconds.
+Возьми последний запасной танк напарника и потеряй его за 10 секунд.
+
+Loan Shark
+Ростовщик
+
+Borrow 5 tanks from your partner in one run.
+Одолжи у напарника 5 танков за одну игру.
+
+Conscientious Objector
+Отказник
+
+Clear a classic stage in two-player without a single kill. Your partner did all 20.
+Классический уровень вдвоём без единого попадания. Напарник сбил всех 20.
+
+Backseat Driver
+Пассажир
+
+Be out of tanks when your partner clears the stage alone.
+Останься без танков, пока напарник проходит уровень один.
+
+Overkill
+Перебор
+
+Use a grenade on an empty field.
+Используй гранату на пустом поле.
+
+Six Pack
+Упаковка из шести
+
+Destroy 6 enemies with one grenade.
+Уничтожь 6 врагов одной гранатой.
+
+Mutual Destruction
+Взаимное уничтожение
+
+You and an enemy destroy each other in the same moment.
+Ты и враг уничтожаете друг друга в один миг.
+
+Hanging by a Thread
+На волоске
+
+Clear a classic stage with every brick of the base ring shot away.
+Пройди классический уровень, когда от стены базы не осталось ни кирпича.
+
+Friendly Fire Enthusiast
+Фанат огня по своим
+
+Stun your partner 10 times in one stage.
+Оглуши напарника 10 раз за один уровень.
+
+Bathroom Break
+Перерыв на туалет
+
+Pause 10 times in one stage.
+Поставь паузу 10 раз за один уровень.
+
+Bullet Ballet
+Балет снарядов
+
+Cancel 100 enemy shells with your own.
+Сбей 100 вражеских снарядов своими.
+
+Look Both Ways
+Посмотри по сторонам
+
+Crossed a two-lane road the way Mum taught you, then honked. On the very first screen.
+Перешёл двухполосную дорогу, как учила мама, и бибикнул. Прямо на первом экране.
+
+CLASSIC
+КЛАССИКА
+
+DUO
+ДУЭТ
+
+CITY
+ГОРОД
+
+CITY+
+ГОРОД+
+
+COMBAT
+БОЙ
+
+FUN
+ВЕСЕЛЬЕ
+
+OUTSKIRTS
+ОКРАИНА
+
+MARKET ROW
+РЫНОЧНЫЙ РЯД
+
+CANAL WARD
+КВАРТАЛ КАНАЛОВ
+
+OLD TOWN
+СТАРЫЙ ГОРОД
+
+IRONWORKS
+МЕТАЛЛОЗАВОД
+
+FROST PARK
+МОРОЗНЫЙ ПАРК
+
+HARBOUR
+ГАВАНЬ
+
+RAIL YARDS
+СОРТИРОВОЧНАЯ
+
+CITADEL GATE
+ВОРОТА ЦИТАДЕЛИ
+
+THE CITADEL
+ЦИТАДЕЛЬ
+
+FIRE
+ОГОНЬ
+
+PAUSE
+ПАУЗА
+
+UP
+ВВЕРХ
+
+DOWN
+ВНИЗ
+
+LEFT
+ВЛЕВО
+
+RIGHT
+ВПРАВО
+
+CONTROLLER
+ГЕЙМПАД
+
+KEYS 1
+КЛАВИШИ 1
+
+KEYS 2
+КЛАВИШИ 2
+
+ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM.
+СМИРНО, НОВОБРАНЕЦ! Я ГЕНЕРАЛ БУМСВОРТ, И С СЕГОДНЯШНЕГО ДНЯ ТЫ МОЯ ПРОБЛЕМА.
+
+PRESS A
+НАЖМИ A
+
+HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP.
+ШТАБ В КОНЦЕ ЭТОЙ ДОРОГИ. Я БУДУ ГОНЯТЬ ТЕБЯ ВСЮ ДОРОГУ. ПОСТАРАЙСЯ НЕ ОТСТАВАТЬ.
+
+LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!
+ПОКАЖИ, КАК ТЫ ЕЗДИШЬ. СТИК ИЛИ КРЕСТОВИНА. ЗАЕЗЖАЙ НА СВЕТЯЩИЙСЯ КВАДРАТ. ЖЕЛАТЕЛЬНО СЕГОДНЯ!
+
+DRIVE TO THE TARGET
+ДОЕДЬ ДО ЦЕЛИ
+
+BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!
+КИРПИЧНАЯ СТЕНА. A — ОГОНЬ. СНАРЯДЫ ЕДЯТ КИРПИЧ НА ЗАВТРАК. ПРОБИВАЙСЯ!
+
+SHOOT THROUGH THE BRICK
+ПРОСТРЕЛИ КИРПИЧ
+
+STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT.
+СТАЛЬ! ТВОИ СНАРЯДЫ ОТСКАКИВАЮТ. СО СТАЛЬЮ НЕ СПОРЯТ. ОБЪЕЗЖАЙ.
+
+GO ROUND THE STEEL
+ОБЪЕДЬ СТАЛЬ
+
+WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP.
+ВОДА. ТАНКИ НЕ ПЛАВАЮТ, НОВОБРАНЕЦ. СНАРЯДЫ ЛЕТЯТ НАД НЕЙ, ТЫ — НЕТ. НАЙДИ ПРОХОД.
+
+CROSS AT THE GAP
+ПРОЕДЬ ЧЕРЕЗ ПРОХОД
+
+TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE.
+ДЕРЕВЬЯ ПРЯЧУТ ТВОЙ ТАНК. ЗАЕЗЖАЙ ТУДА. Я ТЕБЯ НЕ ВИЖУ. НАКОНЕЦ-ТО ТИШИНА.
+
+HIDE IN THE TREES
+СПРЯЧЬСЯ В ДЕРЕВЬЯХ
+
+ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE.
+ЛЁД! ОТПУСТИШЬ СТИК — И ПРОДОЛЖИШЬ СКОЛЬЗИТЬ. ОСТАНОВИСЬ НА КВАДРАТЕ. НА МОЁМ ЛЬДУ НЕ ПЛАЧУТ.
+
+STOP ON THE ICE
+ОСТАНОВИСЬ НА ЛЬДУ
+
+HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT.
+ШЛЕМ: СИЛОВОЕ ПОЛЕ НА ДЕСЯТЬ СЕКУНД. БЕРИ. СЕЙЧАС ПРИГОДИТСЯ.
+
+PICK UP THE HELMET
+ВОЗЬМИ ШЛЕМ
+
+GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!
+ПУШКИ! ПОКА ТВОЙ ШЛЕМ СВЕТИТСЯ, ИХ СНАРЯДЫ ТЕБЯ НЕ БЕРУТ. ПРОРЫВАЙСЯ ЧЕРЕЗ КОРИДОР!
+
+RUN PAST THE GUNS
+ПРОЕДЬ МИМО ПУШЕК
+
+STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL.
+ЗВЁЗДЫ! КАЖДАЯ ДЕЛАЕТ ТВОЮ ПУШКУ ЗЛЕЕ. С ТРЕМЯ ЗВЁЗДАМИ ОНА ЛОМАЕТ СТАЛЬ.
+
+PICK UP THREE STARS
+ВОЗЬМИ ТРИ ЗВЕЗДЫ
+
+REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!
+ПОМНИШЬ СТАЛЬ? ТЕПЕРЬ МОЖНО И ПОСПОРИТЬ. ПРОБЕЙСЯ В ЭТОТ СЕЙФ!
+
+BREAK INTO THE STEEL
+ПРОБЕЙ СТАЛЬ
+
+A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW.
+ЧЕТВЁРТАЯ ЗВЕЗДА. ТЕПЕРЬ ТВОЙ ТАНК ПЛАВАЕТ. ДА, ПЛАВАЕТ. НЕ СПРАШИВАЙ КАК.
+
+PICK UP THE FOURTH STAR
+ВОЗЬМИ ЧЕТВЁРТУЮ ЗВЕЗДУ
+
+SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE.
+ПЛЫВИ К ТОМУ ОСТРОВУ. ЧЕТЫРЕ ЗВЕЗДЫ ЕЩЁ И ПРИМУТ ЗА ТЕБЯ ОДИН УДАР. ОДИН! ПОТОМ ОНИ ИСЧЕЗНУТ.
+
+SWIM TO THE ISLAND
+ДОПЛЫВИ ДО ОСТРОВА
+
+PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!
+ИГРЫ КОНЧИЛИСЬ, ЗВЁЗДЫ СНЯТЫ. ЛЁГКИЙ ТАНК: МЕДЛЕННЫЙ, ТУПОЙ, ПРОСТОЙ. КАК ТЫ. УНИЧТОЖЬ ЕГО!
+
+DESTROY THE LIGHT TANK
+УНИЧТОЖЬ ЛЁГКИЙ ТАНК
+
+A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!
+РАЗВЕДЧИК. БЫСТР, КАК СПЛЕТНЯ. ЦЕЛЬСЯ, КУДА ОН ЕДЕТ, А НЕ ГДЕ ОН БЫЛ!
+
+DESTROY THE SCOUT
+УНИЧТОЖЬ РАЗВЕДЧИКА
+
+A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO.
+СТРЕЛОК. ЕГО СНАРЯДЫ БЫСТРЫЕ. СТРЕЛЯЙ ПЕРВЫМ. И ВТОРЫМ ТОЖЕ.
+
+DESTROY THE GUNNER
+УНИЧТОЖЬ СТРЕЛКА
+
+A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!
+ТЯЖЁЛЫЙ. ВЫДЕРЖИВАЕТ ТРИ ПОПАДАНИЯ И БЛЕДНЕЕТ, КОГДА БОЛЬНО. ДОЛБИ ДАЛЬШЕ!
+
+DESTROY THE HEAVY
+УНИЧТОЖЬ ТЯЖЁЛЫЙ ТАНК
+
+THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP.
+ТРОЕ! КОГДА ВСЕ ВЫЕДУТ, ХВАТАЙ ГРАНАТУ. КАЖДЫЙ ВРАГ ДЕЛАЕТ ПУФ.
+
+GRAB THE GRENADE
+ВОЗЬМИ ГРАНАТУ
+
+CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS.
+ЧАСЫ: ХВАТАЙ, И ВСЕ ЗАМРУТ. ДАЛЬШЕ САМ ЗНАЕШЬ ЧТО.
+
+FREEZE THEM, FINISH THEM
+ЗАМОРОЗЬ И ДОБЕЙ
+
+THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL.
+ЭТА ЗОЛОТАЯ ЗВЕЗДА — ШТАБ. ЕСЛИ ОН ВЗЛЕТИТ, ДОМОЙ МЫ ПОЕДЕМ В ЯЩИКЕ. ЛОПАТА ОБНОСИТ ЕГО СТАЛЬЮ.
+
+PICK UP THE SHOVEL
+ВОЗЬМИ ЛОПАТУ
+
+AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO.
+ЛИШНИЙ ТАНК. НЕ ПРИВЯЗЫВАЙСЯ. ПОТЕРЯЕШЬ. ВСЕ ТЕРЯЮТ.
+
+PICK UP THE TANK
+ВОЗЬМИ ТАНК
+
+FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!
+ВЫПУСКНОЙ ЭКЗАМЕН! ШЕСТЬ ТАНКОВ ИДУТ НА ШТАБ. МИГАЮЩИЕ ОСТАВЛЯЮТ ПОДАРКИ. ОБОРОНЯЙ!
+
+DEFEND HQ: 6 TANKS
+ЗАЩИТИ ШТАБ: 6 ТАНКОВ
+
+MY TANK! THAT'S COMING OUT OF YOUR PAY!
+МОЙ ТАНК! ВЫЧТУ ИЗ ТВОЕГО ЖАЛОВАНЬЯ!
+
+WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!
+ЧТО ЭТО БЫЛО?! ТЫ ГЛАЗА ЗАКРЫЛ?!
+
+ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!
+ЕЩЁ ОДИН?! ТЫ ЗНАЕШЬ, СКОЛЬКО ОНИ СТОЯТ?!
+
+SHELLS ARE FOR DODGING, RECRUIT! DODGING!
+ОТ СНАРЯДОВ УВОРАЧИВАЮТСЯ, НОВОБРАНЕЦ! УВОРАЧИВАЮТСЯ!
+
+I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!
+Я ВИДЕЛ МАГАЗИННЫЕ ТЕЛЕЖКИ, КОТОРЫЕ ЕЗДИЛИ ЛУЧШЕ!
+
+MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!
+МОЯ БАБУШКА УВОРАЧИВАЕТСЯ ЛУЧШЕ, А ОНА ПАМЯТНИК!
+
+STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!
+ХВАТИТ СТРЕЛЯТЬ ДРУГ В ДРУГА! ОСТАВЬТЕ ЭТО ДЛЯ ВРАГА!
+
+YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!
+ТЫ ВЫСТРЕЛИЛ В ШТАБ?! В НАШ СОБСТВЕННЫЙ ШТАБ?! С НАЧАЛА!
+
+THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!
+ОНИ ВЗОРВАЛИ ШТАБ! НЕВЕРОЯТНО! С НАЧАЛА!
+
+I'M NOT GETTING ANY YOUNGER, RECRUIT!
+Я НЕ МОЛОДЕЮ, НОВОБРАНЕЦ!
+
+ANY DAY NOW! THE WAR WON'T WAIT!
+ДАВАЙ УЖЕ! ВОЙНА НЕ ЖДЁТ!
+
+ADEQUATE.
+УДОВЛЕТВОРИТЕЛЬНО.
+
+FINE. NEXT!
+ЛАДНО. СЛЕДУЮЩИЙ!
+
+HMPF. LUCKY.
+ХМФ. ПОВЕЗЛО.
+
+DON'T LET IT GO TO YOUR HEAD.
+НЕ ЗАЗНАВАЙСЯ.
+
+THAT'LL DO.
+СОЙДЁТ.
+
+ACCEPTABLE. BARELY.
+ПРИЕМЛЕМО. ЕЛЕ-ЕЛЕ.
+
+FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!
+БЕЗУПРЕЧНО. Я НЕ ПЛАЧУ, ЭТО ДЫМ. ТЕПЕРЬ ТЫ ТАНКИСТ. РАЗОЙДИСЬ!
+
+NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!
+НЕПЛОХО, НОВОБРАНЕЦ. НЕ ХОРОШО, НО НЕПЛОХО. СДАЛ. РАЗОЙДИСЬ!
+
+YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!
+СДАЛ. ЕЛЕ-ЕЛЕ. Я БУДУ У СЕБЯ, ДЫШАТЬ В БУМАЖНЫЙ ПАКЕТ. РАЗОЙДИСЬ!
+
+YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!
+СДАЛ, НО ТОЛЬКО ПОТОМУ, ЧТО Я БОЛЬШЕ НЕ МОГУ. С ГЛАЗ МОИХ ДОЛОЙ!
+
+lost sync
+потеряна синхронизация
+
+lost the connection
+соединение потеряно
+
+the partner left
+напарник ушёл
+
+waiting for {}...
+ожидание: {}...
+
+can't look for games here: {}
+здесь нельзя искать игры: {}
+
+can't host: {}
+не удаётся создать игру: {}
+
+{} runs v{}, this is v{}
+у {} версия v{}, здесь v{}
+
+the host hung up
+хост отключился
+
+can't reach {}: {}
+не удаётся связаться с {}: {}
+
+join failed: {}
+не удалось подключиться: {}
+
+that host speaks another protocol
+этот хост говорит на другом протоколе
+
+LIGHT
+ЛЁГКИЙ
+
+SCOUT
+РАЗВЕДЧИК
+
+GUNNER
+СТРЕЛОК
+
+HEAVY
+ТЯЖЁЛЫЙ
+
+FPS LIMIT
+ЛИМИТ FPS
+
+VSYNC
+VSYNC
+
+FULLSCREEN
+ПОЛНЫЙ ЭКРАН
+
+SOUND FX
+ЗВУКИ
+
+MUSIC
+МУЗЫКА
+
+SCREEN SHAKE
+ТРЯСКА ЭКРАНА
+
+SHOW FPS
+ПОКАЗ FPS
+
+FRIENDLY FIRE
+ОГОНЬ ПО СВОИМ
+
+VIBRATION
+ВИБРАЦИЯ
+
+EASY MODE
+ЛЁГКИЙ РЕЖИМ
+
+P2 MENUS
+МЕНЮ ДЛЯ 2И
+
+LANGUAGE
+ЯЗЫК
+
+ON
+ВКЛ
+
+OFF
+ВЫКЛ
+
+OFF - 2P NOT RANKED
+ВЫКЛ - 2И ВНЕ РЕЙТИНГА
+
+ON - NOT RANKED
+ВКЛ - ВНЕ РЕЙТИНГА
+
+OFF - 1P ONLY
+ВЫКЛ - ТОЛЬКО 1И
+
+AUTO ({})
+АВТО ({})
+
+ACHIEVEMENTS
+ДОСТИЖЕНИЯ
+
+{} of {} points earned   |   {} / {} unlocked
+очков: {} из {}   |   открыто: {} / {}
+
+left/right  category      up/down  scroll      B  back
+влево/вправо  категория      вверх/вниз  прокрутка      B  назад
+
+Hidden achievement - keep playing to find it.
+Скрытое достижение - играй дальше, чтобы найти его.
+
+DISTRICT {}   TIME {}
+РАЙОН {}   ВРЕМЯ {}
+
+SCORE {}
+ОЧКИ {}
+
+WORLD BOARD
+МИРОВОЙ РЕЙТИНГ
+
+enter your name
+введи своё имя
+
+up/down letter   left/right move   A send   B skip
+вверх/вниз буква   влево/вправо сдвиг   A отправить   B пропустить
+
+sending score...
+отправка результата...
+
+press A
+нажми A
+
+offline - score not sent
+нет сети - результат не отправлен
+
+WORLD RANK #{} OF {}
+МЕСТО В МИРЕ №{} ИЗ {}
+
+OUTSIDE THE TOP 1000 ({} RUNS)
+ВНЕ ТОП-1000 (ИГР: {})
+
+{}P BOARD
+РЕЙТИНГ {}И
+
+DISTRICT {} {}P FASTEST
+РАЙОН {} {}И САМЫЕ БЫСТРЫЕ
+
+CHANGELOG
+ИЗМЕНЕНИЯ
+
+OST
+OST
+
+SOUND TEST
+ТЕСТ ЗВУКА
+
+BOSSES
+БОССЫ
+
+BUNKER
+БУНКЕР
+
+ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS
+ДОСТИЖЕНИЕ ОТКРЫТО: ПОСМОТРИ ПО СТОРОНАМ
+
+you found the secret bunker
+ты нашёл секретный бункер
+
+PLAYING
+ИГРАЕТ
+
+PAUSED
+ПАУЗА
+
+up/down  scroll      left/right  tab      B  back
+вверх/вниз  прокрутка      влево/вправо  вкладка      B  назад
+
+MUSIC is off in SETTINGS - turn it up to listen
+МУЗЫКА выключена в НАСТРОЙКАХ - прибавь, чтобы слушать
+
+A  play / pause      up/down  pick      left/right  tab      B  back
+A  играть / пауза      вверх/вниз  выбор      влево/вправо  вкладка      B  назад
+
+A  play      up/down  pick      left/right  tab      B  back
+A  играть      вверх/вниз  выбор      влево/вправо  вкладка      B  назад
+
+press A to join, then A to fight      B  back
+A - присоединиться, затем A - в бой      B  назад
+
+A  fight      2nd player: A to join      B  back
+A  в бой      2-й игрок: A - присоединиться      B  назад
+
+A  fight (2 players)      up/down  pick      B  back
+A  в бой (2 игрока)      вверх/вниз  выбор      B  назад
+
+CITY RUN
+ГОРОДСКОЙ ШТУРМ
+
+left/right choose   A start   B back   -   power-ups reset every district
+влево/вправо выбор   A старт   B назад   -   бонусы сбрасываются в каждом районе
+
+BEST {}
+РЕКОРД {}
+
+CLEARED
+ПРОЙДЕН
+
+DISTRICT {}
+РАЙОН {}
+
+CONTROLS
+УПРАВЛЕНИЕ
+
+{} is {} {}'s only button
+{} - единственная кнопка для {} {}
+
+{} is {} {}'s only key
+{} - единственная клавиша для {} {}
+
+{} is the most - change or remove one
+максимум {} - замени или убери одну
+
+{} needs at least one button
+{}: нужна хотя бы одна кнопка
+
+{} needs at least one key
+{}: нужна хотя бы одна клавиша
+
+STICK DEAD ZONE
+МЁРТВАЯ ЗОНА СТИКА
+
+RESET {}
+СБРОС: {}
+
+BACK
+НАЗАД
+
+move: D-pad / left stick      menus: A confirm, B back
+движение: крестовина / левый стик      меню: A - выбор, B - назад
+
+menus: FIRE confirms, Backspace goes back
+меню: ОГОНЬ - выбор, Backspace - назад
+
+press a button for {} {} ... {}      Backspace cancels
+нажми кнопку для {} {} ... {}      Backspace - отмена
+
+press a key for {} {} ... {}      Backspace or B cancels
+нажми клавишу для {} {} ... {}      Backspace или B - отмена
+
+left / right  pick a tab      {} back
+влево / вправо  вкладка      {} назад
+
+left / right  change - raise it if the tank turns by itself      {} back
+влево / вправо  изменить - увеличь, если танк поворачивает сам      {} назад
+
+{} change      {} remove      {} back
+{} изменить      {} убрать      {} назад
+
+{} add a button      {} back
+{} добавить кнопку      {} назад
+
+{} add a key      {} back
+{} добавить клавишу      {} назад
+
+{} pick      {} back
+{} выбор      {} назад
+
+AUTO MIX
+АВТОНАБОР
+
+{}  {} PT   {}
+{}  {} ОЧ   {}
+
+DRAFT
+НАБОР АРМИИ
+
+{} points each - NPCs join the fight one by one
+по {} очков - NPC вступают в бой по одному
+
+PLAYER {}
+ИГРОК {}
+
+each on their own pad:   up/down choose   left/right count   A ready   B back
+каждый на своём геймпаде:   вверх/вниз выбор   влево/вправо число   A готов   B назад
+
+READY   B change
+ГОТОВ   B изменить
+
+{} POINTS LEFT   A ready
+ОСТАЛОСЬ ОЧКОВ: {}   A готов
+
+GENERAL BOOMSWORTH
+ГЕНЕРАЛ БУМСВОРТ
+
+BOOT CAMP
+УЧЕБКА
+
+OBJECTIVE
+ЗАДАЧА
+
+GENERAL'S TEMPER
+НАСТРОЕНИЕ ГЕНЕРАЛА
+
+DRILL {} / {}
+УПРАЖНЕНИЕ {} / {}
+
+DRIVE ON
+ЕЗЖАЙ ДАЛЬШЕ
+
+A: CONTINUE
+A: ДАЛЕЕ
+
+HI SCORES
+РЕКОРДЫ
+
+world top 10
+мировая десятка
+
+up/down pick   left/right change   B back
+вверх/вниз выбор   влево/вправо изменить   B назад
+
+the world board is not available in this build
+мировой рейтинг недоступен в этой версии
+
+loading
+загрузка
+
+can't reach the world board - A to retry
+мировой рейтинг недоступен - A, чтобы повторить
+
+no runs yet - be the first!
+пока нет результатов - стань первым!
+
+TIME
+ВРЕМЯ
+
+KILLS
+СБИТО
+
+SCORE
+ОЧКИ
+
+STAGES
+УРОВНИ
+
+NAME
+ИМЯ
+
+fastest clear first
+сначала самые быстрые
+
+your best on this machine  {}
+твой рекорд на этом устройстве  {}
+
+MODE
+РЕЖИМ
+
+PLAYERS
+ИГРОКИ
+
+1 PLAYER
+1 ИГРОК
+
+2 PLAYERS
+2 ИГРОКА
+
+DISTRICT
+РАЙОН
+
+OUT
+ВЫБЫЛ
+
+BORROW IN {}
+ЗАЁМ ЧЕРЕЗ {}
+
+A: BORROW A TANK
+A: ВЗЯТЬ ТАНК
+
+LOST {}
+ПОТЕРИ {}
+
+BACK IN {}
+ВОЗВРАТ ЧЕРЕЗ {}
+
+POWER {}
+МОЩЬ {}
+
+HI {}
+РЕКОРД {}
+
+LAN CO-OP
+КООПЕРАТИВ ПО LAN
+
+two players, one game, same Wi-Fi
+два игрока, одна игра, один Wi-Fi
+
+one player picks HOST GAME, the other joins it  |  A pick  B back
+один выбирает СОЗДАТЬ ИГРУ, другой подключается  |  A выбор  B назад
+
+CANCEL
+ОТМЕНА
+
+JOIN  {}
+ПОДКЛЮЧИТЬСЯ  {}
+
+HOST GAME
+СОЗДАТЬ ИГРУ
+
+HOSTING AS {}
+ХОСТ: {}
+
+waiting for player 2...
+ожидание игрока 2...
+
+CONNECTING...
+ПОДКЛЮЧЕНИЕ...
+
+(no games found yet)
+(игры пока не найдены)
+
+VERSUS
+ДУЭЛЬ
+
+the general's drill
+муштра генерала
+
+30 stages - defend your base
+30 уровней - защити свою базу
+
+10 districts - beat the boss
+10 районов - победи босса
+
+1 on 1 - destroy the other base
+1 на 1 - уничтожь чужую базу
+
+PLAY
+ИГРАТЬ
+
+left/right choose   down rerun boot camp   A play   B back
+влево/вправо выбор   вниз повторить учебку   A играть   B назад
+
+left/right choose   A play   B back
+влево/вправо выбор   A играть   B назад
+
+NEW RECRUITS START HERE
+НОВОБРАНЦЫ НАЧИНАЮТ ЗДЕСЬ
+
+AFTER BOOT CAMP
+ПОСЛЕ УЧЕБКИ
+
+NEEDS 2 PLAYERS
+НУЖНО 2 ИГРОКА
+
+{} MAPS
+КАРТ: {}
+
+RERUN BOOT CAMP
+ПОВТОРИТЬ УЧЕБКУ
+
+ALL CLEARED
+ВСЁ ПРОЙДЕНО
+
+UP TO DISTRICT {}
+ДО РАЙОНА {}
+
+UP TO STAGE {}
+ДО УРОВНЯ {}
+
+RESUME
+ПРОДОЛЖИТЬ
+
+QUIT TO TITLE
+В ГЛАВНОЕ МЕНЮ
+
+EXIT GAME
+ВЫЙТИ ИЗ ИГРЫ
+
+ROUND {}
+РАУНД {}
+
+DISMISSED
+РАЗОЙДИСЬ
+
+STAGE {}
+УРОВЕНЬ {}
+
+DISTRICT CLEAR
+РАЙОН ПРОЙДЕН
+
+STAGE CLEAR
+УРОВЕНЬ ПРОЙДЕН
+
+GAME OVER
+ИГРА ОКОНЧЕНА
+
+LEAVE LAN
+ПОКИНУТЬ LAN
+
+{}P controller disconnected - press A on a controller
+геймпад {}И отключён - нажми A на геймпаде
+
+DISTRICT {} CLEAR
+РАЙОН {} ПРОЙДЕН
+
+STAGE {} CLEAR
+УРОВЕНЬ {} ПРОЙДЕН
+
+press A to continue
+нажми A, чтобы продолжить
+
+reached district {}
+достигнут район {}
+
+reached stage {}
+достигнут уровень {}
+
+HI SCORE  {}
+РЕКОРД  {}
+
+EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off
+ЛЁГКИЙ РЕЖИМ\n\nПотеря танка стоит одну звезду, а не все.\nДва лишних запасных танка, щит дольше\nпосле возрождения.\n\nУровни и районы, открытые в лёгком режиме,\nоткрываются только в лёгком режиме. Лёгкие игры\nне попадают в мировой рейтинг и не дают достижений.\nТвой рекорд всё равно считается.\n\nA  включить        B  оставить выключенным
+
+SETTINGS
+НАСТРОЙКИ
+
+left / right to change   B to go back
+влево / вправо - изменить   B - назад
+
+move to choose   A start   B back   -   clear a stage to open the next
+двигайся для выбора   A старт   B назад   -   пройди уровень, чтобы открыть следующий
+
++{} TIME
++{} ВРЕМЯ
+
+stick / D-pad move   A fire / pick   B back   Start pause
+стик / крестовина движение   A огонь / выбор   B назад   Start пауза
+
+keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause
+клавиши: 1И WASD + Пробел   2И стрелки + Enter   Backspace назад   Esc пауза
+
+LAN: {}
+LAN: {}
+
+KEYS WASD
+КЛАВИШИ WASD
+
+KEYS ARROWS
+СТРЕЛКИ
+
+CPU
+CPU
+
+CONTROLLER FOUND
+НАЙДЕН ГЕЙМПАД
+
+PRESS A TO JOIN
+НАЖМИ A, ЧТОБЫ ВОЙТИ
+
+or Space / Enter
+или Пробел / Enter
+
+READY   B leave
+ГОТОВ   B выйти
+
+LAN  round trip {} ms  -  input delay {} ({} ms)
+LAN  пинг {} мс  -  задержка ввода {} ({} мс)
+
+LAN  measuring the connection...
+LAN  измеряем соединение...
+
+EXIT
+ВЫХОД
+
+NEW ACHIEVEMENTS
+НОВЫЕ ДОСТИЖЕНИЯ
+
+press A to continue      up/down  more
+нажми A, чтобы продолжить      вверх/вниз  ещё
+
++{} POINTS   |   {} NEW   |   {} / {} UNLOCKED
++{} ОЧКОВ   |   НОВЫХ: {}   |   ОТКРЫТО: {} / {}
+
+SIZE   LARGE
+РАЗМЕР   БОЛЬШОЙ
+
+SIZE   NORMAL
+РАЗМЕР   ОБЫЧНЫЙ
+
+MAP   RANDOM
+КАРТА   СЛУЧАЙНАЯ
+
+MAP   {}
+КАРТА   {}
+
+NPC ARMY   OFF
+АРМИЯ NPC   НЕТ
+
+NPC ARMY   {} POINTS
+АРМИЯ NPC   {} ОЧКОВ
+
+ROUNDS   1
+РАУНДЫ   1
+
+ROUNDS   BEST OF {}
+РАУНДЫ   МАКСИМУМ {}
+
+up/down choose   left/right change   A start   B back
+вверх/вниз выбор   влево/вправо изменить   A старт   B назад
+
+DRAW
+НИЧЬЯ
+
+PLAYER {} WINS
+ПОБЕДИЛ ИГРОК {}
+
+takes the match {} - {}
+выигрывает матч {} - {}
+
+match drawn {} - {}
+матч вничью {} - {}
+
+takes round {} (best of {})
+выигрывает раунд {} (максимум {})
+
+round {} drawn (best of {})
+раунд {} вничью (максимум {})
+
+{} tanks destroyed
+уничтожено танков: {}
+
+{} NPCs destroyed
+уничтожено NPC: {}
+
+A rematch   B title
+A реванш   B меню
+
+A next round   B title
+A следующий раунд   B меню

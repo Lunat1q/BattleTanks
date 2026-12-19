@@ -299,6 +299,22 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   (`bot::steer` for any keyboard slot), staging switches (`BT_LEVEL`, `BT_BOSS_HP`, `BT_BOSS_MID`, `BT_NO_CLEAR`, `BT_GRENADE`,
   `BT_VIEW_START`, `BT_SCREEN=joined2`, `BT_NO_KEYS`, `BT_SOLO`: a classic stage with player 1 only), block-letter trailer cards (`write_promo_cards`)
 
+### M31 — Languages (ADR 0024; Android plan AD)
+- [x] Every player-facing string through `t` / `tf` / `en`, English as the key; tables `lang/<code>.txt` for de, fr,
+  es, pt (Brazil), it, pl, tr, ru, ar, zh (Simplified), ja, ko (machine drafts); tests: exact keys, holes, line
+  breaks, font coverage, achievement descriptions fit
+- [x] Fonts: full Fira Mono default, Noto Sans JP / SC / KR / Arabic subsets (`tools/fonts.py`, ~600 KB), family list
+  per language; Arabic shaped and right to left
+- [x] SETTINGS > LANGUAGE (AUTO = device language via `sys-locale`, or any of the 13 by native name), `BT_LANG`
+- [x] Block font: Cyrillic, Ł, apostrophe, 37 accented capitals (marks above / below); plain-text headings in the
+  block colour for ar / zh / ja / ko; headings shrink to a max width (banner, BOOT CAMP panel)
+- [x] Smoke screenshots: de (settings, play, stage, BOOT CAMP), fr (BOOT CAMP, district banner), ja (play, settings,
+  stage, achievements), ar (play), ru (play, stage)
+- [ ] Native-speaker review of each table (owner arranges); until then the tables are drafts
+- [ ] Owner: try it on the TV / phone (device language picked up, text sizes, Arabic)
+- [ ] Later: mirrored layout for Arabic, translated CHANGELOG / OST / sound test names, CJK column alignment, katakana
+  block glyphs
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

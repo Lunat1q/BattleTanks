@@ -1,4 +1,6 @@
-//! 5x7 pixel font for block-built text (title logo, screen headings, store banner); `#` = lit.
+//! 5x7 pixel font for block-built text (title logo, screen headings, store banner); `#` = lit. Headings in other
+//! languages (plan M31) also get Cyrillic capitals and accented Latin ones: a base letter plus a two-row mark
+//! above (or below: cedilla, ogonek).
 
 pub const GLYPHS: [(char, [&str; 7]); 40] = [
     ('A', [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"]),
@@ -47,6 +49,113 @@ pub fn glyph(ch: char) -> Option<&'static [&'static str; 7]> {
     GLYPHS.iter().find(|g| g.0 == ch).map(|g| &g.1)
 }
 
+/// Cyrillic capitals and Ł, drawn in the same 5x7 grid (Д, Ц and Щ keep their tails inside it).
+pub const MORE: [(char, [&str; 7]); 22] = [
+    ('Б', ["#####", "#....", "#....", "####.", "#...#", "#...#", "####."]),
+    ('Г', ["#####", "#....", "#....", "#....", "#....", "#....", "#...."]),
+    ('Д', ["..##.", ".#.#.", ".#.#.", ".#.#.", ".#.#.", "#####", "#...#"]),
+    ('Ж', ["#.#.#", "#.#.#", ".###.", "..#..", ".###.", "#.#.#", "#.#.#"]),
+    ('З', [".###.", "#...#", "....#", "..##.", "....#", "#...#", ".###."]),
+    ('И', ["#...#", "#...#", "#..##", "#.#.#", "##..#", "#...#", "#...#"]),
+    ('Л', ["..###", ".#..#", ".#..#", ".#..#", ".#..#", ".#..#", "#...#"]),
+    ('П', ["#####", "#...#", "#...#", "#...#", "#...#", "#...#", "#...#"]),
+    ('У', ["#...#", "#...#", "#...#", ".####", "....#", "#...#", ".###."]),
+    ('Ф', ["..#..", ".###.", "#.#.#", "#.#.#", "#.#.#", ".###.", "..#.."]),
+    ('Ц', ["#..#.", "#..#.", "#..#.", "#..#.", "#..#.", "#####", "....#"]),
+    ('Ч', ["#...#", "#...#", "#...#", ".####", "....#", "....#", "....#"]),
+    ('Ш', ["#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#", "#####"]),
+    ('Щ', ["#.#.#", "#.#.#", "#.#.#", "#.#.#", "#.#.#", "#####", "....#"]),
+    ('Ъ', ["##...", ".#...", ".#...", ".###.", ".#..#", ".#..#", ".###."]),
+    ('Ы', ["#...#", "#...#", "#...#", "##..#", "#.#.#", "#.#.#", "##..#"]),
+    ('Ь', ["#....", "#....", "#....", "####.", "#...#", "#...#", "####."]),
+    ('Э', [".###.", "#...#", "....#", ".####", "....#", "#...#", ".###."]),
+    ('Ю', ["#..#.", "#.#.#", "#.#.#", "###.#", "#.#.#", "#.#.#", "#..#."]),
+    ('Я', [".####", "#...#", "#...#", ".####", "..#.#", ".#..#", "#...#"]),
+    ('Ł', ["#....", "#....", "#.#..", "##...", "#....", "#....", "#####"]),
+    ('\'', ["..#..", "..#..", ".....", ".....", ".....", ".....", "....."]),
+];
+
+/// Cyrillic capitals that look like Latin ones.
+const SAME: [(char, char); 11] =
+    [('А', 'A'), ('В', 'B'), ('Е', 'E'), ('К', 'K'), ('М', 'M'), ('Н', 'H'), ('О', 'O'), ('Р', 'P'), ('С', 'C'), ('Т', 'T'), ('Х', 'X')];
+
+/// Marks, two rows each: above the letter (a blank row between) or right under it.
+const ACUTE: [&str; 2] = ["...#.", "..#.."];
+const GRAVE: [&str; 2] = [".#...", "..#.."];
+const CIRCUMFLEX: [&str; 2] = ["..#..", ".#.#."];
+const DIAERESIS: [&str; 2] = [".....", ".#.#."];
+const TILDE: [&str; 2] = [".##.#", "#.##."];
+const DOT: [&str; 2] = [".....", "..#.."];
+const BREVE: [&str; 2] = ["#...#", ".###."];
+const CEDILLA: [&str; 2] = ["..#..", ".##.."];
+const OGONEK: [&str; 2] = ["...#.", "....#"];
+
+/// Accented capitals of the game's languages: (letter, base, mark, mark below).
+const MARKED: [(char, char, [&str; 2], bool); 37] = [
+    ('Á', 'A', ACUTE, false),
+    ('À', 'A', GRAVE, false),
+    ('Â', 'A', CIRCUMFLEX, false),
+    ('Ä', 'A', DIAERESIS, false),
+    ('Ã', 'A', TILDE, false),
+    ('Ą', 'A', OGONEK, true),
+    ('Ć', 'C', ACUTE, false),
+    ('Ç', 'C', CEDILLA, true),
+    ('É', 'E', ACUTE, false),
+    ('È', 'E', GRAVE, false),
+    ('Ê', 'E', CIRCUMFLEX, false),
+    ('Ë', 'E', DIAERESIS, false),
+    ('Ę', 'E', OGONEK, true),
+    ('Ğ', 'G', BREVE, false),
+    ('Í', 'I', ACUTE, false),
+    ('Ì', 'I', GRAVE, false),
+    ('Î', 'I', CIRCUMFLEX, false),
+    ('Ï', 'I', DIAERESIS, false),
+    ('İ', 'I', DOT, false),
+    ('Ñ', 'N', TILDE, false),
+    ('Ń', 'N', ACUTE, false),
+    ('Ó', 'O', ACUTE, false),
+    ('Ò', 'O', GRAVE, false),
+    ('Ô', 'O', CIRCUMFLEX, false),
+    ('Ö', 'O', DIAERESIS, false),
+    ('Õ', 'O', TILDE, false),
+    ('Ś', 'S', ACUTE, false),
+    ('Ş', 'S', CEDILLA, true),
+    ('Ú', 'U', ACUTE, false),
+    ('Ù', 'U', GRAVE, false),
+    ('Û', 'U', CIRCUMFLEX, false),
+    ('Ü', 'U', DIAERESIS, false),
+    ('Ź', 'Z', ACUTE, false),
+    ('Ż', 'Z', DOT, false),
+    ('Ё', 'E', DIAERESIS, false),
+    ('Й', 'И', BREVE, false),
+    ('Ÿ', 'Y', DIAERESIS, false),
+];
+
+/// A letter for block text: its 5x7 rows and a mark above or below.
+pub struct Glyph {
+    pub rows: &'static [&'static str; 7],
+    pub above: Option<[&'static str; 2]>,
+    pub below: Option<[&'static str; 2]>,
+}
+
+/// `ch` (any case) as a block letter, if the font has it.
+pub fn letter(ch: char) -> Option<Glyph> {
+    let ch = ch.to_uppercase().next().unwrap_or(ch);
+    let base = |c: char| glyph(c).or_else(|| MORE.iter().find(|g| g.0 == c).map(|g| &g.1));
+    let plain = |rows| Glyph { rows, above: None, below: None };
+    if let Some(rows) = base(ch).or_else(|| SAME.iter().find(|s| s.0 == ch).and_then(|s| base(s.1))) {
+        return Some(plain(rows));
+    }
+    let &(_, b, mark, below) = MARKED.iter().find(|m| m.0 == ch)?;
+    let rows = base(b)?;
+    Some(if below { Glyph { rows, above: None, below: Some(mark) } } else { Glyph { rows, above: Some(mark), below: None } })
+}
+
+/// Every letter of `s` is in the font (spaces apart), so it can be built from blocks.
+pub fn supports(s: &str) -> bool {
+    s.chars().all(|c| c == ' ' || letter(c).is_some())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -56,6 +165,26 @@ mod tests {
         for (i, (ch, rows)) in GLYPHS.iter().enumerate() {
             assert!(rows.iter().all(|r| r.len() == 5 && r.chars().all(|c| c == '#' || c == '.')), "{ch}");
             assert!(GLYPHS[..i].iter().all(|g| g.0 != *ch), "{ch} twice");
+        }
+        for (ch, rows) in MORE {
+            assert!(rows.iter().all(|r| r.len() == 5 && r.chars().all(|c| c == '#' || c == '.')), "{ch}");
+            assert!(glyph(ch).is_none(), "{ch} twice");
+        }
+    }
+
+    #[test]
+    fn headings_of_the_latin_and_cyrillic_languages_have_their_letters() {
+        for s in ["ÉTAPE TERMINÉE", "ZAŁOGA GOTOWA", "AŞAMA İÇİN Ğ", "ПАУЗА ЁЖ ЙОД ЩЪЫЬЭЮЯ", "NIÑO ÇÃO", "üben"]
+        {
+            assert!(supports(s), "{s}");
+        }
+        assert!(!supports("ステージ"));
+        assert!(!supports("مرحلة"));
+        let e = letter('é').unwrap();
+        assert_eq!((e.rows, e.above, e.below.is_none()), (glyph('E').unwrap(), Some(ACUTE), true));
+        assert!(letter('Ç').unwrap().below.is_some());
+        for m in MARKED {
+            assert!(letter(m.0).is_some(), "{}", m.0);
         }
     }
 }

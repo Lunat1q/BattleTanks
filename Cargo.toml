@@ -7,7 +7,13 @@ license = "PolyForm-Noncommercial-1.0.0"
 [dependencies]
 # Only for `Icon` (window/taskbar icon); same version Bevy already builds.
 winit = { version = "0.30", default-features = false }
+# The device's language (bevy_text already builds it).
+sys-locale = "0.3"
 bevy = { version = "0.20.1", default-features = false, features = ["2d", "ui", "bevy_audio", "wav", "vorbis", "png"] }
+
+[dev-dependencies]
+# Font coverage test only (Bevy's text stack already builds it).
+ttf-parser = "0.25"
 
 # Fast-enough debug builds: our code lightly optimised, dependencies fully.
 [profile.dev]

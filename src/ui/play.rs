@@ -32,18 +32,18 @@ fn rerun(drilled: bool, linked: bool) -> bool {
 impl Pick {
     fn name(self) -> &'static str {
         match self {
-            Pick::Drill => "BOOT CAMP",
-            Pick::Classic => "CLASSIC",
-            Pick::City => "CITY RUN",
-            Pick::Versus => "VERSUS",
+            Pick::Drill => t("BOOT CAMP"),
+            Pick::Classic => t("CLASSIC"),
+            Pick::City => t("CITY RUN"),
+            Pick::Versus => t("VERSUS"),
         }
     }
     fn about(self) -> &'static str {
         match self {
-            Pick::Drill => "the general's drill",
-            Pick::Classic => "30 stages - defend your base",
-            Pick::City => "10 districts - beat the boss",
-            Pick::Versus => "1 on 1 - destroy the other base",
+            Pick::Drill => t("the general's drill"),
+            Pick::Classic => t("30 stages - defend your base"),
+            Pick::City => t("10 districts - beat the boss"),
+            Pick::Versus => t("1 on 1 - destroy the other base"),
         }
     }
     /// Can it be started with `players` joined? The modes wait for BOOT CAMP (`drilled`; not over LAN, `linked`);
@@ -110,7 +110,7 @@ fn spawn(
     // Four cards need narrower ones to fit a 16:9 screen; picture box 3:2.
     let (width, pic) = if cards.len() > 3 { (38.0, (30.0, 20.0)) } else { (50.0, (36.0, 24.0)) };
     commands.spawn((screen_root(), DespawnOnExit(Screen::Play))).with_children(|root| {
-        root.spawn(heads.node("PLAY", Block::Brick, 7.5));
+        root.spawn(heads.node(t("PLAY"), Block::Brick, 7.5));
         root.spawn(Node { height: vh(2), ..default() });
         root.spawn(Node { column_gap: vh(3), ..default() }).with_children(|row| {
             for (i, &pick) in cards.iter().enumerate() {
@@ -158,7 +158,11 @@ fn spawn(
             root.spawn((text("", 3.4, DIM), RerunLine));
         }
         root.spawn(text(
-            if has_line { "left/right choose   down rerun boot camp   A play   B back" } else { "left/right choose   A play   B back" },
+            if has_line {
+                t("left/right choose   down rerun boot camp   A play   B back")
+            } else {
+                t("left/right choose   A play   B back")
+            },
             2.4,
             DIM,
         ));
@@ -255,27 +259,31 @@ fn refresh(
         *border = BorderColor::all(if pick.ready(session.players(), linked, drilled) { INK } else { LOCKED });
         outline.color = if card.0 == sel.card && !sel.line { Color::WHITE.with_alpha(pulse) } else { Color::NONE };
     }
-    for (note, mut t, mut color) in &mut notes {
+    for (note, mut txt, mut color) in &mut notes {
         let (s, c) = match picks[note.0] {
-            Pick::Drill => ("NEW RECRUITS START HERE".into(), GOLD),
-            _ if !drilled && !linked => ("AFTER BOOT CAMP".into(), DIM),
-            Pick::Classic => (opened("STAGE", progress.open(Mode::Classic, settings.easy_mode), crate::levels::stage_count()), GOLD),
-            Pick::City => (opened("DISTRICT", progress.open(Mode::City, settings.easy_mode), CITY_DISTRICTS), GOLD),
-            Pick::Versus if session.players() < 2 => ("NEEDS 2 PLAYERS".into(), DIM),
-            Pick::Versus => (format!("{} MAPS", crate::versus_map::count(false) + crate::versus_map::count(true)), GOLD),
+            Pick::Drill => (t("NEW RECRUITS START HERE").into(), GOLD),
+            _ if !drilled && !linked => (t("AFTER BOOT CAMP").into(), DIM),
+            Pick::Classic => (opened(false, progress.open(Mode::Classic, settings.easy_mode), crate::levels::stage_count()), GOLD),
+            Pick::City => (opened(true, progress.open(Mode::City, settings.easy_mode), CITY_DISTRICTS), GOLD),
+            Pick::Versus if session.players() < 2 => (t("NEEDS 2 PLAYERS").into(), DIM),
+            Pick::Versus => (tf("{} MAPS", &[&(crate::versus_map::count(false) + crate::versus_map::count(true))]), GOLD),
         };
-        set_text(&mut t, s);
+        set_text(&mut txt, s);
         color.0 = c;
     }
-    if let Ok((mut t, mut color)) = line.single_mut() {
-        set_text(&mut t, menu_label(sel.line, "RERUN BOOT CAMP"));
+    if let Ok((mut txt, mut color)) = line.single_mut() {
+        set_text(&mut txt, menu_label(sel.line, t("RERUN BOOT CAMP")));
         color.0 = if sel.line { GOLD } else { DIM };
     }
 }
 
 /// How far the players have got: the highest open one, or all cleared.
-fn opened(what: &str, open: usize, count: usize) -> String {
-    if open > count { "ALL CLEARED".into() } else { format!("UP TO {what} {open}") }
+fn opened(city: bool, open: usize, count: usize) -> String {
+    match (open > count, city) {
+        (true, _) => t("ALL CLEARED").into(),
+        (false, true) => tf("UP TO DISTRICT {}", &[&open]),
+        (false, false) => tf("UP TO STAGE {}", &[&open]),
+    }
 }
 
 #[cfg(test)]
@@ -291,8 +299,8 @@ mod tests {
         assert_eq!(step(1, true, Dir::Left, 3, true), (1, true), "left/right do nothing on it");
         assert_eq!(step(1, true, Dir::Up, 3, true), (1, false), "up back to the card it left");
         assert_eq!(step(1, false, Dir::Down, 4, false), (1, false), "no line before BOOT CAMP is done");
-        assert_eq!(opened("STAGE", 1, 30), "UP TO STAGE 1");
-        assert_eq!(opened("DISTRICT", 11, 10), "ALL CLEARED");
+        assert_eq!(opened(false, 1, 30), "UP TO STAGE 1");
+        assert_eq!(opened(true, 11, 10), "ALL CLEARED");
     }
 
     #[test]

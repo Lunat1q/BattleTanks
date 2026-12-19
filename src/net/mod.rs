@@ -88,7 +88,7 @@ impl Net {
         if self.finder.is_none() {
             match Finder::new() {
                 Ok(f) => self.finder = Some(f),
-                Err(e) => self.note = format!("can't look for games here: {e}"),
+                Err(e) => self.note = crate::lang::tf("can't look for games here: {}", &[&e]),
             }
         }
     }
@@ -98,14 +98,14 @@ impl Net {
         self.finder = None;
         match Beacon::new(VERSION, &self.name) {
             Ok(b) => (self.pending, self.note) = (Pending::Hosting(b), String::new()),
-            Err(e) => self.note = format!("can't host: {e}"),
+            Err(e) => self.note = crate::lang::tf("can't host: {}", &[&e]),
         }
     }
 
     pub fn join(&mut self, i: usize) {
         let Some(f) = self.finder.as_ref().and_then(|f| f.found.get(i)) else { return };
         if f.version != VERSION {
-            self.note = format!("{} runs v{}, this is v{VERSION}", f.name, f.version);
+            self.note = crate::lang::tf("{} runs v{}, this is v{}", &[&f.name, &f.version, &VERSION]);
             return;
         }
         let hello = self.hello(0);
@@ -115,10 +115,10 @@ impl Net {
                 if c.hello(&Hello { udp, ..hello }) {
                     (self.pending, self.note) = (Pending::Joining(c, Instant::now()), String::new());
                 } else {
-                    self.note = "the host hung up".into();
+                    self.note = crate::lang::t("the host hung up").into();
                 }
             }
-            Err(e) => self.note = format!("can't reach {}: {e}", f.name),
+            Err(e) => self.note = crate::lang::tf("can't reach {}: {}", &[&f.name, &e]),
         }
     }
 
@@ -185,7 +185,7 @@ fn shake_hands(mut net: ResMut<Net>, settings: Res<Settings>, progress: Res<Prog
     match std::mem::take(&mut net.pending) {
         Pending::Hosting(mut b) => match b.poll().map(Conn::new) {
             Some(Ok(c)) => net.pending = Pending::Greeting(c, Instant::now()),
-            Some(Err(e)) => (net.pending, net.note) = (Pending::Hosting(b), format!("join failed: {e}")),
+            Some(Err(e)) => (net.pending, net.note) = (Pending::Hosting(b), crate::lang::tf("join failed: {}", &[&e])),
             None => net.pending = Pending::Hosting(b),
         },
         Pending::Greeting(mut c, since) => match c.recv() {
@@ -223,8 +223,8 @@ fn shake_hands(mut net: ResMut<Net>, settings: Res<Settings>, progress: Res<Prog
                     let ours = Hello { udp: c.udp_port(), ..net.hello(0) };
                     net.ready = Some((c, theirs, 1, ours));
                 }
-                Some(theirs) => net.note = format!("{} runs v{}, this is v{VERSION}", theirs.name, theirs.version),
-                None => net.note = "that host speaks another protocol".into(),
+                Some(theirs) => net.note = crate::lang::tf("{} runs v{}, this is v{}", &[&theirs.name, &theirs.version, &VERSION]),
+                None => net.note = crate::lang::t("that host speaks another protocol").into(),
             },
             Some(_) => net.note = "the host hung up".into(),
             None if since.elapsed() > wait => net.note = "the host didn't answer".into(),

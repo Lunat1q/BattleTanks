@@ -65,7 +65,7 @@ fn spawn(
         ..default()
     };
     commands.spawn((screen_root(), DespawnOnExit(Screen::CityMap))).with_children(|root| {
-        root.spawn(heads.node("CITY RUN", Block::Steel, 7.5));
+        root.spawn(heads.node(t("CITY RUN"), Block::Steel, 7.5));
         root.spawn((
             Node { width: vh(130), height: vh(56), border_radius: BorderRadius::all(vh(3)), ..default() },
             ImageNode::new(gfx.city_backdrop.clone()),
@@ -96,7 +96,7 @@ fn spawn(
             }
         });
         root.spawn((text("", 4.6, INK), Info));
-        root.spawn(text("left/right choose   A start   B back   -   power-ups reset every district", 2.4, DIM));
+        root.spawn(text(t("left/right choose   A start   B back   -   power-ups reset every district"), 2.4, DIM));
     });
 }
 
@@ -159,12 +159,12 @@ fn refresh(
     for (label, mut color) in &mut labels {
         color.0 = if label.0 <= open { Color::srgb(0.08, 0.08, 0.1) } else { DIM };
     }
-    if let Ok(mut t) = info.single_mut() {
+    if let Ok(mut txt) = info.single_mut() {
         let status = match best.city_time(session.players(), sel.0) {
-            Some(t) => format!("   BEST {}", crate::scores::clock_text(t)),
-            None if sel.0 < open => "   CLEARED".into(),
+            Some(best) => format!("   {}", tf("BEST {}", &[&crate::scores::clock_text(best)])),
+            None if sel.0 < open => format!("   {}", t("CLEARED")),
             None => String::new(),
         };
-        set_text(&mut t, format!("DISTRICT {}  {}{status}", sel.0, crate::city_map::name(sel.0).to_uppercase()));
+        set_text(&mut txt, format!("{}  {}{status}", tf("DISTRICT {}", &[&sel.0]), crate::city_map::title(sel.0)));
     }
 }

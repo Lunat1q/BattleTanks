@@ -4,6 +4,7 @@
 //! A / B on a pad and Backspace on the keyboard whatever is bound, so nobody can lock themselves out. Pure apart
 //! from `load` / `save`.
 
+use crate::lang::en;
 use bevy::input::gamepad::GamepadButton;
 use bevy::prelude::*;
 
@@ -16,22 +17,22 @@ pub enum Bind {
 
 /// The bindable actions, in order: (group, action). Group 0 = every pad, 1 / 2 = keyboard layout.
 pub const ROWS: [(usize, &str); 14] = [
-    (0, "FIRE"),
-    (0, "PAUSE"),
-    (1, "UP"),
-    (1, "DOWN"),
-    (1, "LEFT"),
-    (1, "RIGHT"),
-    (1, "FIRE"),
-    (1, "PAUSE"),
-    (2, "UP"),
-    (2, "DOWN"),
-    (2, "LEFT"),
-    (2, "RIGHT"),
-    (2, "FIRE"),
-    (2, "PAUSE"),
+    (0, en("FIRE")),
+    (0, en("PAUSE")),
+    (1, en("UP")),
+    (1, en("DOWN")),
+    (1, en("LEFT")),
+    (1, en("RIGHT")),
+    (1, en("FIRE")),
+    (1, en("PAUSE")),
+    (2, en("UP")),
+    (2, en("DOWN")),
+    (2, en("LEFT")),
+    (2, en("RIGHT")),
+    (2, en("FIRE")),
+    (2, en("PAUSE")),
 ];
-pub const GROUPS: [&str; 3] = ["CONTROLLER", "KEYS 1", "KEYS 2"];
+pub const GROUPS: [&str; 3] = [en("CONTROLLER"), en("KEYS 1"), en("KEYS 2")];
 /// Buttons or keys per action at most (the defaults' longest is 4).
 pub const MAX_BINDS: usize = 4;
 

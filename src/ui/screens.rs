@@ -29,7 +29,7 @@ pub struct ScreenTime(pub f32);
 #[derive(Resource, Default)]
 struct PauseSel(usize);
 
-const PAUSE_ITEMS: [&str; 3] = ["RESUME", "QUIT TO TITLE", "EXIT GAME"];
+const PAUSE_ITEMS: [&str; 3] = [en("RESUME"), en("QUIT TO TITLE"), en("EXIT GAME")];
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<ScreenTime>()
@@ -55,25 +55,28 @@ fn overlay(bg: f32) -> impl Bundle {
 fn banner_head(phase: Phase, session: &Session, duel: &Match) -> (String, Block) {
     if session.mode == Mode::Versus {
         return match phase {
-            Phase::Intro => (format!("ROUND {}", duel.round), Block::Steel),
+            Phase::Intro => (tf("ROUND {}", &[&duel.round]), Block::Steel),
             Phase::Play => (String::new(), Block::Steel),
             Phase::Won | Phase::Lost => (super::versus::head(duel.last), Block::Gold),
         };
     }
     if session.mode == Mode::Drill {
         let s = match phase {
-            Phase::Intro => "BOOT CAMP",
-            Phase::Won => "DISMISSED",
+            Phase::Intro => t("BOOT CAMP"),
+            Phase::Won => t("DISMISSED"),
             Phase::Play | Phase::Lost => "",
         };
         return (s.into(), if phase == Phase::Won { Block::Gold } else { Block::Brick });
     }
     let m = if session.mode == Mode::City { Block::Steel } else { Block::Brick };
+    let city = session.mode == Mode::City;
     let s = match phase {
-        Phase::Intro => format!("{} {}", place(session), session.stage),
+        Phase::Intro if city => tf("DISTRICT {}", &[&session.stage]),
+        Phase::Intro => tf("STAGE {}", &[&session.stage]),
         Phase::Play => String::new(),
-        Phase::Won => format!("{} CLEAR", place(session)),
-        Phase::Lost => "GAME OVER".into(),
+        Phase::Won if city => t("DISTRICT CLEAR").into(),
+        Phase::Won => t("STAGE CLEAR").into(),
+        Phase::Lost => t("GAME OVER").into(),
     };
     (s, if phase == Phase::Lost { Block::Brick } else { m })
 }
@@ -99,23 +102,23 @@ fn spawn_overlays(mut commands: Commands, mut sel: ResMut<PauseSel>, session: Re
     // Painted now, so the stage's end doesn't stall a frame to paint its banner.
     if session.mode == Mode::Versus {
         for last in [Some(0), Some(1), None] {
-            heads.image(&super::versus::head(last), Block::Gold);
+            heads.preload(&super::versus::head(last), Block::Gold);
         }
     }
     for phase in [Phase::Won, Phase::Lost] {
         let (s, m) = banner_head(phase, &session, &duel);
         if !s.is_empty() {
-            heads.image(&s, m);
+            heads.preload(&s, m);
         }
     }
     commands.spawn(overlay(0.0)).with_children(|b| {
         b.spawn((banner_plate(), Visibility::Hidden, BannerPlate)).with_children(|p| {
-            p.spawn((ImageNode::default(), Node { height: vh(9.0), ..default() }, Banner::default()));
+            p.spawn((heads.node_in("", Block::Brick, 9.0, 80.0), Banner::default()));
             p.spawn((text("", 4.6, INK), BannerSub));
         });
     });
     commands.spawn((overlay(0.65), PauseOverlay, Visibility::Hidden)).with_children(|p| {
-        p.spawn(heads.node("PAUSED", Block::Ice, 8.0));
+        p.spawn(heads.node(t("PAUSED"), Block::Ice, 8.0));
         for i in 0..PAUSE_ITEMS.len() {
             p.spawn((text("", 4.6, INK), MenuLine(i)));
         }
@@ -127,29 +130,28 @@ fn banner(
     run: Option<Res<StageRun>>,
     session: Res<Session>,
     duel: Res<Match>,
-    mut heads: Headings,
-    mut q: Query<(&mut Banner, &mut ImageNode)>,
+    mut q: Query<(&mut Banner, &mut Heading)>,
     mut plate: Query<(&mut Visibility, &ChildOf), With<BannerPlate>>,
     mut sub: Query<&mut Text, With<BannerSub>>,
     mut bg: Query<&mut BackgroundColor>,
 ) {
     let Some(run) = run else { return };
-    let Ok((mut shown, mut img)) = q.single_mut() else { return };
+    let Ok((mut shown, mut head)) = q.single_mut() else { return };
     let Ok((mut vis, parent)) = plate.single_mut() else { return };
     // Trailer staging (`BT_NO_CLEAR`): a boss kill mid-trailer without the CLEAR banner over it.
     let phase = if run.phase == Phase::Won && std::env::var_os("BT_NO_CLEAR").is_some() { Phase::Play } else { run.phase };
     let (s, m) = banner_head(phase, &session, &duel);
     if shown.0 != s {
         if !s.is_empty() {
-            img.image = heads.image(&s, m);
+            *head = Heading { text: s.clone(), block: m, vh: 9.0, wide: head.wide };
         }
         vis.set_if_neq(if s.is_empty() { Visibility::Hidden } else { Visibility::Inherited });
         shown.0 = s;
     }
     let city = session.mode == Mode::City;
     if let Ok(mut t) = sub.single_mut() {
-        let name = if city && run.phase == Phase::Intro { crate::city_map::name(session.stage).to_uppercase() } else { String::new() };
-        set_text(&mut t, name);
+        let name = if city && run.phase == Phase::Intro { crate::city_map::title(session.stage) } else { "" };
+        set_text(&mut t, name.to_string());
     }
     // Dark enough that a brick heading reads over a brick field.
     let back = match phase {
@@ -178,16 +180,19 @@ fn pause_menu(
         v.set_if_neq(if paused.0 { Visibility::Inherited } else { Visibility::Hidden });
     }
     let lost: Vec<usize> = (0..2).filter(|&i| session.slots[i].as_ref().is_some_and(|s| !devices.connected(s.device))).collect();
-    for (mut t, line, note) in &mut lines {
+    for (mut txt, line, note) in &mut lines {
         if let Some(MenuLine(i)) = line {
             // Linked, the last item ends the session for both, rather than closing one app under the other player.
-            let label = if *i == 2 && net.linked() { "LEAVE LAN" } else { PAUSE_ITEMS[*i] };
-            set_text(&mut t, menu_label(sel.0 == *i, label));
+            let label = if *i == 2 && net.linked() { t("LEAVE LAN") } else { t(PAUSE_ITEMS[*i]) };
+            set_text(&mut txt, menu_label(sel.0 == *i, label));
         }
         if note {
-            let msg =
-                lost.iter().map(|i| format!("{}P controller disconnected - press A on a controller", i + 1)).collect::<Vec<_>>().join("\n");
-            set_text(&mut t, msg);
+            let msg = lost
+                .iter()
+                .map(|i| tf("{}P controller disconnected - press A on a controller", &[&(i + 1)]))
+                .collect::<Vec<_>>()
+                .join("\n");
+            set_text(&mut txt, msg);
         }
     }
     if !paused.0 {
@@ -223,29 +228,31 @@ fn pause_menu(
     }
 }
 
-fn place(session: &Session) -> &'static str {
-    if session.mode == Mode::City { "DISTRICT" } else { "STAGE" }
-}
-
 fn spawn_results(mut commands: Commands, session: Res<Session>, mut time: ResMut<ScreenTime>, mut heads: Headings) {
     time.0 = 0.0;
-    let (head, m) = banner_head(Phase::Won, &session, &Match::default());
-    let head = head.replace(" CLEAR", &format!(" {} CLEAR", session.stage));
+    let (_, m) = banner_head(Phase::Won, &session, &Match::default());
+    let head =
+        if session.mode == Mode::City { tf("DISTRICT {} CLEAR", &[&session.stage]) } else { tf("STAGE {} CLEAR", &[&session.stage]) };
     commands.spawn((screen_root(), DespawnOnExit(Screen::Results))).with_children(|r| {
         r.spawn(heads.node(&head, m, 7.0));
         r.spawn((text(table(&session, Some(tally_view(0.0, kill_maxes(&session)))), 3.8, INK), Tally));
-        r.spawn(text("press A to continue", 3.0, DIM));
+        r.spawn(text(t("press A to continue"), 3.0, DIM));
     });
 }
 
 fn spawn_game_over(mut commands: Commands, session: Res<Session>, mut time: ResMut<ScreenTime>, mut heads: Headings) {
     time.0 = 0.0;
     commands.spawn((screen_root(), DespawnOnExit(Screen::GameOver))).with_children(|r| {
-        r.spawn(heads.node("GAME OVER", Block::Brick, 10.0));
-        r.spawn(text(format!("reached {} {}", place(&session).to_lowercase(), session.stage), 3.6, DIM));
+        r.spawn(heads.node(t("GAME OVER"), Block::Brick, 10.0));
+        let reached = if session.mode == Mode::City {
+            tf("reached district {}", &[&session.stage])
+        } else {
+            tf("reached stage {}", &[&session.stage])
+        };
+        r.spawn(text(reached, 3.6, DIM));
         r.spawn(text(table(&session, None), 3.8, INK));
-        r.spawn(text(format!("HI SCORE  {}", session.hi_score), 4.2, GOLD));
-        r.spawn(text("press A", 3.0, DIM));
+        r.spawn(text(tf("HI SCORE  {}", &[&session.hi_score]), 4.2, GOLD));
+        r.spawn(text(t("press A"), 3.0, DIM));
     });
 }
 

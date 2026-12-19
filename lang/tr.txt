@@ -1,0 +1,1262 @@
+# Turkish (tr). Blocks of two lines: the English key, then its translation; \n = line break.
+# Draft by Claude: needs a native speaker's review before it ships (plan M31).
+
+Basic Training
+Temel Eğitim
+
+Graduate from General Boomsworth's BOOT CAMP.
+General Boomsworth'ün TEMEL EĞİTİM'inden mezun ol.
+
+Teacher's Pet
+Öğretmenin Gözdesi
+
+Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing.
+Kusursuz TEMEL EĞİTİM: tank kaybı yok, dost ateşi yok, karargâh ayakta.
+
+First Blood
+İlk Kan
+
+Destroy your first enemy tank.
+İlk düşman tankını yok et.
+
+Rookie
+Acemi
+
+Clear stage 1.
+1. bölümü geç.
+
+Veteran
+Kıdemli
+
+Clear stage 10.
+10. bölümü geç.
+
+Commander
+Komutan
+
+Clear stage 20.
+20. bölümü geç.
+
+Last Stand
+Son Direniş
+
+Clear stage 30.
+30. bölümü geç.
+
+Second Lap
+İkinci Tur
+
+Clear stage 31: the maps start over, the enemies don't.
+31. bölümü geç: haritalar baştan başlar, düşmanlar başlamaz.
+
+Flawless
+Kusursuz
+
+Clear a classic stage without losing a tank.
+Klasik bir bölümü tank kaybetmeden geç.
+
+Iron Wall
+Demir Duvar
+
+Clear 5 classic stages in a row without losing a tank, in one run.
+Tek oyunda art arda 5 klasik bölümü tank kaybetmeden geç.
+
+Lone Wolf
+Yalnız Kurt
+
+Clear stage 20 in a one-player run.
+Tek oyunculu oyunda 20. bölümü geç.
+
+Brothers in Arms
+Silah Arkadaşları
+
+Clear a classic stage with two players.
+Klasik bir bölümü iki oyuncuyla geç.
+
+City Duo
+Şehir İkilisi
+
+Clear a City Run district with two players.
+Bir ŞEHİR AKINI bölgesini iki oyuncuyla geç.
+
+LAN Party
+LAN Partisi
+
+Clear a stage or district in LAN co-op.
+LAN ortak oyununda bir bölüm ya da bölge geç.
+
+Lifeline
+Can Simidi
+
+Borrow a spare tank from your partner.
+Ortağından yedek bir tank ödünç al.
+
+Off the Beaten Track
+Patika Dışı
+
+Flattened the farms, the hedges and one very confused scarecrow.
+Çiftlikler, çitler ve çok şaşkın bir korkuluk: hepsi dümdüz.
+
+Everything Must Go
+Her Şey Satılık
+
+Clearance sale: the stalls, the arcades and the stallholders' tanks.
+Tasfiye: tezgâhlar, çarşılar ve esnafın tankları.
+
+Lock, Stock and Barrel
+Kilit, Köprü, Namlu
+
+Took the locks, the bridges and the boss's last barrel.
+Kanal kilitleri, köprüler ve patronun son namlusu alındı.
+
+Urban Renewal
+Kentsel Dönüşüm
+
+The church has a new skylight. You're welcome.
+Kilisenin artık yeni bir tavan penceresi var. Rica ederiz.
+
+Strike While the Iron's Hot
+Demir Tavında
+
+Cooled the ironworks down. Permanently.
+Demir fabrikası soğudu. Kalıcı olarak.
+
+Cool Under Fire
+Soğukkanlı
+
+Kept your head on the ice. Most of the other tanks didn't.
+Buzda soğukkanlılığını korudun. Diğer tankların çoğu koruyamadı.
+
+Dock Holiday
+Rıhtım Tatili
+
+Every container opened, every crane bent. Shipping is delayed.
+Her konteyner açıldı, her vinç büküldü. Sevkiyatlar gecikti.
+
+Off the Rails
+Raydan Çıkmış
+
+The 5:15 to the Citadel is cancelled due to tanks on the line.
+Kale'ye 5:15 treni iptal: hatta tank var.
+
+Gatecrasher
+Davetsiz Misafir
+
+Didn't knock.
+Kapıyı çalmadı.
+
+Siege the Day
+Kuşatma Günü
+
+The Citadel has fallen. Somebody tell the boss, he's still on fire.
+Kale düştü. Biri patrona söylesin, hâlâ yanıyor.
+
+Untouchable
+Dokunulmaz
+
+Clear a district without losing a tank.
+Bir bölgeyi tank kaybetmeden geç.
+
+Ghost
+Hayalet
+
+Clear The Citadel without losing a tank.
+Kale'yi tank kaybetmeden geç.
+
+Digger
+Kazıcı
+
+Open a secret stash.
+Gizli bir zula aç.
+
+Treasure Hunter
+Hazine Avcısı
+
+Open all 3 secret stashes in one district.
+Bir bölgedeki 3 gizli zulanın hepsini aç.
+
+Boss Slayer
+Patron Avcısı
+
+Destroy 10 district bosses.
+10 bölge patronunu yok et.
+
+Wallbreaker
+Duvar Yıkan
+
+Destroy 100 bastion turrets.
+100 tabya taretini yok et.
+
+Tank Buster
+Tank Avcısı
+
+Destroy 100 enemy tanks.
+100 düşman tankını yok et.
+
+Scrap Dealer
+Hurdacı
+
+Destroy 1,000 enemy tanks.
+1.000 düşman tankını yok et.
+
+Tank Graveyard
+Tank Mezarlığı
+
+Destroy 5,000 enemy tanks.
+5.000 düşman tankını yok et.
+
+Can Opener
+Konserve Açacağı
+
+Destroy 100 HEAVY tanks.
+100 AĞIR tankı yok et.
+
+Hot Streak
+Sıcak Seri
+
+Destroy 10 enemies in a row without losing a tank.
+Tank kaybetmeden art arda 10 düşmanı yok et.
+
+Rampage
+Kıyım
+
+Destroy 25 enemies in a row without losing a tank.
+Tank kaybetmeden art arda 25 düşmanı yok et.
+
+Unstoppable
+Durdurulamaz
+
+Destroy 50 enemies in a row without losing a tank.
+Tank kaybetmeden art arda 50 düşmanı yok et.
+
+Twenty Grand
+Yirmi Bin
+
+Score 20,000 points in one classic run.
+Tek klasik oyunda 20.000 puan topla.
+
+Fifty Grand
+Elli Bin
+
+Score 50,000 points in one classic run.
+Tek klasik oyunda 50.000 puan topla.
+
+Six Figures
+Altı Hane
+
+Score 100,000 points in one classic run.
+Tek klasik oyunda 100.000 puan topla.
+
+Clean Sweep
+Temizlik
+
+Destroy 4 or more enemies with one grenade.
+Tek el bombasıyla 4 ya da daha fazla düşmanı yok et.
+
+Fully Loaded
+Tepeden Tırnağa
+
+Reach star level 3.
+3. yıldız seviyesine ulaş.
+
+With Friends Like These
+Böyle Dostlar Varken
+
+Stun your partner with friendly fire and watch an enemy finish the job.
+Ortağını dost ateşiyle sersemlet ve bir düşmanın işini bitirmesini izle.
+
+Star Thief
+Yıldız Hırsızı
+
+Take every star in a City Run district while your partner gets none.
+Ortağın hiç almadan bir ŞEHİR AKINI bölgesinin bütün yıldızlarını al.
+
+Own Goal
+Kendi Kalesine
+
+Shoot your own base.
+Kendi üssüne ateş et.
+
+Borrowed Time
+Ödünç Zaman
+
+Take your partner's last spare tank and lose it within 10 seconds.
+Ortağının son yedek tankını al ve 10 saniye içinde kaybet.
+
+Loan Shark
+Tefeci
+
+Borrow 5 tanks from your partner in one run.
+Tek oyunda ortağından 5 tank ödünç al.
+
+Conscientious Objector
+Vicdani Retçi
+
+Clear a classic stage in two-player without a single kill. Your partner did all 20.
+İki kişilik klasik bölümü tek vuruş yapmadan geç. Ortağın 20'sini de vurdu.
+
+Backseat Driver
+Arka Koltuk Şoförü
+
+Be out of tanks when your partner clears the stage alone.
+Ortağın bölümü tek başına geçerken tanksız kal.
+
+Overkill
+Abartı
+
+Use a grenade on an empty field.
+Boş bir sahada el bombası kullan.
+
+Six Pack
+Altılı Paket
+
+Destroy 6 enemies with one grenade.
+Tek el bombasıyla 6 düşmanı yok et.
+
+Mutual Destruction
+Karşılıklı Yıkım
+
+You and an enemy destroy each other in the same moment.
+Sen ve bir düşman aynı anda birbirinizi yok edin.
+
+Hanging by a Thread
+Pamuk İpliğine Bağlı
+
+Clear a classic stage with every brick of the base ring shot away.
+Üssün duvarında tek tuğla kalmadan klasik bir bölümü geç.
+
+Friendly Fire Enthusiast
+Dost Ateşi Meraklısı
+
+Stun your partner 10 times in one stage.
+Tek bölümde ortağını 10 kez sersemlet.
+
+Bathroom Break
+Tuvalet Molası
+
+Pause 10 times in one stage.
+Tek bölümde 10 kez duraklat.
+
+Bullet Ballet
+Mermi Balesi
+
+Cancel 100 enemy shells with your own.
+100 düşman mermisini kendi mermilerinle yok et.
+
+Look Both Ways
+İki Yana Bak
+
+Crossed a two-lane road the way Mum taught you, then honked. On the very first screen.
+Annenin öğrettiği gibi iki şeritli yolu geçtin, sonra korna çaldın. Daha ilk ekranda.
+
+CLASSIC
+KLASİK
+
+DUO
+İKİLİ
+
+CITY
+ŞEHİR
+
+CITY+
+ŞEHİR+
+
+COMBAT
+SAVAŞ
+
+FUN
+EĞLENCE
+
+OUTSKIRTS
+VAROŞLAR
+
+MARKET ROW
+ÇARŞI SOKAĞI
+
+CANAL WARD
+KANAL MAHALLESİ
+
+OLD TOWN
+ESKİ ŞEHİR
+
+IRONWORKS
+DEMİR FABRİKASI
+
+FROST PARK
+BUZ PARKI
+
+HARBOUR
+LİMAN
+
+RAIL YARDS
+DEMİRYOLU SAHASI
+
+CITADEL GATE
+KALE KAPISI
+
+THE CITADEL
+KALE
+
+FIRE
+ATEŞ
+
+PAUSE
+DURAKLAT
+
+UP
+YUKARI
+
+DOWN
+AŞAĞI
+
+LEFT
+SOL
+
+RIGHT
+SAĞ
+
+CONTROLLER
+KUMANDA
+
+KEYS 1
+TUŞLAR 1
+
+KEYS 2
+TUŞLAR 2
+
+ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM.
+DİKKAT, ACEMİ! BEN GENERAL BOOMSWORTH, VE BUGÜNDEN İTİBAREN SEN BENİM BAŞ BELAMSIN.
+
+PRESS A
+A'YA BAS
+
+HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP.
+KARARGÂH BU YOLUN SONUNDA. SENİ ORAYA KADAR EĞİTECEĞİM. AYAK UYDURMAYA ÇALIŞ.
+
+LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!
+BAKALIM NASIL SÜRÜYORSUN. ÇUBUK YA DA YÖN TUŞU. O PARLAYAN KAREYE GİT. MÜMKÜNSE BUGÜN!
+
+DRIVE TO THE TARGET
+HEDEFE GİT
+
+BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!
+TUĞLA DUVAR. ATEŞ İÇİN A'YA BAS. MERMİLER KAHVALTIDA TUĞLA YER. DELİP GEÇ!
+
+SHOOT THROUGH THE BRICK
+TUĞLAYI VURARAK GEÇ
+
+STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT.
+ÇELİK! MERMİLERİN SEKİYOR. ÇELİKLE ASLA TARTIŞMA. ETRAFINDAN DOLAŞ.
+
+GO ROUND THE STEEL
+ÇELİĞİN ETRAFINDAN DOLAŞ
+
+WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP.
+SU. TANKLAR YÜZMEZ, ACEMİ. MERMİLER ÜSTÜNDEN UÇAR, SEN UÇAMAZSIN. GEÇİDİ BUL.
+
+CROSS AT THE GAP
+GEÇİTTEN GEÇ
+
+TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE.
+AĞAÇLAR TANKINI GİZLER. GİR ŞURAYA. SENİ GÖREMİYORUM. NİHAYET BİRAZ HUZUR.
+
+HIDE IN THE TREES
+AĞAÇLARA SAKLAN
+
+ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE.
+BUZ! ÇUBUĞU BIRAKIRSAN KAYMAYA DEVAM EDERSİN. KAREDE DUR. BUZUMDA AĞLAMAK YOK.
+
+STOP ON THE ICE
+BUZDA DUR
+
+HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT.
+MİĞFER: ON SANİYELİK BİR KUVVET ALANI. AL ONU. BİRAZDAN LAZIM OLACAK.
+
+PICK UP THE HELMET
+MİĞFERİ AL
+
+GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!
+TOPLAR! MİĞFERİN PARLADIKÇA MERMİLERİ SANA İŞLEMEZ. KOŞ O KORİDORDAN!
+
+RUN PAST THE GUNS
+TOPLARIN ÖNÜNDEN GEÇ
+
+STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL.
+YILDIZLAR! HER BİRİ TOPUNU DAHA ACIMASIZ YAPAR. ÜÇ YILDIZDA ÇELİK KIRAR.
+
+PICK UP THREE STARS
+ÜÇ YILDIZ AL
+
+REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!
+ÇELİĞİ HATIRLADIN MI? ŞİMDİ TARTIŞABİLİRSİN. O KASAYA ATEŞLE GİR!
+
+BREAK INTO THE STEEL
+ÇELİĞİ KIR
+
+A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW.
+DÖRDÜNCÜ YILDIZ. ŞİMDİ TANKIN YÜZÜYOR. EVET, YÜZÜYOR. NASIL OLDUĞUNU SORMA.
+
+PICK UP THE FOURTH STAR
+DÖRDÜNCÜ YILDIZI AL
+
+SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE.
+O ADAYA YÜZ. DÖRT YILDIZ SENİN YERİNE BİR DARBE DE ALIR. BİR! SONRA GİDERLER.
+
+SWIM TO THE ISLAND
+ADAYA YÜZ
+
+PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!
+TENEFFÜS BİTTİ, YILDIZLAR GİTTİ. HAFİF TANK: YAVAŞ, AVANAK, KOLAY. SENİN GİBİ. YOK ET!
+
+DESTROY THE LIGHT TANK
+HAFİF TANKI YOK ET
+
+A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!
+KEŞİFÇİ. DEDİKODU KADAR HIZLI. NEREYE GİDİYORSA ORAYA NİŞAN AL, NEREDEYSE DEĞİL!
+
+DESTROY THE SCOUT
+KEŞİFÇİYİ YOK ET
+
+A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO.
+TOPÇU. MERMİLERİ HIZLI. ÖNCE SEN ATEŞ ET. SONRA YİNE SEN.
+
+DESTROY THE GUNNER
+TOPÇUYU YOK ET
+
+A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!
+AĞIR TANK. ÜÇ DARBE KALDIRIR VE CANI YANDIKÇA SOLAR. VURMAYA DEVAM!
+
+DESTROY THE HEAVY
+AĞIR TANKI YOK ET
+
+THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP.
+ÜÇ TANE! HEPSİ ÇIKINCA EL BOMBASINI AL. HER DÜŞMAN PÜF OLUR.
+
+GRAB THE GRENADE
+EL BOMBASINI AL
+
+CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS.
+SAAT: AL ONU, HEPSİ DONAR. SONRA BELLİ OLANI YAP.
+
+FREEZE THEM, FINISH THEM
+DONDUR VE BİTİR
+
+THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL.
+O ALTIN YILDIZ KARARGÂH. PATLARSA EVE TABUTTA DÖNERİZ. KÜREK ONU ÇELİKLE ÇEVİRİR.
+
+PICK UP THE SHOVEL
+KÜREĞİ AL
+
+AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO.
+EKSTRA TANK. BAĞLANMA. KAYBEDECEKSİN. HEPSİ KAYBOLUR.
+
+PICK UP THE TANK
+TANKI AL
+
+FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!
+FİNAL SINAVI! ALTI TANK KARARGÂHA GELİYOR. YANIP SÖNENLER HEDİYE BIRAKIR. SAVUN!
+
+DEFEND HQ: 6 TANKS
+KARARGÂHI SAVUN: 6 TANK
+
+MY TANK! THAT'S COMING OUT OF YOUR PAY!
+TANKIM! O SENİN MAAŞINDAN KESİLECEK!
+
+WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!
+O NEYDİ ÖYLE?! GÖZLERİNİ Mİ KAPADIN?!
+
+ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!
+BİR TANE DAHA MI?! ONLARIN NE KADAR TUTTUĞUNU BİLİYOR MUSUN?!
+
+SHELLS ARE FOR DODGING, RECRUIT! DODGING!
+MERMİDEN KAÇILIR, ACEMİ! KAÇILIR!
+
+I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!
+ALIŞVERİŞ ARABASININ DAHA İYİ SÜRÜLDÜĞÜNÜ GÖRDÜM!
+
+MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!
+BABAANNEM DAHA İYİ KAÇAR, HEM DE HEYKEL!
+
+STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!
+BİRBİRİNİZİ VURMAYI BIRAKIN! DÜŞMANA SAKLAYIN!
+
+YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!
+KARARGÂHI MI VURDUN?! KENDİ KARARGÂHIMIZI MI?! EN BAŞTAN!
+
+THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!
+KARARGÂHI PATLATTILAR! İNANILMAZ! EN BAŞTAN!
+
+I'M NOT GETTING ANY YOUNGER, RECRUIT!
+GENÇLEŞMİYORUM, ACEMİ!
+
+ANY DAY NOW! THE WAR WON'T WAIT!
+HADİ ARTIK! SAVAŞ BEKLEMEZ!
+
+ADEQUATE.
+YETERLİ.
+
+FINE. NEXT!
+PEKİ. SIRADAKİ!
+
+HMPF. LUCKY.
+HMPF. ŞANSLI.
+
+DON'T LET IT GO TO YOUR HEAD.
+SAKIN KAFAN BÜYÜMESİN.
+
+THAT'LL DO.
+İDARE EDER.
+
+ACCEPTABLE. BARELY.
+KABUL EDİLEBİLİR. ZAR ZOR.
+
+FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!
+KUSURSUZ. AĞLAMIYORUM, DUMANDAN. ARTIK BİR TANKÇISIN. DAĞIL!
+
+NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!
+FENA DEĞİL, ACEMİ. İYİ DEĞİL AMA FENA DA DEĞİL. GEÇTİN. DAĞIL!
+
+YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!
+GEÇTİN. ZAR ZOR. OFİSİMDE KESE KÂĞIDINA NEFES ALIYOR OLACAĞIM. DAĞIL!
+
+YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!
+GEÇTİN, AMA SADECE ARTIK DAYANAMADIĞIM İÇİN. GÖZÜME GÖRÜNME!
+
+lost sync
+eşzamanlama kayboldu
+
+lost the connection
+bağlantı koptu
+
+the partner left
+ortak ayrıldı
+
+waiting for {}...
+bekleniyor: {}...
+
+can't look for games here: {}
+burada oyun aranamıyor: {}
+
+can't host: {}
+oyun kurulamıyor: {}
+
+{} runs v{}, this is v{}
+{} v{} sürümünde, bu v{}
+
+the host hung up
+sunucu kapattı
+
+can't reach {}: {}
+{} adresine ulaşılamıyor: {}
+
+join failed: {}
+katılma başarısız: {}
+
+that host speaks another protocol
+bu sunucu başka bir protokol konuşuyor
+
+LIGHT
+HAFİF
+
+SCOUT
+KEŞİFÇİ
+
+GUNNER
+TOPÇU
+
+HEAVY
+AĞIR
+
+FPS LIMIT
+FPS SINIRI
+
+VSYNC
+VSYNC
+
+FULLSCREEN
+TAM EKRAN
+
+SOUND FX
+SES EFEKTLERİ
+
+MUSIC
+MÜZİK
+
+SCREEN SHAKE
+EKRAN SARSINTISI
+
+SHOW FPS
+FPS GÖSTER
+
+FRIENDLY FIRE
+DOST ATEŞİ
+
+VIBRATION
+TİTREŞİM
+
+EASY MODE
+KOLAY MOD
+
+P2 MENUS
+2O MENÜLERİ
+
+LANGUAGE
+DİL
+
+ON
+AÇIK
+
+OFF
+KAPALI
+
+OFF - 2P NOT RANKED
+KAPALI - 2O SIRALAMA DIŞI
+
+ON - NOT RANKED
+AÇIK - SIRALAMA DIŞI
+
+OFF - 1P ONLY
+KAPALI - YALNIZ 1O
+
+AUTO ({})
+OTOMATİK ({})
+
+ACHIEVEMENTS
+BAŞARIMLAR
+
+{} of {} points earned   |   {} / {} unlocked
+{} / {} puan kazanıldı   |   {} / {} açıldı
+
+left/right  category      up/down  scroll      B  back
+sol/sağ  kategori      yukarı/aşağı  kaydır      B  geri
+
+Hidden achievement - keep playing to find it.
+Gizli başarım - bulmak için oynamaya devam et.
+
+DISTRICT {}   TIME {}
+BÖLGE {}   SÜRE {}
+
+SCORE {}
+PUAN {}
+
+WORLD BOARD
+DÜNYA SIRALAMASI
+
+enter your name
+adını gir
+
+up/down letter   left/right move   A send   B skip
+yukarı/aşağı harf   sol/sağ git   A gönder   B atla
+
+sending score...
+puan gönderiliyor...
+
+press A
+A'ya bas
+
+offline - score not sent
+çevrimdışı - puan gönderilmedi
+
+WORLD RANK #{} OF {}
+DÜNYA SIRASI {} / {}
+
+OUTSIDE THE TOP 1000 ({} RUNS)
+İLK 1000 DIŞINDA ({} OYUN)
+
+{}P BOARD
+{}O SIRALAMASI
+
+DISTRICT {} {}P FASTEST
+BÖLGE {} {}O EN HIZLILAR
+
+CHANGELOG
+DEĞİŞİKLİKLER
+
+OST
+OST
+
+SOUND TEST
+SES TESTİ
+
+BOSSES
+PATRONLAR
+
+BUNKER
+SIĞINAK
+
+ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS
+BAŞARIM AÇILDI: İKİ YANA BAK
+
+you found the secret bunker
+gizli sığınağı buldun
+
+PLAYING
+ÇALIYOR
+
+PAUSED
+DURAKLATILDI
+
+up/down  scroll      left/right  tab      B  back
+yukarı/aşağı  kaydır      sol/sağ  sekme      B  geri
+
+MUSIC is off in SETTINGS - turn it up to listen
+MÜZİK AYARLAR'da kapalı - dinlemek için aç
+
+A  play / pause      up/down  pick      left/right  tab      B  back
+A  çal / duraklat      yukarı/aşağı  seç      sol/sağ  sekme      B  geri
+
+A  play      up/down  pick      left/right  tab      B  back
+A  çal      yukarı/aşağı  seç      sol/sağ  sekme      B  geri
+
+press A to join, then A to fight      B  back
+katılmak için A, sonra savaşmak için A      B  geri
+
+A  fight      2nd player: A to join      B  back
+A  savaş      2. oyuncu: katılmak için A      B  geri
+
+A  fight (2 players)      up/down  pick      B  back
+A  savaş (2 oyuncu)      yukarı/aşağı  seç      B  geri
+
+CITY RUN
+ŞEHİR AKINI
+
+left/right choose   A start   B back   -   power-ups reset every district
+sol/sağ seç   A başla   B geri   -   güçlendirmeler her bölgede sıfırlanır
+
+BEST {}
+EN İYİ {}
+
+CLEARED
+GEÇİLDİ
+
+DISTRICT {}
+BÖLGE {}
+
+CONTROLS
+KONTROLLER
+
+{} is {} {}'s only button
+{}, {} {} için tek düğme
+
+{} is {} {}'s only key
+{}, {} {} için tek tuş
+
+{} is the most - change or remove one
+en fazla {} - birini değiştir ya da kaldır
+
+{} needs at least one button
+{} için en az bir düğme gerek
+
+{} needs at least one key
+{} için en az bir tuş gerek
+
+STICK DEAD ZONE
+ÇUBUK ÖLÜ BÖLGESİ
+
+RESET {}
+SIFIRLA: {}
+
+BACK
+GERİ
+
+move: D-pad / left stick      menus: A confirm, B back
+hareket: yön tuşu / sol çubuk      menüler: A onayla, B geri
+
+menus: FIRE confirms, Backspace goes back
+menüler: ATEŞ onaylar, Backspace geri döner
+
+press a button for {} {} ... {}      Backspace cancels
+{} {} için bir düğmeye bas ... {}      Backspace iptal eder
+
+press a key for {} {} ... {}      Backspace or B cancels
+{} {} için bir tuşa bas ... {}      Backspace ya da B iptal eder
+
+left / right  pick a tab      {} back
+sol / sağ  sekme seç      {} geri
+
+left / right  change - raise it if the tank turns by itself      {} back
+sol / sağ  değiştir - tank kendi kendine dönüyorsa artır      {} geri
+
+{} change      {} remove      {} back
+{} değiştir      {} kaldır      {} geri
+
+{} add a button      {} back
+{} düğme ekle      {} geri
+
+{} add a key      {} back
+{} tuş ekle      {} geri
+
+{} pick      {} back
+{} seç      {} geri
+
+AUTO MIX
+OTO KARIŞIM
+
+{}  {} PT   {}
+{}  {} P   {}
+
+DRAFT
+SEÇİM
+
+{} points each - NPCs join the fight one by one
+kişi başı {} puan - NPC'ler savaşa tek tek katılır
+
+PLAYER {}
+OYUNCU {}
+
+each on their own pad:   up/down choose   left/right count   A ready   B back
+herkes kendi kumandasında:   yukarı/aşağı seç   sol/sağ adet   A hazır   B geri
+
+READY   B change
+HAZIR   B değiştir
+
+{} POINTS LEFT   A ready
+{} PUAN KALDI   A hazır
+
+GENERAL BOOMSWORTH
+GENERAL BOOMSWORTH
+
+BOOT CAMP
+TEMEL EĞİTİM
+
+OBJECTIVE
+GÖREV
+
+GENERAL'S TEMPER
+GENERALİN ÖFKESİ
+
+DRILL {} / {}
+TALİM {} / {}
+
+DRIVE ON
+YOLA DEVAM
+
+A: CONTINUE
+A: DEVAM
+
+HI SCORES
+REKORLAR
+
+world top 10
+dünya ilk 10
+
+up/down pick   left/right change   B back
+yukarı/aşağı seç   sol/sağ değiştir   B geri
+
+the world board is not available in this build
+dünya sıralaması bu sürümde yok
+
+loading
+yükleniyor
+
+can't reach the world board - A to retry
+dünya sıralamasına ulaşılamıyor - yeniden denemek için A
+
+no runs yet - be the first!
+henüz oyun yok - ilk sen ol!
+
+TIME
+SÜRE
+
+KILLS
+VURUŞ
+
+SCORE
+PUAN
+
+STAGES
+BÖLÜM
+
+NAME
+İSİM
+
+fastest clear first
+en hızlı önce
+
+your best on this machine  {}
+bu cihazdaki en iyin  {}
+
+MODE
+MOD
+
+PLAYERS
+OYUNCULAR
+
+1 PLAYER
+1 OYUNCU
+
+2 PLAYERS
+2 OYUNCU
+
+DISTRICT
+BÖLGE
+
+OUT
+ELENDİ
+
+BORROW IN {}
+ÖDÜNÇ: {}
+
+A: BORROW A TANK
+A: TANK ÖDÜNÇ AL
+
+LOST {}
+KAYIP {}
+
+BACK IN {}
+DÖNÜŞ: {}
+
+POWER {}
+GÜÇ {}
+
+HI {}
+REKOR {}
+
+LAN CO-OP
+LAN ORTAK OYUN
+
+two players, one game, same Wi-Fi
+iki oyuncu, tek oyun, aynı Wi-Fi
+
+one player picks HOST GAME, the other joins it  |  A pick  B back
+biri OYUN KUR'u seçer, diğeri katılır  |  A seç  B geri
+
+CANCEL
+İPTAL
+
+JOIN  {}
+KATIL  {}
+
+HOST GAME
+OYUN KUR
+
+HOSTING AS {}
+SUNUCU: {}
+
+waiting for player 2...
+2. oyuncu bekleniyor...
+
+CONNECTING...
+BAĞLANIYOR...
+
+(no games found yet)
+(henüz oyun bulunamadı)
+
+VERSUS
+VERSUS
+
+the general's drill
+generalin talimi
+
+30 stages - defend your base
+30 bölüm - üssünü savun
+
+10 districts - beat the boss
+10 bölge - patronu yen
+
+1 on 1 - destroy the other base
+bire bir - öbür üssü yok et
+
+PLAY
+OYNA
+
+left/right choose   down rerun boot camp   A play   B back
+sol/sağ seç   aşağı eğitimi tekrarla   A oyna   B geri
+
+left/right choose   A play   B back
+sol/sağ seç   A oyna   B geri
+
+NEW RECRUITS START HERE
+ACEMİLER BURADAN BAŞLAR
+
+AFTER BOOT CAMP
+TEMEL EĞİTİMDEN SONRA
+
+NEEDS 2 PLAYERS
+2 OYUNCU GEREKİR
+
+{} MAPS
+{} HARİTA
+
+RERUN BOOT CAMP
+EĞİTİMİ TEKRARLA
+
+ALL CLEARED
+HEPSİ GEÇİLDİ
+
+UP TO DISTRICT {}
+{}. BÖLGEYE KADAR
+
+UP TO STAGE {}
+{}. BÖLÜME KADAR
+
+RESUME
+DEVAM ET
+
+QUIT TO TITLE
+ANA MENÜYE DÖN
+
+EXIT GAME
+OYUNDAN ÇIK
+
+ROUND {}
+RAUNT {}
+
+DISMISSED
+DAĞIL
+
+STAGE {}
+BÖLÜM {}
+
+DISTRICT CLEAR
+BÖLGE GEÇİLDİ
+
+STAGE CLEAR
+BÖLÜM GEÇİLDİ
+
+GAME OVER
+OYUN BİTTİ
+
+LEAVE LAN
+LAN'DAN AYRIL
+
+{}P controller disconnected - press A on a controller
+{}O kumandası koptu - bir kumandada A'ya bas
+
+DISTRICT {} CLEAR
+BÖLGE {} GEÇİLDİ
+
+STAGE {} CLEAR
+BÖLÜM {} GEÇİLDİ
+
+press A to continue
+devam etmek için A'ya bas
+
+reached district {}
+ulaşılan bölge: {}
+
+reached stage {}
+ulaşılan bölüm: {}
+
+HI SCORE  {}
+REKOR  {}
+
+EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off
+KOLAY MOD\n\nTank kaybı tüm yıldızlara değil, yalnız bir yıldıza mal olur.\nİki yedek tank daha, yeniden doğuştan sonra\ndaha uzun kalkan.\n\nKolay modda açılan bölüm ve bölgeler\nyalnızca kolay modda açılır. Kolay oyunlar\ndünya sıralamasına girmez, başarım kazandırmaz.\nRekorun yine sayılır.\n\nA  aç        B  kapalı kalsın
+
+SETTINGS
+AYARLAR
+
+left / right to change   B to go back
+değiştirmek için sol / sağ   geri için B
+
+move to choose   A start   B back   -   clear a stage to open the next
+seçmek için hareket et   A başla   B geri   -   sıradakini açmak için bir bölüm geç
+
++{} TIME
++{} SÜRE
+
+stick / D-pad move   A fire / pick   B back   Start pause
+çubuk / yön tuşu hareket   A ateş / seç   B geri   Start duraklat
+
+keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause
+tuşlar: 1O WASD + Boşluk   2O oklar + Enter   Backspace geri   Esc duraklat
+
+LAN: {}
+LAN: {}
+
+KEYS WASD
+TUŞLAR WASD
+
+KEYS ARROWS
+TUŞLAR OKLAR
+
+CPU
+CPU
+
+CONTROLLER FOUND
+KUMANDA BULUNDU
+
+PRESS A TO JOIN
+KATILMAK İÇİN A'YA BAS
+
+or Space / Enter
+ya da Boşluk / Enter
+
+READY   B leave
+HAZIR   B ayrıl
+
+LAN  round trip {} ms  -  input delay {} ({} ms)
+LAN  gidiş-dönüş {} ms  -  giriş gecikmesi {} ({} ms)
+
+LAN  measuring the connection...
+LAN  bağlantı ölçülüyor...
+
+EXIT
+ÇIKIŞ
+
+NEW ACHIEVEMENTS
+YENİ BAŞARIMLAR
+
+press A to continue      up/down  more
+devam etmek için A'ya bas      yukarı/aşağı  daha fazla
+
++{} POINTS   |   {} NEW   |   {} / {} UNLOCKED
++{} PUAN   |   {} YENİ   |   {} / {} AÇILDI
+
+SIZE   LARGE
+BOYUT   BÜYÜK
+
+SIZE   NORMAL
+BOYUT   NORMAL
+
+MAP   RANDOM
+HARİTA   RASTGELE
+
+MAP   {}
+HARİTA   {}
+
+NPC ARMY   OFF
+NPC ORDUSU   YOK
+
+NPC ARMY   {} POINTS
+NPC ORDUSU   {} PUAN
+
+ROUNDS   1
+RAUNT   1
+
+ROUNDS   BEST OF {}
+RAUNT   {} RAUNTTA EN İYİ
+
+up/down choose   left/right change   A start   B back
+yukarı/aşağı seç   sol/sağ değiştir   A başla   B geri
+
+DRAW
+BERABERE
+
+PLAYER {} WINS
+OYUNCU {} KAZANDI
+
+takes the match {} - {}
+maçı alır {} - {}
+
+match drawn {} - {}
+maç berabere {} - {}
+
+takes round {} (best of {})
+{}. raundu alır ({} raunttan en iyisi)
+
+round {} drawn (best of {})
+{}. raunt berabere ({} raunttan en iyisi)
+
+{} tanks destroyed
+{} tank yok edildi
+
+{} NPCs destroyed
+{} NPC yok edildi
+
+A rematch   B title
+A rövanş   B ana menü
+
+A next round   B title
+A sonraki raunt   B ana menü

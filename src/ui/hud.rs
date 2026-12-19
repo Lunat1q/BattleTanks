@@ -71,9 +71,9 @@ struct BorrowFill(usize);
 /// An out player's line (classic / City Run) and the borrow bar's fill 0..=1; no bar when the partner has no spare.
 fn borrow_status(wait: f32, partner_spare: bool) -> (String, Option<f32>) {
     match (partner_spare, wait > 0.0) {
-        (false, _) => ("OUT".into(), None),
-        (true, true) => (format!("BORROW IN {}", wait.ceil()), Some(1.0 - wait / crate::rules::BORROW_WAIT)),
-        (true, false) => ("A: BORROW A TANK".into(), Some(1.0)),
+        (false, _) => (t("OUT").into(), None),
+        (true, true) => (tf("BORROW IN {}", &[&wait.ceil()]), Some(1.0 - wait / crate::rules::BORROW_WAIT)),
+        (true, false) => (t("A: BORROW A TANK").into(), Some(1.0)),
     }
 }
 
@@ -235,24 +235,24 @@ fn refresh(
     for (mut t, mut color, hud) in &mut texts {
         let s = match *hud {
             // VERSUS: unlimited tanks, so the count is of those lost.
-            Hud::Lives(i) if versus => session.slots[i].as_ref().map(|s| format!("LOST {}", s.deaths)),
+            Hud::Lives(i) if versus => session.slots[i].as_ref().map(|s| tf("LOST {}", &[&s.deaths])),
             Hud::Lives(i) => session.slots[i].as_ref().map(|s| format!("x {}", s.lives)),
             Hud::Score(i) => session.slots[i].as_ref().map(|s| format!("{:>7}", s.score)),
             Hud::Level(i) => session.slots[i].as_ref().map(|s| {
                 let (line, c) = match s.out {
-                    true if versus => (format!("BACK IN {}", (s.out_wait + crate::rules::SPAWN_TIME).ceil().max(1.0)), INK),
+                    true if versus => (tf("BACK IN {}", &[&(s.out_wait + crate::rules::SPAWN_TIME).ceil().max(1.0)]), INK),
                     true => match borrow_status(s.out_wait, partner_spare(&session, i)) {
                         (line, Some(f)) if f >= 1.0 => (line, if blink { GOLD } else { INK }),
                         (line, Some(_)) => (line, INK),
                         (line, None) => (line, DIM),
                     },
-                    false => (format!("POWER {}", s.level), DIM),
+                    false => (tf("POWER {}", &[&s.level]), DIM),
                 };
                 color.set_if_neq(TextColor(c));
                 line
             }),
             Hud::Stage => Some(session.stage.to_string()),
-            Hud::Hi => Some(if versus { String::new() } else { format!("HI {}", session.hi_score) }),
+            Hud::Hi => Some(if versus { String::new() } else { tf("HI {}", &[&session.hi_score]) }),
         };
         set_text(&mut t, s.unwrap_or_default());
     }

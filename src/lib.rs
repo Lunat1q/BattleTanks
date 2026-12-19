@@ -17,6 +17,7 @@ mod game;
 mod geom;
 mod gfx;
 mod input;
+mod lang;
 mod levels;
 mod music;
 mod net;
@@ -115,23 +116,25 @@ pub fn run_with(platform: Platform, extra: impl FnOnce(&mut App)) {
     }
     // Loaded before the app so the window opens in the saved mode (`--windowed` forces a window).
     let settings = settings::load();
+    lang::set(lang::chosen(settings.lang));
     let mut defaults = DefaultPlugins.build();
     if !platform.gilrs {
         defaults = defaults.disable::<bevy::gilrs::GilrsPlugin>();
     }
     // The trailer recorder (`rec`) wants exact 1080p frames, whatever the desktop's scaling.
     let rec = std::env::var_os("BT_REC").is_some();
+    // Recordings and smoke runs open beside whatever the owner has open (a fullscreen game minimises when another
+    // window turns up on its monitor): hidden and unfocused, then `rec::place` shows them on a second monitor.
+    let aside = rec || ["BT_SHOT", "BT_LAN"].iter().any(|k| std::env::var_os(k).is_some());
     let resolution = if rec { bevy::window::WindowResolution::new(1920, 1080).with_scale_factor_override(1.0) } else { (1600, 900).into() };
     let mut app = App::new();
     app.add_plugins(defaults.set(WindowPlugin {
         primary_window: Some(Window {
             title: "Battle Tanks".into(),
             mode: if rec { bevy::window::WindowMode::Windowed } else { settings.window_mode() },
-            // A recording runs beside whatever the owner has open (a fullscreen game minimises when another window
-            // turns up on its monitor): it opens hidden and unfocused, and `rec` shows it on a second monitor.
-            focused: !rec,
-            visible: !rec,
-            window_level: if rec { bevy::window::WindowLevel::AlwaysOnBottom } else { default() },
+            focused: !aside,
+            visible: !aside,
+            window_level: if aside { bevy::window::WindowLevel::AlwaysOnBottom } else { default() },
             resolution,
             present_mode: settings.present_mode(),
             ..default()
@@ -143,6 +146,7 @@ pub fn run_with(platform: Platform, extra: impl FnOnce(&mut App)) {
     .insert_resource(platform)
     .add_plugins((
         settings::plugin,
+        lang::plugin,
         gfx::plugin,
         audio::plugin,
         music::plugin,
@@ -156,6 +160,9 @@ pub fn run_with(platform: Platform, extra: impl FnOnce(&mut App)) {
         net::plugin,
         dev::lan_plugin,
     ));
+    if aside {
+        app.add_systems(Update, rec::place);
+    }
     extra(&mut app);
     app.run();
 }

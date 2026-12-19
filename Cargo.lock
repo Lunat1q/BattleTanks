@@ -432,6 +432,8 @@ name = "battle_tanks"
 version = "0.8.4"
 dependencies = [
  "bevy",
+ "sys-locale",
+ "ttf-parser",
  "winit",
 ]
 

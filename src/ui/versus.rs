@@ -73,17 +73,17 @@ impl Setup {
 
     fn line(&self, row: usize) -> String {
         let s = match row {
-            0 if self.large => "SIZE   LARGE".into(),
-            0 => "SIZE   NORMAL".into(),
-            1 if self.map == 0 => "MAP   RANDOM".into(),
-            1 => format!("MAP   {}", self.map),
+            0 if self.large => t("SIZE   LARGE").into(),
+            0 => t("SIZE   NORMAL").into(),
+            1 if self.map == 0 => t("MAP   RANDOM").into(),
+            1 => tf("MAP   {}", &[&self.map]),
             2 => match ARMY_BUDGETS[self.army] {
-                0 => "NPC ARMY   OFF".into(),
-                n => format!("NPC ARMY   {n} POINTS"),
+                0 => t("NPC ARMY   OFF").into(),
+                n => tf("NPC ARMY   {} POINTS", &[&n]),
             },
             _ => match MATCH_ROUNDS[self.rounds] {
-                1 => "ROUNDS   1".into(),
-                n => format!("ROUNDS   BEST OF {n}"),
+                1 => t("ROUNDS   1").into(),
+                n => tf("ROUNDS   BEST OF {}", &[&n]),
             },
         };
         menu_label(row == self.row, &s)
@@ -104,7 +104,7 @@ fn map_counts() -> [usize; 2] {
 
 fn spawn_setup(mut commands: Commands, gfx: Res<Gfx>, setup: Res<Setup>, mut heads: Headings) {
     commands.spawn((screen_root(), DespawnOnExit(Screen::VersusSetup))).with_children(|root| {
-        root.spawn(heads.node("VERSUS", Block::Steel, 7.0));
+        root.spawn(heads.node(t("VERSUS"), Block::Steel, 7.0));
         root.spawn(Node { height: vh(1), ..default() });
         for row in 0..2 {
             root.spawn((text(setup.line(row), 3.6, INK), MenuLine(row)));
@@ -155,7 +155,7 @@ fn spawn_setup(mut commands: Commands, gfx: Res<Gfx>, setup: Res<Setup>, mut hea
             root.spawn((text(setup.line(row), 3.6, INK), MenuLine(row)));
         }
         root.spawn(Node { height: vh(2), ..default() });
-        root.spawn(text("up/down choose   left/right change   A start   B back", 2.4, DIM));
+        root.spawn(text(t("up/down choose   left/right change   A start   B back"), 2.4, DIM));
     });
 }
 
@@ -194,8 +194,8 @@ fn setup_refresh(
         }
     }
     let pulse = 0.75 + 0.25 * (time.elapsed_secs() * 5.0).sin();
-    for (line, mut t, mut color) in &mut lines {
-        set_text(&mut t, setup.line(line.0));
+    for (line, mut txt, mut color) in &mut lines {
+        set_text(&mut txt, setup.line(line.0));
         color.0 = if line.0 == setup.row { INK } else { DIM };
     }
     for (tile, mut border, mut outline) in &mut tiles {
@@ -207,16 +207,16 @@ fn setup_refresh(
 
 /// The round's end banner and the results heading.
 pub fn head(last: Option<usize>) -> String {
-    last.map_or("DRAW".into(), |p| format!("PLAYER {} WINS", p + 1))
+    last.map_or(t("DRAW").into(), |p| tf("PLAYER {} WINS", &[&(p + 1)]))
 }
 
 /// The results' line under the heading: the round, or the match once it is decided.
 fn subhead(duel: &Match) -> String {
     match duel.result() {
-        Some(Some(_)) => format!("takes the match {} - {}", duel.wins[0], duel.wins[1]),
-        Some(None) => format!("match drawn {} - {}", duel.wins[0], duel.wins[1]),
-        None if duel.last.is_some() => format!("takes round {} (best of {})", duel.round, duel.rounds),
-        None => format!("round {} drawn (best of {})", duel.round, duel.rounds),
+        Some(Some(_)) => tf("takes the match {} - {}", &[&duel.wins[0], &duel.wins[1]]),
+        Some(None) => tf("match drawn {} - {}", &[&duel.wins[0], &duel.wins[1]]),
+        None if duel.last.is_some() => tf("takes round {} (best of {})", &[&duel.round, &duel.rounds]),
+        None => tf("round {} drawn (best of {})", &[&duel.round, &duel.rounds]),
     }
 }
 
@@ -234,18 +234,18 @@ fn spawn(mut commands: Commands, session: Res<Session>, duel: Res<Match>, mut ti
                 }
                 row.spawn(Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: vh(1), ..default() })
                     .with_children(|c| {
-                        c.spawn(text(format!("PLAYER {}", p + 1), 4.0, [GOLD, GREEN][p]));
+                        c.spawn(text(tf("PLAYER {}", &[&(p + 1)]), 4.0, [GOLD, GREEN][p]));
                         c.spawn(text(duel.wins[p].to_string(), 9.0, INK));
                         let (frags, npcs) = session.slots[p].as_ref().map_or((0, 0), |s| (s.frags, s.kills.iter().sum::<u32>()));
-                        c.spawn(text(format!("{frags} tanks destroyed"), 2.8, DIM));
+                        c.spawn(text(tf("{} tanks destroyed", &[&frags]), 2.8, DIM));
                         if duel.budget > 0 {
-                            c.spawn(text(format!("{npcs} NPCs destroyed"), 2.8, DIM));
+                            c.spawn(text(tf("{} NPCs destroyed", &[&npcs]), 2.8, DIM));
                         }
                     });
             }
         });
         r.spawn(Node { height: vh(3), ..default() });
-        r.spawn(text(if over.is_some() { "A rematch   B title" } else { "A next round   B title" }, 3.0, DIM));
+        r.spawn(text(if over.is_some() { t("A rematch   B title") } else { t("A next round   B title") }, 3.0, DIM));
     });
 }
 

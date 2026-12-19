@@ -42,7 +42,6 @@ pub fn plugin(app: &mut App) {
     let writer = std::thread::spawn(move || write_video(rx, &out));
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / 60.0)))
         .insert_resource(Rec { dir, frames: (secs * 60.0) as u32, frame: 0, tx, writer: Some(writer), log: String::new() })
-        .add_systems(Update, place)
         .add_systems(Last, capture.run_if(|w: Query<&Window, With<PrimaryWindow>>| w.iter().any(|w| w.visible)));
 }
 
@@ -84,7 +83,7 @@ fn write_video(rx: std::sync::mpsc::Receiver<Frame>, out: &str) {
 
 /// Shows the hidden window centred on a monitor other than the primary one (the primary if there is no other), once
 /// the monitors are known. (`MonitorSelection::Index` at creation found none yet.)
-fn place(mut windows: Query<&mut Window, With<PrimaryWindow>>, monitors: Query<(&Monitor, Has<PrimaryMonitor>)>) {
+pub(crate) fn place(mut windows: Query<&mut Window, With<PrimaryWindow>>, monitors: Query<(&Monitor, Has<PrimaryMonitor>)>) {
     let Ok(mut w) = windows.single_mut() else { return };
     if w.visible {
         return;

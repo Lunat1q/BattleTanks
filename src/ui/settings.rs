@@ -6,6 +6,7 @@ use crate::Platform;
 use crate::game::{Screen, Sfx};
 use crate::geom::Dir;
 use crate::input::{DeviceIntents, Intent};
+use crate::lang;
 use crate::settings::{self, ITEMS, Settings};
 
 #[derive(Resource, Default)]
@@ -18,7 +19,9 @@ struct Asking(bool);
 #[derive(Component)]
 struct Popup;
 
-const EASY_TEXT: &str = "EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off";
+const EASY_TEXT: &str = en(
+    "EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off",
+);
 
 /// A settings change that turns EASY MODE on waits for the player's yes; everything else applies at once.
 fn needs_asking(before: &Settings, after: &Settings) -> bool {
@@ -42,13 +45,15 @@ fn spawn(mut commands: Commands, mut sel: ResMut<Sel>, mut asking: ResMut<Asking
     sel.0 = 0;
     asking.0 = false;
     commands.spawn((screen_root(), DespawnOnExit(Screen::Settings))).with_children(|root| {
-        root.spawn(heads.node("SETTINGS", Block::Trees, 8.0));
+        root.spawn(heads.node(t("SETTINGS"), Block::Trees, 8.0));
         root.spawn(Node { height: vh(2), ..default() });
+        // The exe's 14 rows at the TV hosts' size run off a 16:9 screen.
+        let size = if n + 2 > 13 { 3.2 } else { 3.6 };
         for i in 0..n + 2 {
-            root.spawn((text("", 3.6, INK), MenuLine(i)));
+            root.spawn((text("", size, INK), MenuLine(i)));
         }
         root.spawn(Node { height: vh(2), ..default() });
-        root.spawn(text("left / right to change   B to go back", 2.6, DIM));
+        root.spawn(text(t("left / right to change   B to go back"), 2.6, DIM));
     });
     commands
         .spawn((
@@ -65,7 +70,7 @@ fn spawn(mut commands: Commands, mut sel: ResMut<Sel>, mut asking: ResMut<Asking
                 BackgroundColor(Color::srgb(0.10, 0.11, 0.14)),
                 BorderColor::all(GOLD),
             ))
-            .with_child((text(EASY_TEXT, 3.4, INK), TextLayout::justify(Justify::Center)));
+            .with_child((text(t(EASY_TEXT), 3.4, INK), TextLayout::justify(Justify::Center)));
         });
 }
 
@@ -121,6 +126,11 @@ fn input(
     if *settings != before {
         settings::save(&settings);
     }
+    if settings.lang != before.lang {
+        // Built again in the new language (headings and hints are made once); LANGUAGE stays the first row.
+        lang::set(lang::chosen(settings.lang));
+        next.set(Screen::Settings);
+    }
 }
 
 fn refresh(
@@ -135,15 +145,15 @@ fn refresh(
         v.set_if_neq(if asking.0 { Visibility::Inherited } else { Visibility::Hidden });
     }
     let rows = rows(&platform);
-    for (mut t, mut color, MenuLine(i)) in &mut lines {
+    for (mut txt, mut color, MenuLine(i)) in &mut lines {
         let label = match rows.get(*i) {
-            Some(&k) => format!("{}  < {} >", ITEMS[k], settings.value(k)),
-            None if *i == rows.len() => "CONTROLS".to_string(),
-            None => "BACK".to_string(),
+            Some(&k) => format!("{}  < {} >", t(ITEMS[k]), settings.value(k)),
+            None if *i == rows.len() => t("CONTROLS").to_string(),
+            None => t("BACK").to_string(),
         };
         // Gold + leading marker: the usual "> x <" would clash with the value arrows.
         let selected = sel.0 == *i;
-        set_text(&mut t, if selected { format!("> {label}") } else { label });
+        set_text(&mut txt, if selected { format!("> {label}") } else { label });
         color.0 = if selected { GOLD } else { INK };
     }
 }

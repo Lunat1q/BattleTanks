@@ -91,17 +91,20 @@ fn spawn(mut commands: Commands, mut cur: ResMut<Cursor>, mut capture: ResMut<Ca
     capture.0 = None;
     note.0 = None;
     commands.spawn((screen_root(), DespawnOnExit(Screen::Controls))).with_children(|root| {
-        root.spawn(heads.node("CONTROLS", Block::Trees, 7.0));
+        root.spawn(heads.node(t("CONTROLS"), Block::Trees, 7.0));
         root.spawn((Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: vh(1.6), ..default() }, Panel));
     });
 }
 
 fn refusal(r: usize, b: Bind, why: Refused) -> String {
-    let thing = if ROWS[r].0 == 0 { "button" } else { "key" };
+    let pad = ROWS[r].0 == 0;
+    let ga = |o: usize| (t(GROUPS[ROWS[o].0]), t(ROWS[o].1));
     match why {
-        Refused::OnlyBindingOf(o) => format!("{} is {} {}'s only {thing}", b.name(), GROUPS[ROWS[o].0], ROWS[o].1),
-        Refused::Full => format!("{MAX_BINDS} is the most - change or remove one"),
-        Refused::Last => format!("{} needs at least one {thing}", ROWS[r].1),
+        Refused::OnlyBindingOf(o) if pad => tf("{} is {} {}'s only button", &[&b.name(), &ga(o).0, &ga(o).1]),
+        Refused::OnlyBindingOf(o) => tf("{} is {} {}'s only key", &[&b.name(), &ga(o).0, &ga(o).1]),
+        Refused::Full => tf("{} is the most - change or remove one", &[&MAX_BINDS]),
+        Refused::Last if pad => tf("{} needs at least one button", &[&ga(r).1]),
+        Refused::Last => tf("{} needs at least one key", &[&ga(r).1]),
     }
 }
 
@@ -280,8 +283,8 @@ fn draw(
     commands.entity(panel).despawn_children().with_children(|p| {
         if tabs > 1 {
             p.spawn(Node { column_gap: vh(1.2), ..default() }).with_children(|row| {
-                for (t, name) in GROUPS.iter().enumerate().take(tabs) {
-                    let open = t == cur.tab;
+                for (i, name) in GROUPS.iter().enumerate().take(tabs) {
+                    let open = i == cur.tab;
                     row.spawn((
                         Node {
                             padding: UiRect::axes(vh(2.4), vh(0.8)),
@@ -292,7 +295,7 @@ fn draw(
                         BackgroundColor(if open { CAP_LIT } else { CARD }),
                         BorderColor::all(if cur.row == 0 && open { GOLD } else { STEEL }),
                     ))
-                    .with_child(text(*name, 3.0, if open { GOLD } else { DIM }));
+                    .with_child(text(t(name), 3.0, if open { GOLD } else { DIM }));
                 }
             });
         }
@@ -313,7 +316,7 @@ fn draw(
             for (k, &r) in acts.iter().enumerate() {
                 let here = cur.row == k + 1;
                 card.spawn(Node { column_gap: vh(1.2), align_items: AlignItems::Center, ..default() }).with_children(|line| {
-                    line.spawn((text(ROWS[r].1, 3.4, if here { GOLD } else { INK }), Node { width: vh(18), ..default() }));
+                    line.spawn((text(t(ROWS[r].1), 3.4, if here { GOLD } else { INK }), Node { width: vh(18), ..default() }));
                     let binds = &controls.0[r];
                     for col in 0..caps(&controls, r) {
                         let lit = here && cur.col == col;
@@ -328,39 +331,45 @@ fn draw(
             if cur.tab == 0 {
                 let here = on_dead_zone(*cur);
                 card.spawn(Node { column_gap: vh(1.2), align_items: AlignItems::Center, ..default() }).with_children(|line| {
-                    line.spawn((text("STICK DEAD ZONE", 3.4, if here { GOLD } else { INK }), Node { width: vh(36), ..default() }));
+                    line.spawn((text(t("STICK DEAD ZONE"), 3.4, if here { GOLD } else { INK }), Node { width: vh(36), ..default() }));
                     cap(line, &format!("< {}% >", controls.1), INK, here, false);
                 });
             }
             card.spawn(Node { height: vh(0.8), ..default() });
             card.spawn(Node { column_gap: vh(1.2), justify_content: JustifyContent::Center, ..default() }).with_children(|line| {
                 let bottom = cur.row > body(cur.tab);
-                cap(line, &format!("RESET {}", GROUPS[cur.tab]), INK, bottom && cur.col == 0, false);
-                cap(line, "BACK", INK, bottom && cur.col == 1, false);
+                cap(line, &tf("RESET {}", &[&t(GROUPS[cur.tab])]), INK, bottom && cur.col == 0, false);
+                cap(line, t("BACK"), INK, bottom && cur.col == 1, false);
             });
         });
         let fixed = if cur.tab == 0 {
-            "move: D-pad / left stick      menus: A confirm, B back"
+            t("move: D-pad / left stick      menus: A confirm, B back")
         } else {
-            "menus: FIRE confirms, Backspace goes back"
+            t("menus: FIRE confirms, Backspace goes back")
         };
         p.spawn(text(fixed, 2.3, DIM));
-        let thing = if cur.tab == 0 { "button" } else { "key" };
+        let pad = cur.tab == 0;
         let (help, color) = if let Some(left) = waiting {
-            let action = acts.get(cur.row.wrapping_sub(1)).map_or("", |&r| ROWS[r].1);
-            let cancel = if cur.tab == 0 { "Backspace" } else { "Backspace or B" };
-            (format!("press a {thing} for {} {action} ... {left}      {cancel} cancels", GROUPS[cur.tab]), GOLD)
+            let action = acts.get(cur.row.wrapping_sub(1)).map_or("", |&r| t(ROWS[r].1));
+            let group = t(GROUPS[cur.tab]);
+            let s = if pad {
+                tf("press a button for {} {} ... {}      Backspace cancels", &[&group, &action, &left])
+            } else {
+                tf("press a key for {} {} ... {}      Backspace or B cancels", &[&group, &action, &left])
+            };
+            (s, GOLD)
         } else if let Some((s, _)) = &note.0 {
             (s.clone(), RED)
         } else {
             let here = (1..=acts.len()).contains(&cur.row).then(|| acts[cur.row - 1]);
             let (a, x, b) = if platform.keyboard { ("A / Space", "X / Delete", "B / Backspace") } else { ("A", "X", "B") };
             let s = match here {
-                _ if cur.row == 0 => format!("left / right  pick a tab      {b} back"),
-                _ if on_dead_zone(*cur) => format!("left / right  change - raise it if the tank turns by itself      {b} back"),
-                Some(r) if cur.col < controls.0[r].len() => format!("{a} change      {x} remove      {b} back"),
-                Some(_) => format!("{a} add a {thing}      {b} back"),
-                None => format!("{a} pick      {b} back"),
+                _ if cur.row == 0 => tf("left / right  pick a tab      {} back", &[&b]),
+                _ if on_dead_zone(*cur) => tf("left / right  change - raise it if the tank turns by itself      {} back", &[&b]),
+                Some(r) if cur.col < controls.0[r].len() => tf("{} change      {} remove      {} back", &[&a, &x, &b]),
+                Some(_) if pad => tf("{} add a button      {} back", &[&a, &b]),
+                Some(_) => tf("{} add a key      {} back", &[&a, &b]),
+                None => tf("{} pick      {} back", &[&a, &b]),
             };
             (s, DIM)
         };

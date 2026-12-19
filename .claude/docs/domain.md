@@ -258,6 +258,7 @@ Title → SETTINGS (any controller or keyboard; left/right or A changes, B back)
 `%APPDATA%\BattleTanks\settings.txt` as `key=value` lines; bad or missing values fall back to defaults.
 | Setting | Values | Default | Notes |
 |---|---|---|---|
+| LANGUAGE | AUTO / ENGLISH, DEUTSCH, FRANÇAIS, ESPAÑOL, PORTUGUÊS, ITALIANO, POLSKI, TÜRKÇE, РУССКИЙ, العربية, 简体中文, 日本語, 한국어 | AUTO | first row; AUTO follows the device's language (`sys-locale`; shows which, e.g. `AUTO (DEUTSCH)`), English when it has no table; names in their own script; the screen redraws at once (see Languages) |
 | FPS LIMIT | 30/60/90/120/144/165/240/OFF | 60 | own limiter (sleep, spin last 1.5 ms) — works even when VSync is ignored |
 | VSYNC | ON/OFF | ON | `AutoVsync` / `AutoNoVsync` |
 | FULLSCREEN | ON/OFF | ON | borderless; F11 / Alt+Enter flips and saves it; `--windowed` forces OFF (saved if you then change a setting) |
@@ -430,6 +431,20 @@ Built so far: the duel (V1), NPC armies (V2), setup, draft and rounds (V3), maps
   card its own player's. Every menu runs in the lockstep, so both machines pick the same RANDOM map and armies; the
   snapshot carries the match and both armies. Menu cursors kept between visits start fresh in each LAN session.
 
+## Languages (`lang/`, `lang/<code>.txt`, ADR 0024)
+13 languages: English, German, French, Spanish, Portuguese (Brazil), Italian, Polish, Turkish, Russian, Arabic,
+Chinese (Simplified), Japanese, Korean. Picked in SETTINGS > LANGUAGE (saved as `lang=<code>` or `auto`); `BT_LANG=<code>`
+overrides it for a run. Every player-facing line comes from the language's table, keyed by the English text; a line
+a table lacks shows in English. The tables are drafts until a native speaker has reviewed them (their header says so).
+- Fonts: Fira Mono for Latin and Cyrillic, Noto Sans JP / SC / KR / Arabic subsets for the rest (each language's
+  own CJK face first, so a Chinese player gets Chinese glyph shapes). Arabic text runs right to left.
+- Headings: block letters in the Latin and Cyrillic languages (accents are drawn above or below the letter); plain
+  text in the heading's colour in Arabic, Chinese, Japanese and Korean. A heading too wide for its place (the stage
+  banner, BOOT CAMP's side panel) is drawn smaller.
+- Terms (all languages keep the button names A, B, Start, Backspace, Esc and the 1P / 2P idea): STAGE is the
+  language's "level" word (Level, NIVEAU, NIVEL, FASE, ...), CITY RUN a "city assault", BOOT CAMP the army's basic
+  training (GRUNDAUSBILDUNG, ENTRAÎNEMENT, УЧЕБКА, 新兵訓練, ...), HQ its usual abbreviation.
+
 ## Music (`music.rs`, ADR 0007)
 All tracks are normalised to −16 LUFS (linear gain from the MP3 master, see Operational lessons for the
 command). One track at a time, chosen by screen: title + settings `menu_music`, City Run map `menu_music_alternative`,
@@ -488,6 +503,10 @@ same rules, each machine draws it and plays its own sound and rumble.
   at 2 (33 ms) on home Wi-Fi, up to 5 on a bad link; the linked title shows the round trip and the delay.
 
 ## Known gaps / deliberate omissions
+- Languages (ADR 0024): Arabic screens keep the left-to-right layout (only text runs right to left); the CHANGELOG,
+  OST names, sound test names and the bunker's BOSSES rows stay English; the world board's names are A-Z only; the
+  results / board / HI SCORES columns are padded with spaces, so CJK rows don't line up exactly; no katakana in the
+  block font.
 - VERSUS: no army count on the HUD (the classic reserve icons stay hidden).
 - VERSUS: the CPU opponent is an env switch (`BT_BOT=1`), not a menu choice; it ignores power-ups.
 - LAN: two players only, same network, same version; a phone acting as a hotspot host may not be found (the beacon
@@ -553,4 +572,6 @@ same rules, each machine draws it and plays its own sound and rumble.
 | The owner's fullscreen game minimised whenever a trailer recording started (`BT_REC`) | the debug exe is a console program: started on its own it opened a console window that took the focus; the game window also opened focused on the main monitor | the recorder's window opens hidden and unfocused, then shows on a second monitor (`rec::place`); start it with `Start-Process -NoNewWindow`, ffmpeg with `CREATE_NO_WINDOW` |
 | Trailer pilot tanks spun on the spot (owner) | the goal and the shot line flipped as a boss drifted along the 6-unit slack; dodges stepped out of a shell lane and steering pulled straight back in | slack by target size + hysteresis on the facing way, goals kept 0.6 s, no steering into a shell's lane, about-turns held 0.6 s; `BT_PILOT_LOG` counts turns |
 | Trailer boss fights: boss hiding in a corner body-blocked by the pilots, pilots hugging it, then a pilot shuttling up and down under it (owner) | the boss was told to stop near a pilot; pilots went for its face; player 2 slid into the boss's row from right under it and the back-off drove it straight back | `BT_BOSS_MID` boss patrols the middle, pilots duel from `STANDOFF` on whichever line is nearer, back off with hysteresis (`CLOSE` / `CLEAR`) |
+| A translation table test reported the EASY MODE popup's text as "not in the code" | `cargo fmt` moved the long literal onto the line after `en(`, and the key scanner wanted `en("` | the scanner skips whitespace after the parenthesis |
+| BOOT CAMP's GRUNDAUSBILDUNG / ENTRAÎNEMENT heading ran off the screen's right edge | a block heading is as wide as its text; the side panel grew with it (a flex item's minimum width is its content) | `Heading.wide` caps the width and the heading scales down; panels `min_width: 0` |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

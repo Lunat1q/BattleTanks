@@ -125,7 +125,7 @@ impl Lockstep {
             if self.waiting {
                 let Some(bytes) = self.snapshot.take() else { break };
                 if snap::apply(world, &bytes).is_none() {
-                    return Some("lost sync".into());
+                    return Some(crate::lang::t("lost sync").into());
                 }
                 self.waiting = false;
                 self.resyncs += 1;
@@ -143,7 +143,7 @@ impl Lockstep {
                     // Load our own copy too: both worlds then rebuild every entity in the same order.
                     let bytes = snap::take(world);
                     if snap::apply(world, &bytes).is_none() || !self.conn.send(wire::SNAPSHOT, &bytes) {
-                        return Some("lost sync".into());
+                        return Some(crate::lang::t("lost sync").into());
                     }
                     self.resyncs += 1;
                     info!("lan: resync {} sent after tick {} ({} bytes)", self.resyncs, self.tick, bytes.len());
@@ -183,7 +183,7 @@ impl Lockstep {
             self.next_tune = self.tick + TUNE_EVERY;
             self.retune(&mut net);
         }
-        (self.heard.elapsed() > TIMEOUT).then(|| "lost the connection".into())
+        (self.heard.elapsed() > TIMEOUT).then(|| crate::lang::t("lost the connection").into())
     }
 
     /// Our player's input up to tick `tick + delay`, from what `collect` gathered since the last one. Normally one
@@ -270,7 +270,7 @@ impl Lockstep {
         while let Some((kind, body)) = self.conn.recv() {
             match kind {
                 wire::SNAPSHOT => self.snapshot = Some(body),
-                wire::BYE => return Err("the partner left".into()),
+                wire::BYE => return Err(crate::lang::t("the partner left").into()),
                 _ => {}
             }
         }
@@ -287,7 +287,7 @@ impl Lockstep {
         }
         warn!("lan: hashes differ at tick {t} ({ours:016x} here, {theirs:016x} there)");
         if *world.resource::<State<Screen>>().get() != Screen::Stage {
-            return Some("lost sync".into());
+            return Some(crate::lang::t("lost sync").into());
         }
         self.resync_next = true;
         self.trust_from = u32::MAX; // until the flagged tick is chosen
@@ -345,7 +345,7 @@ pub fn spawn_overlay(mut commands: Commands) {
 pub fn overlay(net: Res<Net>, mut note: Query<&mut Text, With<WaitNote>>) {
     let Ok(mut t) = note.single_mut() else { return };
     let msg = match net.me() {
-        Some(me) if net.stalled > 0.4 => format!("waiting for {}...", net.names[1 - me as usize]),
+        Some(me) if net.stalled > 0.4 => crate::lang::tf("waiting for {}...", &[&net.names[1 - me as usize]]),
         _ => String::new(),
     };
     if t.0 != msg {

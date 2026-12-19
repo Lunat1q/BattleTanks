@@ -1,0 +1,1262 @@
+# Korean (ko). Blocks of two lines: the English key, then its translation; \n = line break.
+# Draft by Claude: needs a native speaker's review before it ships (plan M31).
+
+Basic Training
+기초 훈련
+
+Graduate from General Boomsworth's BOOT CAMP.
+붐즈워스 장군의 신병 훈련을 수료하세요.
+
+Teacher's Pet
+선생님의 총애
+
+Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing.
+신병 훈련 완벽 수료: 전차 손실 0, 아군 사격 0, 사령부 건재.
+
+First Blood
+첫 피
+
+Destroy your first enemy tank.
+첫 적 전차를 파괴하세요.
+
+Rookie
+신참
+
+Clear stage 1.
+스테이지 1을 클리어하세요.
+
+Veteran
+베테랑
+
+Clear stage 10.
+스테이지 10을 클리어하세요.
+
+Commander
+지휘관
+
+Clear stage 20.
+스테이지 20을 클리어하세요.
+
+Last Stand
+최후의 저항
+
+Clear stage 30.
+스테이지 30을 클리어하세요.
+
+Second Lap
+두 번째 바퀴
+
+Clear stage 31: the maps start over, the enemies don't.
+스테이지 31 클리어: 맵은 처음부터, 적은 그대로.
+
+Flawless
+무결점
+
+Clear a classic stage without losing a tank.
+전차를 잃지 않고 클래식 스테이지를 클리어하세요.
+
+Iron Wall
+철벽
+
+Clear 5 classic stages in a row without losing a tank, in one run.
+한 판에 전차를 잃지 않고 클래식 5스테이지 연속 클리어.
+
+Lone Wolf
+외로운 늑대
+
+Clear stage 20 in a one-player run.
+1인 플레이로 스테이지 20을 클리어하세요.
+
+Brothers in Arms
+전우
+
+Clear a classic stage with two players.
+2인으로 클래식 스테이지를 클리어하세요.
+
+City Duo
+시티 듀오
+
+Clear a City Run district with two players.
+2인으로 시티 런 구역을 클리어하세요.
+
+LAN Party
+LAN 파티
+
+Clear a stage or district in LAN co-op.
+LAN 협동으로 스테이지나 구역을 클리어하세요.
+
+Lifeline
+생명줄
+
+Borrow a spare tank from your partner.
+동료에게 예비 전차를 빌리세요.
+
+Off the Beaten Track
+길 없는 길
+
+Flattened the farms, the hedges and one very confused scarecrow.
+농장, 산울타리, 몹시 당황한 허수아비까지 전부 납작.
+
+Everything Must Go
+재고 정리
+
+Clearance sale: the stalls, the arcades and the stallholders' tanks.
+떨이 세일: 노점, 아케이드, 상인들의 전차까지.
+
+Lock, Stock and Barrel
+수문 돌파
+
+Took the locks, the bridges and the boss's last barrel.
+수문, 다리, 보스의 마지막 포신까지 접수.
+
+Urban Renewal
+도시 재개발
+
+The church has a new skylight. You're welcome.
+교회에 새 천창이 생겼다. 천만에.
+
+Strike While the Iron's Hot
+쇠뿔도 단김에
+
+Cooled the ironworks down. Permanently.
+제철소가 식었다. 영원히.
+
+Cool Under Fire
+냉정 침착
+
+Kept your head on the ice. Most of the other tanks didn't.
+빙판에서도 침착했다. 다른 전차들은 대부분 아니었다.
+
+Dock Holiday
+부두의 휴일
+
+Every container opened, every crane bent. Shipping is delayed.
+컨테이너는 전부 열리고 크레인은 전부 휘었다. 배송 지연.
+
+Off the Rails
+탈선
+
+The 5:15 to the Citadel is cancelled due to tanks on the line.
+5시 15분 성채행 열차 운행 중지: 선로에 전차.
+
+Gatecrasher
+불청객
+
+Didn't knock.
+노크는 안 했다.
+
+Siege the Day
+공성의 날
+
+The Citadel has fallen. Somebody tell the boss, he's still on fire.
+성채가 함락됐다. 누가 보스에게 알려 줘, 아직 불타고 있어.
+
+Untouchable
+언터처블
+
+Clear a district without losing a tank.
+전차를 잃지 않고 구역을 클리어하세요.
+
+Ghost
+유령
+
+Clear The Citadel without losing a tank.
+전차를 잃지 않고 성채를 클리어하세요.
+
+Digger
+발굴자
+
+Open a secret stash.
+비밀 은닉처를 여세요.
+
+Treasure Hunter
+보물 사냥꾼
+
+Open all 3 secret stashes in one district.
+한 구역의 비밀 은닉처 3개를 모두 여세요.
+
+Boss Slayer
+보스 사냥꾼
+
+Destroy 10 district bosses.
+구역 보스 10명을 파괴하세요.
+
+Wallbreaker
+성벽 파괴자
+
+Destroy 100 bastion turrets.
+요새 포탑 100개를 파괴하세요.
+
+Tank Buster
+전차 버스터
+
+Destroy 100 enemy tanks.
+적 전차 100대를 파괴하세요.
+
+Scrap Dealer
+고철상
+
+Destroy 1,000 enemy tanks.
+적 전차 1,000대를 파괴하세요.
+
+Tank Graveyard
+전차 무덤
+
+Destroy 5,000 enemy tanks.
+적 전차 5,000대를 파괴하세요.
+
+Can Opener
+깡통따개
+
+Destroy 100 HEAVY tanks.
+중전차 100대를 파괴하세요.
+
+Hot Streak
+연승 행진
+
+Destroy 10 enemies in a row without losing a tank.
+전차를 잃지 않고 적 10대를 연속 파괴하세요.
+
+Rampage
+광란
+
+Destroy 25 enemies in a row without losing a tank.
+전차를 잃지 않고 적 25대를 연속 파괴하세요.
+
+Unstoppable
+막을 수 없는
+
+Destroy 50 enemies in a row without losing a tank.
+전차를 잃지 않고 적 50대를 연속 파괴하세요.
+
+Twenty Grand
+2만 점
+
+Score 20,000 points in one classic run.
+클래식 한 판에서 20,000점을 얻으세요.
+
+Fifty Grand
+5만 점
+
+Score 50,000 points in one classic run.
+클래식 한 판에서 50,000점을 얻으세요.
+
+Six Figures
+여섯 자리
+
+Score 100,000 points in one classic run.
+클래식 한 판에서 100,000점을 얻으세요.
+
+Clean Sweep
+싹쓸이
+
+Destroy 4 or more enemies with one grenade.
+수류탄 하나로 적 4대 이상을 파괴하세요.
+
+Fully Loaded
+완전 무장
+
+Reach star level 3.
+별 레벨 3에 도달하세요.
+
+With Friends Like These
+이런 친구가 있으면
+
+Stun your partner with friendly fire and watch an enemy finish the job.
+아군 사격으로 동료를 마비시키고 적이 마무리하는 걸 지켜보세요.
+
+Star Thief
+별 도둑
+
+Take every star in a City Run district while your partner gets none.
+동료는 하나도 못 먹게 구역의 별을 전부 차지하세요.
+
+Own Goal
+자책골
+
+Shoot your own base.
+자기 기지를 쏘세요.
+
+Borrowed Time
+빌린 시간
+
+Take your partner's last spare tank and lose it within 10 seconds.
+동료의 마지막 예비 전차를 빌려 10초 안에 잃으세요.
+
+Loan Shark
+사채업자
+
+Borrow 5 tanks from your partner in one run.
+한 판에 동료에게 전차 5대를 빌리세요.
+
+Conscientious Objector
+양심적 병역 거부자
+
+Clear a classic stage in two-player without a single kill. Your partner did all 20.
+2인 클래식을 격파 0으로 클리어. 동료가 20대를 다 잡았다.
+
+Backseat Driver
+뒷자리 운전자
+
+Be out of tanks when your partner clears the stage alone.
+동료가 혼자 스테이지를 클리어할 때 전차가 없는 상태이기.
+
+Overkill
+과잉 대응
+
+Use a grenade on an empty field.
+적이 없는 필드에서 수류탄을 쓰세요.
+
+Six Pack
+식스팩
+
+Destroy 6 enemies with one grenade.
+수류탄 하나로 적 6대를 파괴하세요.
+
+Mutual Destruction
+동귀어진
+
+You and an enemy destroy each other in the same moment.
+적과 같은 순간에 서로를 파괴하세요.
+
+Hanging by a Thread
+풍전등화
+
+Clear a classic stage with every brick of the base ring shot away.
+기지 벽돌이 하나도 남지 않은 채 클래식 스테이지를 클리어.
+
+Friendly Fire Enthusiast
+아군 사격 애호가
+
+Stun your partner 10 times in one stage.
+한 스테이지에서 동료를 10번 마비시키세요.
+
+Bathroom Break
+화장실 휴식
+
+Pause 10 times in one stage.
+한 스테이지에서 10번 일시 정지하세요.
+
+Bullet Ballet
+포탄 발레
+
+Cancel 100 enemy shells with your own.
+적 포탄 100발을 자신의 포탄으로 상쇄하세요.
+
+Look Both Ways
+좌우를 살피세요
+
+Crossed a two-lane road the way Mum taught you, then honked. On the very first screen.
+엄마가 가르쳐 준 대로 2차선을 건너고 경적을 울렸다. 첫 화면에서.
+
+CLASSIC
+클래식
+
+DUO
+듀오
+
+CITY
+시티
+
+CITY+
+시티+
+
+COMBAT
+전투
+
+FUN
+재미
+
+OUTSKIRTS
+교외
+
+MARKET ROW
+시장 거리
+
+CANAL WARD
+운하 구역
+
+OLD TOWN
+구시가지
+
+IRONWORKS
+제철소
+
+FROST PARK
+서리 공원
+
+HARBOUR
+항구
+
+RAIL YARDS
+조차장
+
+CITADEL GATE
+성채 정문
+
+THE CITADEL
+성채
+
+FIRE
+발사
+
+PAUSE
+일시 정지
+
+UP
+위
+
+DOWN
+아래
+
+LEFT
+왼쪽
+
+RIGHT
+오른쪽
+
+CONTROLLER
+컨트롤러
+
+KEYS 1
+키 1
+
+KEYS 2
+키 2
+
+ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM.
+차렷, 신병! 나는 붐즈워스 장군이다. 오늘부터 너는 내 골칫거리다.
+
+PRESS A
+A를 눌러라
+
+HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP.
+사령부는 이 길 끝에 있다. 거기까지 내내 굴려 주마. 잘 따라와라.
+
+LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!
+운전 실력 좀 보자. 스틱이나 십자키. 저 빛나는 칸에 올라가라. 가능하면 오늘 안에!
+
+DRIVE TO THE TARGET
+목표로 이동
+
+BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!
+벽돌 벽이다. A로 발사. 포탄은 벽돌을 아침으로 먹는다. 뚫어라!
+
+SHOOT THROUGH THE BRICK
+벽돌을 쏴서 뚫어라
+
+STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT.
+강철이다! 포탄이 튕겨 나간다. 강철과는 절대 다투지 마라. 돌아가라.
+
+GO ROUND THE STEEL
+강철을 돌아가라
+
+WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP.
+물이다. 전차는 헤엄 못 친다, 신병. 포탄은 넘어가도 너는 못 넘어간다. 틈을 찾아라.
+
+CROSS AT THE GAP
+틈으로 건너라
+
+TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE.
+나무는 전차를 숨겨 준다. 들어가라. 안 보인다. 드디어 조용하군.
+
+HIDE IN THE TREES
+나무에 숨어라
+
+ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE.
+빙판이다! 스틱을 놓아도 계속 미끄러진다. 칸 위에 멈춰라. 내 빙판에서 우는 건 금지다.
+
+STOP ON THE ICE
+빙판 위에 멈춰라
+
+HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT.
+헬멧: 10초 동안 역장이다. 챙겨라. 곧 필요할 거다.
+
+PICK UP THE HELMET
+헬멧을 챙겨라
+
+GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!
+포대다! 헬멧이 빛나는 동안 놈들 포탄은 너를 못 건드린다. 저 통로를 달려라!
+
+RUN PAST THE GUNS
+포대를 지나가라
+
+STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL.
+별이다! 하나마다 포가 더 사나워진다. 별 세 개면 강철을 부순다.
+
+PICK UP THREE STARS
+별 세 개를 챙겨라
+
+REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!
+강철 기억나나? 이제는 다퉈도 된다. 저 금고로 쏘면서 들어가라!
+
+BREAK INTO THE STEEL
+강철을 부숴라
+
+A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW.
+네 번째 별. 이제 전차가 뜬다. 그래, 뜬다. 어떻게냐고 묻지 마라.
+
+PICK UP THE FOURTH STAR
+네 번째 별을 챙겨라
+
+SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE.
+저 섬까지 헤엄쳐라. 별 네 개는 한 방을 대신 맞아 준다. 한 방! 그다음엔 사라진다.
+
+SWIM TO THE ISLAND
+섬까지 헤엄쳐라
+
+PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!
+놀이는 끝, 별은 압수다. 경전차: 느리고, 둔하고, 쉽다. 너처럼. 파괴해라!
+
+DESTROY THE LIGHT TANK
+경전차를 파괴하라
+
+A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!
+정찰차다. 소문만큼 빠르다. 있던 곳 말고 갈 곳을 노려라!
+
+DESTROY THE SCOUT
+정찰차를 파괴하라
+
+A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO.
+포격차다. 포탄이 빠르다. 먼저 쏴라. 두 번째도 네가 쏴라.
+
+DESTROY THE GUNNER
+포격차를 파괴하라
+
+A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!
+중전차다. 세 방을 버티고 아프면 창백해진다. 계속 두들겨라!
+
+DESTROY THE HEAVY
+중전차를 파괴하라
+
+THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP.
+세 대다! 전부 나오면 수류탄을 잡아라. 적이 모두 펑 터진다.
+
+GRAB THE GRENADE
+수류탄을 잡아라
+
+CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS.
+시계: 잡으면 놈들이 전부 얼어붙는다. 그다음은 뻔하겠지.
+
+FREEZE THEM, FINISH THEM
+얼리고 해치워라
+
+THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL.
+저 금색 별이 사령부다. 터지면 우리는 관에 실려 귀국한다. 삽은 그걸 강철로 둘러친다.
+
+PICK UP THE SHOVEL
+삽을 챙겨라
+
+AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO.
+여분의 전차다. 정 붙이지 마라. 어차피 잃는다. 다들 그렇다.
+
+PICK UP THE TANK
+전차를 챙겨라
+
+FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!
+최종 시험! 전차 여섯 대가 사령부로 온다. 깜박이는 놈은 선물을 떨군다. 사수하라!
+
+DEFEND HQ: 6 TANKS
+사령부 사수: 전차 6대
+
+MY TANK! THAT'S COMING OUT OF YOUR PAY!
+내 전차! 그건 네 봉급에서 깐다!
+
+WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!
+방금 그건 뭐냐?! 눈 감고 있었나?!
+
+ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!
+또 한 대?! 그게 얼마짜린 줄 아나?!
+
+SHELLS ARE FOR DODGING, RECRUIT! DODGING!
+포탄은 피하라고 있는 거다, 신병! 피하라고!
+
+I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!
+쇼핑 카트도 너보다 운전을 잘하겠다!
+
+MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!
+우리 할머니가 더 잘 피한다, 동상인데도!
+
+STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!
+서로 쏘지 마라! 적한테 아껴 둬라!
+
+YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!
+사령부를 쐈다고?! 우리 사령부를?! 처음부터!
+
+THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!
+놈들이 사령부를 날렸다! 믿을 수가 없군! 처음부터!
+
+I'M NOT GETTING ANY YOUNGER, RECRUIT!
+나도 젊지 않다, 신병!
+
+ANY DAY NOW! THE WAR WON'T WAIT!
+빨리 해라! 전쟁은 기다려 주지 않는다!
+
+ADEQUATE.
+그럭저럭.
+
+FINE. NEXT!
+좋다. 다음!
+
+HMPF. LUCKY.
+흥. 운이 좋았군.
+
+DON'T LET IT GO TO YOUR HEAD.
+우쭐대지 마라.
+
+THAT'LL DO.
+그 정도면 됐다.
+
+ACCEPTABLE. BARELY.
+합격선이다. 겨우.
+
+FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!
+완벽하다. 우는 거 아니다, 연기 때문이다. 이제 넌 전차병이다. 해산!
+
+NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!
+나쁘지 않다, 신병. 좋지도 않지만 나쁘지 않다. 합격. 해산!
+
+YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!
+합격. 겨우. 나는 집무실에서 종이봉투에 숨 쉬고 있겠다. 해산!
+
+YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!
+합격이다, 내가 더는 못 버티겠으니까. 썩 꺼져라!
+
+lost sync
+동기화가 끊김
+
+lost the connection
+연결이 끊김
+
+the partner left
+동료가 나갔습니다
+
+waiting for {}...
+{} 기다리는 중...
+
+can't look for games here: {}
+여기서는 게임을 찾을 수 없음: {}
+
+can't host: {}
+호스트할 수 없음: {}
+
+{} runs v{}, this is v{}
+{}: v{}, 이 기기: v{}
+
+the host hung up
+호스트가 연결을 끊었습니다
+
+can't reach {}: {}
+{}에 연결할 수 없음: {}
+
+join failed: {}
+참가 실패: {}
+
+that host speaks another protocol
+호스트의 프로토콜이 다릅니다
+
+LIGHT
+경전차
+
+SCOUT
+정찰차
+
+GUNNER
+포격차
+
+HEAVY
+중전차
+
+FPS LIMIT
+FPS 제한
+
+VSYNC
+수직 동기화
+
+FULLSCREEN
+전체 화면
+
+SOUND FX
+효과음
+
+MUSIC
+음악
+
+SCREEN SHAKE
+화면 흔들림
+
+SHOW FPS
+FPS 표시
+
+FRIENDLY FIRE
+아군 사격
+
+VIBRATION
+진동
+
+EASY MODE
+쉬움 모드
+
+P2 MENUS
+2P 메뉴 조작
+
+LANGUAGE
+언어
+
+ON
+켬
+
+OFF
+끔
+
+OFF - 2P NOT RANKED
+끔 - 2인 랭킹 제외
+
+ON - NOT RANKED
+켬 - 랭킹 제외
+
+OFF - 1P ONLY
+끔 - 1P만
+
+AUTO ({})
+자동 ({})
+
+ACHIEVEMENTS
+업적
+
+{} of {} points earned   |   {} / {} unlocked
+{} / {} 포인트 획득   |   {} / {} 달성
+
+left/right  category      up/down  scroll      B  back
+좌우  분류      위아래  스크롤      B  뒤로
+
+Hidden achievement - keep playing to find it.
+숨겨진 업적 - 계속 플레이해서 찾아보세요.
+
+DISTRICT {}   TIME {}
+구역 {}   시간 {}
+
+SCORE {}
+점수 {}
+
+WORLD BOARD
+월드 랭킹
+
+enter your name
+이름을 입력하세요
+
+up/down letter   left/right move   A send   B skip
+위아래 글자   좌우 이동   A 전송   B 건너뛰기
+
+sending score...
+점수 전송 중...
+
+press A
+A를 누르세요
+
+offline - score not sent
+오프라인 - 점수를 보내지 못했습니다
+
+WORLD RANK #{} OF {}
+월드 랭킹 {}위 / {}
+
+OUTSIDE THE TOP 1000 ({} RUNS)
+상위 1000위 밖 ({}판)
+
+{}P BOARD
+{}P 랭킹
+
+DISTRICT {} {}P FASTEST
+구역 {} {}P 최단 기록
+
+CHANGELOG
+변경 내역
+
+OST
+OST
+
+SOUND TEST
+사운드 테스트
+
+BOSSES
+보스
+
+BUNKER
+벙커
+
+ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS
+업적 달성: 좌우를 살피세요
+
+you found the secret bunker
+비밀 벙커를 찾았습니다
+
+PLAYING
+재생 중
+
+PAUSED
+일시 정지
+
+up/down  scroll      left/right  tab      B  back
+위아래  스크롤      좌우  탭      B  뒤로
+
+MUSIC is off in SETTINGS - turn it up to listen
+설정에서 음악이 꺼져 있습니다 - 들으려면 올리세요
+
+A  play / pause      up/down  pick      left/right  tab      B  back
+A  재생 / 일시 정지      위아래  선택      좌우  탭      B  뒤로
+
+A  play      up/down  pick      left/right  tab      B  back
+A  재생      위아래  선택      좌우  탭      B  뒤로
+
+press A to join, then A to fight      B  back
+A로 참가, 다시 A로 전투      B  뒤로
+
+A  fight      2nd player: A to join      B  back
+A  전투      2P: A로 참가      B  뒤로
+
+A  fight (2 players)      up/down  pick      B  back
+A  전투 (2인)      위아래  선택      B  뒤로
+
+CITY RUN
+시티 런
+
+left/right choose   A start   B back   -   power-ups reset every district
+좌우 선택   A 시작   B 뒤로   -   파워업은 구역마다 초기화
+
+BEST {}
+최고 {}
+
+CLEARED
+클리어
+
+DISTRICT {}
+구역 {}
+
+CONTROLS
+조작 설정
+
+{} is {} {}'s only button
+{}은(는) {} {}의 유일한 버튼입니다
+
+{} is {} {}'s only key
+{}은(는) {} {}의 유일한 키입니다
+
+{} is the most - change or remove one
+최대 {}개 - 하나를 바꾸거나 지우세요
+
+{} needs at least one button
+{}에는 버튼이 하나 이상 필요합니다
+
+{} needs at least one key
+{}에는 키가 하나 이상 필요합니다
+
+STICK DEAD ZONE
+스틱 데드존
+
+RESET {}
+{} 초기화
+
+BACK
+뒤로
+
+move: D-pad / left stick      menus: A confirm, B back
+이동: 십자키 / 왼쪽 스틱      메뉴: A 확인, B 뒤로
+
+menus: FIRE confirms, Backspace goes back
+메뉴: 발사로 확인, Backspace로 뒤로
+
+press a button for {} {} ... {}      Backspace cancels
+{} {}에 쓸 버튼을 누르세요 ... {}      Backspace 취소
+
+press a key for {} {} ... {}      Backspace or B cancels
+{} {}에 쓸 키를 누르세요 ... {}      Backspace 또는 B 취소
+
+left / right  pick a tab      {} back
+좌우  탭 선택      {} 뒤로
+
+left / right  change - raise it if the tank turns by itself      {} back
+좌우  변경 - 전차가 저절로 돌면 올리세요      {} 뒤로
+
+{} change      {} remove      {} back
+{} 변경      {} 삭제      {} 뒤로
+
+{} add a button      {} back
+{} 버튼 추가      {} 뒤로
+
+{} add a key      {} back
+{} 키 추가      {} 뒤로
+
+{} pick      {} back
+{} 선택      {} 뒤로
+
+AUTO MIX
+자동 편성
+
+{}  {} PT   {}
+{}  {} PT   {}
+
+DRAFT
+부대 편성
+
+{} points each - NPCs join the fight one by one
+각자 {} 포인트 - NPC가 하나씩 전투에 합류
+
+PLAYER {}
+플레이어 {}
+
+each on their own pad:   up/down choose   left/right count   A ready   B back
+각자 자기 패드로:   위아래 선택   좌우 수량   A 준비   B 뒤로
+
+READY   B change
+준비 완료   B 변경
+
+{} POINTS LEFT   A ready
+남은 포인트 {}   A 준비
+
+GENERAL BOOMSWORTH
+붐즈워스 장군
+
+BOOT CAMP
+신병 훈련
+
+OBJECTIVE
+목표
+
+GENERAL'S TEMPER
+장군의 기분
+
+DRILL {} / {}
+훈련 {} / {}
+
+DRIVE ON
+계속 전진
+
+A: CONTINUE
+A: 계속
+
+HI SCORES
+최고 기록
+
+world top 10
+월드 톱 10
+
+up/down pick   left/right change   B back
+위아래 선택   좌우 변경   B 뒤로
+
+the world board is not available in this build
+이 버전에서는 월드 랭킹을 쓸 수 없습니다
+
+loading
+불러오는 중
+
+can't reach the world board - A to retry
+월드 랭킹에 연결할 수 없음 - A로 다시 시도
+
+no runs yet - be the first!
+아직 기록이 없습니다 - 첫 기록을 세우세요!
+
+TIME
+시간
+
+KILLS
+격파
+
+SCORE
+점수
+
+STAGES
+스테이지
+
+NAME
+이름
+
+fastest clear first
+빠른 순
+
+your best on this machine  {}
+이 기기 최고 기록  {}
+
+MODE
+모드
+
+PLAYERS
+인원
+
+1 PLAYER
+1인
+
+2 PLAYERS
+2인
+
+DISTRICT
+구역
+
+OUT
+탈락
+
+BORROW IN {}
+대여까지 {}
+
+A: BORROW A TANK
+A: 전차 빌리기
+
+LOST {}
+손실 {}
+
+BACK IN {}
+복귀까지 {}
+
+POWER {}
+화력 {}
+
+HI {}
+최고 {}
+
+LAN CO-OP
+LAN 협동
+
+two players, one game, same Wi-Fi
+두 사람, 한 게임, 같은 Wi-Fi
+
+one player picks HOST GAME, the other joins it  |  A pick  B back
+한 명은 게임 호스트, 다른 한 명은 참가  |  A 선택  B 뒤로
+
+CANCEL
+취소
+
+JOIN  {}
+참가  {}
+
+HOST GAME
+게임 호스트
+
+HOSTING AS {}
+호스트: {}
+
+waiting for player 2...
+플레이어 2를 기다리는 중...
+
+CONNECTING...
+연결 중...
+
+(no games found yet)
+(아직 게임이 없습니다)
+
+VERSUS
+대전
+
+the general's drill
+장군의 훈련
+
+30 stages - defend your base
+30스테이지 - 기지를 지켜라
+
+10 districts - beat the boss
+10구역 - 보스를 물리쳐라
+
+1 on 1 - destroy the other base
+1대1 - 상대 기지를 파괴하라
+
+PLAY
+플레이
+
+left/right choose   down rerun boot camp   A play   B back
+좌우 선택   아래 신병 훈련 다시   A 플레이   B 뒤로
+
+left/right choose   A play   B back
+좌우 선택   A 플레이   B 뒤로
+
+NEW RECRUITS START HERE
+신병은 여기서 시작
+
+AFTER BOOT CAMP
+신병 훈련 이후
+
+NEEDS 2 PLAYERS
+2인 필요
+
+{} MAPS
+맵 {}개
+
+RERUN BOOT CAMP
+신병 훈련 다시
+
+ALL CLEARED
+전부 클리어
+
+UP TO DISTRICT {}
+구역 {}까지
+
+UP TO STAGE {}
+스테이지 {}까지
+
+RESUME
+계속하기
+
+QUIT TO TITLE
+타이틀로
+
+EXIT GAME
+게임 종료
+
+ROUND {}
+라운드 {}
+
+DISMISSED
+해산
+
+STAGE {}
+스테이지 {}
+
+DISTRICT CLEAR
+구역 클리어
+
+STAGE CLEAR
+스테이지 클리어
+
+GAME OVER
+게임 오버
+
+LEAVE LAN
+LAN 나가기
+
+{}P controller disconnected - press A on a controller
+{}P 컨트롤러 연결 끊김 - 컨트롤러에서 A를 누르세요
+
+DISTRICT {} CLEAR
+구역 {} 클리어
+
+STAGE {} CLEAR
+스테이지 {} 클리어
+
+press A to continue
+A를 눌러 계속
+
+reached district {}
+구역 {} 도달
+
+reached stage {}
+스테이지 {} 도달
+
+HI SCORE  {}
+최고 점수  {}
+
+EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off
+쉬움 모드\n\n전차를 잃어도 별이 전부가 아니라 하나만 줄어듭니다.\n예비 전차 2대 추가, 부활 후\n보호막이 더 길어집니다.\n\n쉬움 모드에서 연 스테이지와 구역은\n쉬움 모드에서만 열립니다. 쉬움 모드 기록은\n월드 랭킹에 오르지 않고 업적도 얻지 못합니다.\n최고 점수는 그대로 기록됩니다.\n\nA  켜기        B  끈 채로 두기
+
+SETTINGS
+설정
+
+left / right to change   B to go back
+좌우로 변경   B로 뒤로
+
+move to choose   A start   B back   -   clear a stage to open the next
+이동해서 선택   A 시작   B 뒤로   -   스테이지를 클리어하면 다음이 열립니다
+
++{} TIME
++{} 시간
+
+stick / D-pad move   A fire / pick   B back   Start pause
+스틱 / 십자키 이동   A 발사 / 선택   B 뒤로   Start 일시 정지
+
+keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause
+키: 1P WASD + Space   2P 방향키 + Enter   Backspace 뒤로   Esc 일시 정지
+
+LAN: {}
+LAN: {}
+
+KEYS WASD
+키 WASD
+
+KEYS ARROWS
+키 방향키
+
+CPU
+CPU
+
+CONTROLLER FOUND
+컨트롤러 감지
+
+PRESS A TO JOIN
+A를 눌러 참가
+
+or Space / Enter
+또는 Space / Enter
+
+READY   B leave
+준비 완료   B 나가기
+
+LAN  round trip {} ms  -  input delay {} ({} ms)
+LAN  왕복 {} ms  -  입력 지연 {} ({} ms)
+
+LAN  measuring the connection...
+LAN  연결 측정 중...
+
+EXIT
+종료
+
+NEW ACHIEVEMENTS
+새 업적
+
+press A to continue      up/down  more
+A를 눌러 계속      위아래  더 보기
+
++{} POINTS   |   {} NEW   |   {} / {} UNLOCKED
++{} 포인트   |   새 업적 {}   |   {} / {} 달성
+
+SIZE   LARGE
+크기   대형
+
+SIZE   NORMAL
+크기   보통
+
+MAP   RANDOM
+맵   무작위
+
+MAP   {}
+맵   {}
+
+NPC ARMY   OFF
+NPC 부대   없음
+
+NPC ARMY   {} POINTS
+NPC 부대   {} 포인트
+
+ROUNDS   1
+라운드   1
+
+ROUNDS   BEST OF {}
+라운드   {}판 다선승제
+
+up/down choose   left/right change   A start   B back
+위아래 선택   좌우 변경   A 시작   B 뒤로
+
+DRAW
+무승부
+
+PLAYER {} WINS
+플레이어 {} 승리
+
+takes the match {} - {}
+경기 승리 {} - {}
+
+match drawn {} - {}
+경기 무승부 {} - {}
+
+takes round {} (best of {})
+라운드 {} 승리 ({}판 다선승제)
+
+round {} drawn (best of {})
+라운드 {} 무승부 ({}판 다선승제)
+
+{} tanks destroyed
+파괴한 전차 {}
+
+{} NPCs destroyed
+파괴한 NPC {}
+
+A rematch   B title
+A 재대결   B 타이틀
+
+A next round   B title
+A 다음 라운드   B 타이틀

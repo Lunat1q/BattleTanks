@@ -64,12 +64,12 @@ impl Draft {
 
     fn line(&self, row: usize) -> String {
         let s = match row {
-            AUTO => "AUTO MIX".into(),
+            AUTO => t("AUTO MIX").into(),
             r => {
                 let k = EnemyKind::ALL[r];
                 let n = self.counts[r];
                 let n = if r == self.row && !self.ready { format!("< {n} >") } else { n.to_string() };
-                format!("{}  {} PT   {n}", k.name(), k.cost())
+                tf("{}  {} PT   {}", &[&k.name(), &k.cost(), &n])
             }
         };
         if row == AUTO { menu_label(row == self.row && !self.ready, &s) } else { s }
@@ -93,8 +93,8 @@ pub fn plugin(app: &mut App) {
 fn spawn(mut commands: Commands, gfx: Res<Gfx>, duel: Res<Match>, mut drafts: ResMut<Drafts>, mut heads: Headings) {
     drafts.0 = [0, 1].map(|p| Draft::of(&duel.armies[p]));
     commands.spawn((screen_root(), DespawnOnExit(Screen::Draft))).with_children(|root| {
-        root.spawn(heads.node("DRAFT", Block::Steel, 7.0));
-        root.spawn(text(format!("{} points each - NPCs join the fight one by one", duel.budget), 2.6, DIM));
+        root.spawn(heads.node(t("DRAFT"), Block::Steel, 7.0));
+        root.spawn(text(tf("{} points each - NPCs join the fight one by one", &[&duel.budget]), 2.6, DIM));
         root.spawn(Node { height: vh(1), ..default() });
         root.spawn(Node { column_gap: vh(6), ..default() }).with_children(|row| {
             for p in 0..2 {
@@ -113,7 +113,7 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, duel: Res<Match>, mut drafts: Re
                     BackgroundColor(Color::srgb(0.06, 0.065, 0.08)),
                 ))
                 .with_children(|card| {
-                    card.spawn((text(format!("PLAYER {}", p + 1), 4.4, color), Node { align_self: AlignSelf::Center, ..default() }));
+                    card.spawn((text(tf("PLAYER {}", &[&(p + 1)]), 4.4, color), Node { align_self: AlignSelf::Center, ..default() }));
                     for r in 0..=AUTO {
                         card.spawn(Node { column_gap: vh(2), align_items: AlignItems::Center, height: vh(5), ..default() }).with_children(
                             |line| {
@@ -132,7 +132,7 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, duel: Res<Match>, mut drafts: Re
             }
         });
         root.spawn(Node { height: vh(2), ..default() });
-        root.spawn(text("each on their own pad:   up/down choose   left/right count   A ready   B back", 2.4, DIM));
+        root.spawn(text(t("each on their own pad:   up/down choose   left/right count   A ready   B back"), 2.4, DIM));
     });
 }
 
@@ -176,15 +176,15 @@ fn refresh(
     mut lines: Query<(&Line, &mut Text, &mut TextColor), Without<Status>>,
     mut status: Query<(&Status, &mut Text)>,
 ) {
-    for (line, mut t, mut color) in &mut lines {
+    for (line, mut txt, mut color) in &mut lines {
         let d = &drafts.0[line.0];
-        set_text(&mut t, d.line(line.1));
+        set_text(&mut txt, d.line(line.1));
         color.0 = if line.1 == d.row && !d.ready { INK } else { DIM };
     }
-    for (s, mut t) in &mut status {
+    for (s, mut txt) in &mut status {
         let d = &drafts.0[s.0];
         let left = d.left(duel.budget);
-        set_text(&mut t, if d.ready { "READY   B change".into() } else { format!("{left} POINTS LEFT   A ready") });
+        set_text(&mut txt, if d.ready { t("READY   B change").into() } else { tf("{} POINTS LEFT   A ready", &[&left]) });
     }
 }
 

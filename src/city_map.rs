@@ -17,6 +17,7 @@
 //! (vertically) is destroyed; a dead turret's spot becomes wall.
 
 use crate::geom::{CELL, CELLS, SUBS};
+use crate::lang::{en, t};
 use crate::rng::Rng;
 use crate::rules::{CITY_BONUS_EVERY, CITY_DISTRICTS, EnemyKind, PowerKind, Rank};
 use crate::terrain::{Terrain, Tile};
@@ -262,9 +263,29 @@ pub fn load(n: usize) -> District {
 }
 
 /// Display name of district `n` without building it.
+#[cfg(test)]
 pub fn name(n: usize) -> &'static str {
     let src = DISTRICTS[n.clamp(1, CITY_DISTRICTS) - 1];
     src.lines().find_map(|l| l.trim().strip_prefix("name ")).map_or("", str::trim)
+}
+
+/// District names on screen (table keys), in order; `name` upper-cased.
+const TITLES: [&str; CITY_DISTRICTS] = [
+    en("OUTSKIRTS"),
+    en("MARKET ROW"),
+    en("CANAL WARD"),
+    en("OLD TOWN"),
+    en("IRONWORKS"),
+    en("FROST PARK"),
+    en("HARBOUR"),
+    en("RAIL YARDS"),
+    en("CITADEL GATE"),
+    en("THE CITADEL"),
+];
+
+/// District `n`'s name on screen, in the player's language.
+pub fn title(n: usize) -> &'static str {
+    t(TITLES[n.clamp(1, CITY_DISTRICTS) - 1])
 }
 
 /// A spawn's cells in sub-cell units (for filling a dead turret's spot).
@@ -401,6 +422,7 @@ mod tests {
         for n in 1..=CITY_DISTRICTS {
             let d = load(n);
             assert!(!name(n).is_empty(), "district {n} has no name");
+            assert_eq!(TITLES[n - 1], name(n).to_uppercase(), "district {n}'s title follows its file");
             let reach = reachable(&d, (8, 0), &[]);
             assert!(reach[16], "district {n}: player 2 start walled off");
             for s in d.spawns.iter().filter(|s| s.rank != Rank::Turret) {

@@ -1,0 +1,1262 @@
+# Italian (it). Blocks of two lines: the English key, then its translation; \n = line break.
+# Draft by Claude: needs a native speaker's review before it ships (plan M31).
+
+Basic Training
+Addestramento di base
+
+Graduate from General Boomsworth's BOOT CAMP.
+Diplomati all'ADDESTRAMENTO del generale Boomsworth.
+
+Teacher's Pet
+Cocco del prof
+
+Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing.
+ADDESTRAMENTO perfetto: nessun carro perso, niente fuoco amico, QG in piedi.
+
+First Blood
+Primo sangue
+
+Destroy your first enemy tank.
+Distruggi il tuo primo carro nemico.
+
+Rookie
+Recluta
+
+Clear stage 1.
+Supera il livello 1.
+
+Veteran
+Veterano
+
+Clear stage 10.
+Supera il livello 10.
+
+Commander
+Comandante
+
+Clear stage 20.
+Supera il livello 20.
+
+Last Stand
+Ultima difesa
+
+Clear stage 30.
+Supera il livello 30.
+
+Second Lap
+Secondo giro
+
+Clear stage 31: the maps start over, the enemies don't.
+Supera il livello 31: le mappe ricominciano, i nemici no.
+
+Flawless
+Impeccabile
+
+Clear a classic stage without losing a tank.
+Supera un livello classico senza perdere carri.
+
+Iron Wall
+Muro di ferro
+
+Clear 5 classic stages in a row without losing a tank, in one run.
+Supera 5 livelli classici di fila senza perdere carri, in una partita.
+
+Lone Wolf
+Lupo solitario
+
+Clear stage 20 in a one-player run.
+Supera il livello 20 in una partita a un giocatore.
+
+Brothers in Arms
+Fratelli d'armi
+
+Clear a classic stage with two players.
+Supera un livello classico con due giocatori.
+
+City Duo
+Duo urbano
+
+Clear a City Run district with two players.
+Supera un distretto dell'ASSALTO URBANO con due giocatori.
+
+LAN Party
+LAN party
+
+Clear a stage or district in LAN co-op.
+Supera un livello o un distretto in cooperativa LAN.
+
+Lifeline
+Ancora di salvezza
+
+Borrow a spare tank from your partner.
+Prendi in prestito un carro di riserva dal tuo compagno.
+
+Off the Beaten Track
+Fuori dai sentieri battuti
+
+Flattened the farms, the hedges and one very confused scarecrow.
+Spianate le fattorie, le siepi e uno spaventapasseri molto confuso.
+
+Everything Must Go
+Svendita totale
+
+Clearance sale: the stalls, the arcades and the stallholders' tanks.
+Tutto via: le bancarelle, i portici e i carri dei commercianti.
+
+Lock, Stock and Barrel
+Chiuse e cannoni
+
+Took the locks, the bridges and the boss's last barrel.
+Prese le chiuse, i ponti e l'ultimo cannone del boss.
+
+Urban Renewal
+Rinnovo urbano
+
+The church has a new skylight. You're welcome.
+La chiesa ha un nuovo lucernario. Prego.
+
+Strike While the Iron's Hot
+Batti il ferro
+
+Cooled the ironworks down. Permanently.
+L'acciaieria si è raffreddata. Per sempre.
+
+Cool Under Fire
+Sangue freddo
+
+Kept your head on the ice. Most of the other tanks didn't.
+Hai mantenuto la calma sul ghiaccio. Gran parte degli altri carri no.
+
+Dock Holiday
+Vacanze al molo
+
+Every container opened, every crane bent. Shipping is delayed.
+Ogni container aperto, ogni gru piegata. Spedizioni in ritardo.
+
+Off the Rails
+Deragliato
+
+The 5:15 to the Citadel is cancelled due to tanks on the line.
+Il treno delle 5:15 per la Cittadella è soppresso: carri sui binari.
+
+Gatecrasher
+Imbucato
+
+Didn't knock.
+Non ha bussato.
+
+Siege the Day
+Assedio del giorno
+
+The Citadel has fallen. Somebody tell the boss, he's still on fire.
+La Cittadella è caduta. Qualcuno avvisi il boss, sta ancora bruciando.
+
+Untouchable
+Intoccabile
+
+Clear a district without losing a tank.
+Supera un distretto senza perdere carri.
+
+Ghost
+Fantasma
+
+Clear The Citadel without losing a tank.
+Supera La Cittadella senza perdere carri.
+
+Digger
+Scavatore
+
+Open a secret stash.
+Apri un nascondiglio segreto.
+
+Treasure Hunter
+Cacciatore di tesori
+
+Open all 3 secret stashes in one district.
+Apri tutti e 3 i nascondigli segreti di un distretto.
+
+Boss Slayer
+Ammazzaboss
+
+Destroy 10 district bosses.
+Distruggi 10 boss di distretto.
+
+Wallbreaker
+Spaccamura
+
+Destroy 100 bastion turrets.
+Distruggi 100 torrette dei bastioni.
+
+Tank Buster
+Sfasciacarri
+
+Destroy 100 enemy tanks.
+Distruggi 100 carri nemici.
+
+Scrap Dealer
+Rottamaio
+
+Destroy 1,000 enemy tanks.
+Distruggi 1.000 carri nemici.
+
+Tank Graveyard
+Cimitero dei carri
+
+Destroy 5,000 enemy tanks.
+Distruggi 5.000 carri nemici.
+
+Can Opener
+Apriscatole
+
+Destroy 100 HEAVY tanks.
+Distruggi 100 carri PESANTI.
+
+Hot Streak
+Serie calda
+
+Destroy 10 enemies in a row without losing a tank.
+Distruggi 10 nemici di fila senza perdere carri.
+
+Rampage
+Furia
+
+Destroy 25 enemies in a row without losing a tank.
+Distruggi 25 nemici di fila senza perdere carri.
+
+Unstoppable
+Inarrestabile
+
+Destroy 50 enemies in a row without losing a tank.
+Distruggi 50 nemici di fila senza perdere carri.
+
+Twenty Grand
+Ventimila
+
+Score 20,000 points in one classic run.
+Fai 20.000 punti in una partita classica.
+
+Fifty Grand
+Cinquantamila
+
+Score 50,000 points in one classic run.
+Fai 50.000 punti in una partita classica.
+
+Six Figures
+Sei cifre
+
+Score 100,000 points in one classic run.
+Fai 100.000 punti in una partita classica.
+
+Clean Sweep
+Repulisti
+
+Destroy 4 or more enemies with one grenade.
+Distruggi 4 o più nemici con una sola granata.
+
+Fully Loaded
+Armato fino ai denti
+
+Reach star level 3.
+Raggiungi il livello stella 3.
+
+With Friends Like These
+Con amici così
+
+Stun your partner with friendly fire and watch an enemy finish the job.
+Paralizza il compagno con fuoco amico e guarda un nemico finirlo.
+
+Star Thief
+Ladro di stelle
+
+Take every star in a City Run district while your partner gets none.
+Prendi tutte le stelle di un distretto mentre il compagno non ne prende nessuna.
+
+Own Goal
+Autogol
+
+Shoot your own base.
+Spara alla tua stessa base.
+
+Borrowed Time
+Tempo in prestito
+
+Take your partner's last spare tank and lose it within 10 seconds.
+Prendi l'ultimo carro di riserva del compagno e perdilo entro 10 secondi.
+
+Loan Shark
+Strozzino
+
+Borrow 5 tanks from your partner in one run.
+Prendi in prestito 5 carri dal compagno in una partita.
+
+Conscientious Objector
+Obiettore di coscienza
+
+Clear a classic stage in two-player without a single kill. Your partner did all 20.
+Livello classico in due senza un'uccisione. Il compagno le ha fatte tutte e 20.
+
+Backseat Driver
+Passeggero
+
+Be out of tanks when your partner clears the stage alone.
+Resta senza carri mentre il compagno supera il livello da solo.
+
+Overkill
+Esagerato
+
+Use a grenade on an empty field.
+Usa una granata con il campo vuoto.
+
+Six Pack
+Confezione da sei
+
+Destroy 6 enemies with one grenade.
+Distruggi 6 nemici con una sola granata.
+
+Mutual Destruction
+Distruzione reciproca
+
+You and an enemy destroy each other in the same moment.
+Tu e un nemico vi distruggete nello stesso istante.
+
+Hanging by a Thread
+Appeso a un filo
+
+Clear a classic stage with every brick of the base ring shot away.
+Supera un livello classico senza più un mattone nel muro della base.
+
+Friendly Fire Enthusiast
+Fan del fuoco amico
+
+Stun your partner 10 times in one stage.
+Paralizza il compagno 10 volte in un livello.
+
+Bathroom Break
+Pausa bagno
+
+Pause 10 times in one stage.
+Metti in pausa 10 volte in un livello.
+
+Bullet Ballet
+Balletto di proiettili
+
+Cancel 100 enemy shells with your own.
+Annulla 100 proiettili nemici con i tuoi.
+
+Look Both Ways
+Guarda da entrambi i lati
+
+Crossed a two-lane road the way Mum taught you, then honked. On the very first screen.
+Due corsie attraversate come insegnava la mamma, poi un clacson. Al primo schermo.
+
+CLASSIC
+CLASSICO
+
+DUO
+DUO
+
+CITY
+CITTÀ
+
+CITY+
+CITTÀ+
+
+COMBAT
+COMBATTIMENTO
+
+FUN
+DIVERTIMENTO
+
+OUTSKIRTS
+PERIFERIA
+
+MARKET ROW
+VIA DEL MERCATO
+
+CANAL WARD
+QUARTIERE DEI CANALI
+
+OLD TOWN
+CITTÀ VECCHIA
+
+IRONWORKS
+ACCIAIERIA
+
+FROST PARK
+PARCO GELATO
+
+HARBOUR
+PORTO
+
+RAIL YARDS
+SCALO FERROVIARIO
+
+CITADEL GATE
+PORTA DELLA CITTADELLA
+
+THE CITADEL
+LA CITTADELLA
+
+FIRE
+FUOCO
+
+PAUSE
+PAUSA
+
+UP
+SU
+
+DOWN
+GIÙ
+
+LEFT
+SINISTRA
+
+RIGHT
+DESTRA
+
+CONTROLLER
+CONTROLLER
+
+KEYS 1
+TASTI 1
+
+KEYS 2
+TASTI 2
+
+ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM.
+ATTENTI, RECLUTA! SONO IL GENERALE BOOMSWORTH E DA OGGI SEI UN MIO PROBLEMA.
+
+PRESS A
+PREMI A
+
+HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP.
+IL QG È IN FONDO A QUESTA STRADA. TI ADDESTRERÒ PER TUTTO IL TRAGITTO. CERCA DI STARE AL PASSO.
+
+LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!
+VEDIAMO COME GUIDI. LEVETTA O CROCE. VAI SU QUEL QUADRATO LUMINOSO. OGGI, POSSIBILMENTE!
+
+DRIVE TO THE TARGET
+RAGGIUNGI IL BERSAGLIO
+
+BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!
+MURO DI MATTONI. PREMI A PER SPARARE. I PROIETTILI MANGIANO MATTONI A COLAZIONE. SFONDA!
+
+SHOOT THROUGH THE BRICK
+SPARA ATTRAVERSO I MATTONI
+
+STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT.
+ACCIAIO! I TUOI PROIETTILI RIMBALZANO. MAI DISCUTERE CON L'ACCIAIO. AGGIRALO.
+
+GO ROUND THE STEEL
+AGGIRA L'ACCIAIO
+
+WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP.
+ACQUA. I CARRI NON NUOTANO, RECLUTA. I PROIETTILI CI PASSANO SOPRA, TU NO. TROVA IL VARCO.
+
+CROSS AT THE GAP
+ATTRAVERSA AL VARCO
+
+TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE.
+GLI ALBERI NASCONDONO IL TUO CARRO. ENTRA LÌ. NON TI VEDO. FINALMENTE UN PO' DI PACE.
+
+HIDE IN THE TREES
+NASCONDITI TRA GLI ALBERI
+
+ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE.
+GHIACCIO! MOLLA LA LEVETTA E CONTINUI A SCIVOLARE. FERMATI SUL QUADRATO. NIENTE PIANTI SUL MIO GHIACCIO.
+
+STOP ON THE ICE
+FERMATI SUL GHIACCIO
+
+HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT.
+ELMETTO: UN CAMPO DI FORZA PER DIECI SECONDI. PRENDILO. TRA UN ATTIMO TI SERVIRÀ.
+
+PICK UP THE HELMET
+PRENDI L'ELMETTO
+
+GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!
+CANNONI! FINCHÉ IL TUO ELMETTO BRILLA, I LORO COLPI NON TI TOCCANO. CORRI LUNGO QUEL CORRIDOIO!
+
+RUN PAST THE GUNS
+SUPERA I CANNONI
+
+STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL.
+STELLE! OGNUNA RENDE IL TUO CANNONE PIÙ CATTIVO. CON TRE STELLE SPACCA L'ACCIAIO.
+
+PICK UP THREE STARS
+PRENDI TRE STELLE
+
+REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!
+TI RICORDI L'ACCIAIO? ORA PUOI DISCUTERE. ENTRA A CANNONATE IN QUELLA CASSAFORTE!
+
+BREAK INTO THE STEEL
+SFONDA L'ACCIAIO
+
+A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW.
+UNA QUARTA STELLA. ORA IL TUO CARRO GALLEGGIA. SÌ, GALLEGGIA. NON CHIEDERMI COME.
+
+PICK UP THE FOURTH STAR
+PRENDI LA QUARTA STELLA
+
+SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE.
+NUOTA FINO A QUELL'ISOLA. QUATTRO STELLE INCASSANO ANCHE UN COLPO PER TE. UNO! POI SPARISCONO.
+
+SWIM TO THE ISLAND
+NUOTA FINO ALL'ISOLA
+
+PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!
+FINITA LA RICREAZIONE, VIA LE STELLE. UN CARRO LEGGERO: LENTO, OTTUSO, FACILE. COME TE. DISTRUGGILO!
+
+DESTROY THE LIGHT TANK
+DISTRUGGI IL CARRO LEGGERO
+
+A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!
+UN ESPLORATORE. VELOCE COME UN PETTEGOLEZZO. MIRA DOVE VA, NON DOV'ERA!
+
+DESTROY THE SCOUT
+DISTRUGGI L'ESPLORATORE
+
+A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO.
+UN CANNONIERE. I SUOI COLPI SONO RAPIDI. SPARA PER PRIMO. E ANCHE PER SECONDO.
+
+DESTROY THE GUNNER
+DISTRUGGI IL CANNONIERE
+
+A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!
+UN PESANTE. REGGE TRE COLPI E IMPALLIDISCE QUANDO FA MALE. CONTINUA A MARTELLARE!
+
+DESTROY THE HEAVY
+DISTRUGGI IL PESANTE
+
+THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP.
+TRE INSIEME! QUANDO SONO USCITI TUTTI, PRENDI LA GRANATA. OGNI NEMICO FA BUM.
+
+GRAB THE GRENADE
+PRENDI LA GRANATA
+
+CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS.
+OROLOGIO: PRENDILO E SI CONGELANO TUTTI. POI FAI LA COSA OVVIA.
+
+FREEZE THEM, FINISH THEM
+CONGELALI, FINISCILI
+
+THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL.
+QUELLA STELLA D'ORO È IL QG. SE SALTA, TORNIAMO A CASA IN UNA CASSA. UNA PALA LO MURA D'ACCIAIO.
+
+PICK UP THE SHOVEL
+PRENDI LA PALA
+
+AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO.
+UN CARRO IN PIÙ. NON AFFEZIONARTI. LO PERDERAI. SUCCEDE A TUTTI.
+
+PICK UP THE TANK
+PRENDI IL CARRO
+
+FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!
+ESAME FINALE! SEI CARRI PUNTANO AL QG. QUELLI CHE LAMPEGGIANO LASCIANO REGALI. DIFENDI!
+
+DEFEND HQ: 6 TANKS
+DIFENDI IL QG: 6 CARRI
+
+MY TANK! THAT'S COMING OUT OF YOUR PAY!
+IL MIO CARRO! TE LO TRATTENGO DALLA PAGA!
+
+WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!
+COS'ERA QUELLO?! HAI CHIUSO GLI OCCHI?!
+
+ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!
+UN ALTRO?! SAI QUANTO COSTANO?!
+
+SHELLS ARE FOR DODGING, RECRUIT! DODGING!
+I PROIETTILI SI SCHIVANO, RECLUTA! SI SCHIVANO!
+
+I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!
+HO VISTO CARRELLI DELLA SPESA GUIDATI MEGLIO!
+
+MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!
+MIA NONNA SCHIVA MEGLIO, ED È UNA STATUA!
+
+STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!
+SMETTETELA DI SPARARVI! TENETELO PER IL NEMICO!
+
+YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!
+HAI SPARATO AL QG?! IL NOSTRO QG?! DA CAPO!
+
+THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!
+HANNO FATTO SALTARE IL QG! INCREDIBILE! DA CAPO!
+
+I'M NOT GETTING ANY YOUNGER, RECRUIT!
+NON STO RINGIOVANENDO, RECLUTA!
+
+ANY DAY NOW! THE WAR WON'T WAIT!
+ALLORA?! LA GUERRA NON ASPETTA!
+
+ADEQUATE.
+ADEGUATO.
+
+FINE. NEXT!
+BENE. AVANTI IL PROSSIMO!
+
+HMPF. LUCKY.
+HMPF. FORTUNA.
+
+DON'T LET IT GO TO YOUR HEAD.
+NON MONTARTI LA TESTA.
+
+THAT'LL DO.
+PUÒ ANDARE.
+
+ACCEPTABLE. BARELY.
+ACCETTABILE. A MALAPENA.
+
+FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!
+IMPECCABILE. NON STO PIANGENDO, È IL FUMO. ORA SEI UN CARRISTA. ROMPETE LE RIGHE!
+
+NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!
+NON MALE, RECLUTA. NON BENE, MA NON MALE. PROMOSSO. ROMPETE LE RIGHE!
+
+YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!
+PROMOSSO. PER UN PELO. SARÒ NEL MIO UFFICIO A RESPIRARE IN UN SACCHETTO DI CARTA. ROMPETE LE RIGHE!
+
+YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!
+PROMOSSO, MA SOLO PERCHÉ NON NE POSSO PIÙ. FUORI DALLA MIA VISTA!
+
+lost sync
+sincronia persa
+
+lost the connection
+connessione persa
+
+the partner left
+il compagno se n'è andato
+
+waiting for {}...
+in attesa di {}...
+
+can't look for games here: {}
+impossibile cercare partite qui: {}
+
+can't host: {}
+impossibile ospitare: {}
+
+{} runs v{}, this is v{}
+{} ha la v{}, questa è la v{}
+
+the host hung up
+l'host ha riattaccato
+
+can't reach {}: {}
+impossibile raggiungere {}: {}
+
+join failed: {}
+accesso fallito: {}
+
+that host speaks another protocol
+quell'host parla un altro protocollo
+
+LIGHT
+LEGGERO
+
+SCOUT
+ESPLORATORE
+
+GUNNER
+CANNONIERE
+
+HEAVY
+PESANTE
+
+FPS LIMIT
+LIMITE FPS
+
+VSYNC
+VSYNC
+
+FULLSCREEN
+SCHERMO INTERO
+
+SOUND FX
+EFFETTI SONORI
+
+MUSIC
+MUSICA
+
+SCREEN SHAKE
+SCOSSONI
+
+SHOW FPS
+MOSTRA FPS
+
+FRIENDLY FIRE
+FUOCO AMICO
+
+VIBRATION
+VIBRAZIONE
+
+EASY MODE
+MODALITÀ FACILE
+
+P2 MENUS
+MENU PER G2
+
+LANGUAGE
+LINGUA
+
+ON
+SÌ
+
+OFF
+NO
+
+OFF - 2P NOT RANKED
+NO - 2G NON IN CLASSIFICA
+
+ON - NOT RANKED
+SÌ - NON IN CLASSIFICA
+
+OFF - 1P ONLY
+NO - SOLO G1
+
+AUTO ({})
+AUTO ({})
+
+ACHIEVEMENTS
+OBIETTIVI
+
+{} of {} points earned   |   {} / {} unlocked
+{} punti su {} ottenuti   |   {} / {} sbloccati
+
+left/right  category      up/down  scroll      B  back
+sin./des.  categoria      su/giù  scorri      B  indietro
+
+Hidden achievement - keep playing to find it.
+Obiettivo nascosto - continua a giocare per scoprirlo.
+
+DISTRICT {}   TIME {}
+DISTRETTO {}   TEMPO {}
+
+SCORE {}
+PUNTI {}
+
+WORLD BOARD
+CLASSIFICA MONDIALE
+
+enter your name
+inserisci il tuo nome
+
+up/down letter   left/right move   A send   B skip
+su/giù lettera   sin./des. sposta   A invia   B salta
+
+sending score...
+invio del punteggio...
+
+press A
+premi A
+
+offline - score not sent
+offline - punteggio non inviato
+
+WORLD RANK #{} OF {}
+POSIZIONE MONDIALE N. {} SU {}
+
+OUTSIDE THE TOP 1000 ({} RUNS)
+FUORI DALLA TOP 1000 ({} PARTITE)
+
+{}P BOARD
+CLASSIFICA {}G
+
+DISTRICT {} {}P FASTEST
+DISTRETTO {} {}G PIÙ VELOCI
+
+CHANGELOG
+NOVITÀ
+
+OST
+OST
+
+SOUND TEST
+TEST AUDIO
+
+BOSSES
+BOSS
+
+BUNKER
+BUNKER
+
+ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS
+OBIETTIVO SBLOCCATO: GUARDA DA ENTRAMBI I LATI
+
+you found the secret bunker
+hai trovato il bunker segreto
+
+PLAYING
+IN RIPRODUZIONE
+
+PAUSED
+IN PAUSA
+
+up/down  scroll      left/right  tab      B  back
+su/giù  scorri      sin./des.  scheda      B  indietro
+
+MUSIC is off in SETTINGS - turn it up to listen
+la MUSICA è spenta nelle IMPOSTAZIONI - alzala per ascoltare
+
+A  play / pause      up/down  pick      left/right  tab      B  back
+A  riproduci / pausa      su/giù  scegli      sin./des.  scheda      B  indietro
+
+A  play      up/down  pick      left/right  tab      B  back
+A  riproduci      su/giù  scegli      sin./des.  scheda      B  indietro
+
+press A to join, then A to fight      B  back
+premi A per unirti, poi A per combattere      B  indietro
+
+A  fight      2nd player: A to join      B  back
+A  combatti      2° giocatore: A per unirsi      B  indietro
+
+A  fight (2 players)      up/down  pick      B  back
+A  combatti (2 giocatori)      su/giù  scegli      B  indietro
+
+CITY RUN
+ASSALTO URBANO
+
+left/right choose   A start   B back   -   power-ups reset every district
+sin./des. scegli   A inizia   B indietro   -   i potenziamenti si azzerano a ogni distretto
+
+BEST {}
+RECORD {}
+
+CLEARED
+SUPERATO
+
+DISTRICT {}
+DISTRETTO {}
+
+CONTROLS
+COMANDI
+
+{} is {} {}'s only button
+{} è l'unico pulsante di {} {}
+
+{} is {} {}'s only key
+{} è l'unico tasto di {} {}
+
+{} is the most - change or remove one
+{} al massimo - cambiane o rimuovine uno
+
+{} needs at least one button
+{} ha bisogno di almeno un pulsante
+
+{} needs at least one key
+{} ha bisogno di almeno un tasto
+
+STICK DEAD ZONE
+ZONA MORTA LEVETTA
+
+RESET {}
+RIPRISTINA {}
+
+BACK
+INDIETRO
+
+move: D-pad / left stick      menus: A confirm, B back
+movimento: croce / levetta sinistra      menu: A conferma, B indietro
+
+menus: FIRE confirms, Backspace goes back
+menu: FUOCO conferma, Backspace torna indietro
+
+press a button for {} {} ... {}      Backspace cancels
+premi un pulsante per {} {} ... {}      Backspace annulla
+
+press a key for {} {} ... {}      Backspace or B cancels
+premi un tasto per {} {} ... {}      Backspace o B annulla
+
+left / right  pick a tab      {} back
+sin. / des.  scegli una scheda      {} indietro
+
+left / right  change - raise it if the tank turns by itself      {} back
+sin. / des.  cambia - alzala se il carro gira da solo      {} indietro
+
+{} change      {} remove      {} back
+{} cambia      {} rimuovi      {} indietro
+
+{} add a button      {} back
+{} aggiungi pulsante      {} indietro
+
+{} add a key      {} back
+{} aggiungi tasto      {} indietro
+
+{} pick      {} back
+{} scegli      {} indietro
+
+AUTO MIX
+MIX AUTO
+
+{}  {} PT   {}
+{}  {} PT   {}
+
+DRAFT
+RECLUTAMENTO
+
+{} points each - NPCs join the fight one by one
+{} punti a testa - i PNG entrano in battaglia uno alla volta
+
+PLAYER {}
+GIOCATORE {}
+
+each on their own pad:   up/down choose   left/right count   A ready   B back
+ognuno sul proprio controller:   su/giù scegli   sin./des. quantità   A pronto   B indietro
+
+READY   B change
+PRONTO   B cambia
+
+{} POINTS LEFT   A ready
+{} PUNTI RIMASTI   A pronto
+
+GENERAL BOOMSWORTH
+GENERALE BOOMSWORTH
+
+BOOT CAMP
+ADDESTRAMENTO
+
+OBJECTIVE
+OBIETTIVO
+
+GENERAL'S TEMPER
+UMORE DEL GENERALE
+
+DRILL {} / {}
+ESERCIZIO {} / {}
+
+DRIVE ON
+AVANTI
+
+A: CONTINUE
+A: CONTINUA
+
+HI SCORES
+RECORD
+
+world top 10
+top 10 mondiale
+
+up/down pick   left/right change   B back
+su/giù scegli   sin./des. cambia   B indietro
+
+the world board is not available in this build
+la classifica mondiale non è disponibile in questa versione
+
+loading
+caricamento
+
+can't reach the world board - A to retry
+classifica mondiale irraggiungibile - A per riprovare
+
+no runs yet - be the first!
+ancora nessuna partita - sii il primo!
+
+TIME
+TEMPO
+
+KILLS
+UCCISIONI
+
+SCORE
+PUNTI
+
+STAGES
+LIVELLI
+
+NAME
+NOME
+
+fastest clear first
+il più veloce prima
+
+your best on this machine  {}
+il tuo record su questo dispositivo  {}
+
+MODE
+MODALITÀ
+
+PLAYERS
+GIOCATORI
+
+1 PLAYER
+1 GIOCATORE
+
+2 PLAYERS
+2 GIOCATORI
+
+DISTRICT
+DISTRETTO
+
+OUT
+FUORI
+
+BORROW IN {}
+PRESTITO TRA {}
+
+A: BORROW A TANK
+A: PRENDI UN CARRO
+
+LOST {}
+PERSI {}
+
+BACK IN {}
+RIENTRI TRA {}
+
+POWER {}
+POTENZA {}
+
+HI {}
+RECORD {}
+
+LAN CO-OP
+COOP LAN
+
+two players, one game, same Wi-Fi
+due giocatori, una partita, stesso Wi-Fi
+
+one player picks HOST GAME, the other joins it  |  A pick  B back
+uno sceglie OSPITA PARTITA, l'altro si unisce  |  A scegli  B indietro
+
+CANCEL
+ANNULLA
+
+JOIN  {}
+UNISCITI  {}
+
+HOST GAME
+OSPITA PARTITA
+
+HOSTING AS {}
+OSPITATA DA {}
+
+waiting for player 2...
+in attesa del giocatore 2...
+
+CONNECTING...
+CONNESSIONE...
+
+(no games found yet)
+(nessuna partita trovata finora)
+
+VERSUS
+VERSUS
+
+the general's drill
+l'addestramento del generale
+
+30 stages - defend your base
+30 livelli - difendi la tua base
+
+10 districts - beat the boss
+10 distretti - batti il boss
+
+1 on 1 - destroy the other base
+1 contro 1 - distruggi l'altra base
+
+PLAY
+GIOCA
+
+left/right choose   down rerun boot camp   A play   B back
+sin./des. scegli   giù rifai l'addestramento   A gioca   B indietro
+
+left/right choose   A play   B back
+sin./des. scegli   A gioca   B indietro
+
+NEW RECRUITS START HERE
+LE RECLUTE INIZIANO QUI
+
+AFTER BOOT CAMP
+DOPO L'ADDESTRAMENTO
+
+NEEDS 2 PLAYERS
+SERVONO 2 GIOCATORI
+
+{} MAPS
+{} MAPPE
+
+RERUN BOOT CAMP
+RIFAI L'ADDESTRAMENTO
+
+ALL CLEARED
+TUTTO SUPERATO
+
+UP TO DISTRICT {}
+FINO AL DISTRETTO {}
+
+UP TO STAGE {}
+FINO AL LIVELLO {}
+
+RESUME
+RIPRENDI
+
+QUIT TO TITLE
+TORNA AL TITOLO
+
+EXIT GAME
+ESCI DAL GIOCO
+
+ROUND {}
+ROUND {}
+
+DISMISSED
+ROMPETE LE RIGHE
+
+STAGE {}
+LIVELLO {}
+
+DISTRICT CLEAR
+DISTRETTO SUPERATO
+
+STAGE CLEAR
+LIVELLO SUPERATO
+
+GAME OVER
+GAME OVER
+
+LEAVE LAN
+ESCI DALLA LAN
+
+{}P controller disconnected - press A on a controller
+controller {}G disconnesso - premi A su un controller
+
+DISTRICT {} CLEAR
+DISTRETTO {} SUPERATO
+
+STAGE {} CLEAR
+LIVELLO {} SUPERATO
+
+press A to continue
+premi A per continuare
+
+reached district {}
+raggiunto il distretto {}
+
+reached stage {}
+raggiunto il livello {}
+
+HI SCORE  {}
+RECORD  {}
+
+EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off
+MODALITÀ FACILE\n\nPerdere un carro costa solo una stella, non tutte.\nDue carri di riserva in più, uno scudo più lungo\ndopo la ricomparsa.\n\nI livelli e i distretti aperti in modalità facile\nsi aprono solo in modalità facile. Le partite facili\nnon vanno in classifica mondiale e non danno obiettivi.\nIl tuo record conta comunque.\n\nA  attivala        B  lasciala spenta
+
+SETTINGS
+IMPOSTAZIONI
+
+left / right to change   B to go back
+sin. / des. per cambiare   B per tornare
+
+move to choose   A start   B back   -   clear a stage to open the next
+muoviti per scegliere   A inizia   B indietro   -   supera un livello per aprire il successivo
+
++{} TIME
++{} TEMPO
+
+stick / D-pad move   A fire / pick   B back   Start pause
+levetta / croce muovi   A spara / scegli   B indietro   Start pausa
+
+keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause
+tasti: G1 WASD + Spazio   G2 frecce + Invio   Backspace indietro   Esc pausa
+
+LAN: {}
+LAN: {}
+
+KEYS WASD
+TASTI WASD
+
+KEYS ARROWS
+TASTI FRECCE
+
+CPU
+CPU
+
+CONTROLLER FOUND
+CONTROLLER TROVATO
+
+PRESS A TO JOIN
+PREMI A PER UNIRTI
+
+or Space / Enter
+o Spazio / Invio
+
+READY   B leave
+PRONTO   B esci
+
+LAN  round trip {} ms  -  input delay {} ({} ms)
+LAN  andata e ritorno {} ms  -  ritardo input {} ({} ms)
+
+LAN  measuring the connection...
+LAN  misurazione della connessione...
+
+EXIT
+ESCI
+
+NEW ACHIEVEMENTS
+NUOVI OBIETTIVI
+
+press A to continue      up/down  more
+premi A per continuare      su/giù  altri
+
++{} POINTS   |   {} NEW   |   {} / {} UNLOCKED
++{} PUNTI   |   {} NUOVI   |   {} / {} SBLOCCATI
+
+SIZE   LARGE
+DIMENSIONE   GRANDE
+
+SIZE   NORMAL
+DIMENSIONE   NORMALE
+
+MAP   RANDOM
+MAPPA   CASUALE
+
+MAP   {}
+MAPPA   {}
+
+NPC ARMY   OFF
+ESERCITO PNG   NO
+
+NPC ARMY   {} POINTS
+ESERCITO PNG   {} PUNTI
+
+ROUNDS   1
+ROUND   1
+
+ROUNDS   BEST OF {}
+ROUND   AL MEGLIO DI {}
+
+up/down choose   left/right change   A start   B back
+su/giù scegli   sin./des. cambia   A inizia   B indietro
+
+DRAW
+PAREGGIO
+
+PLAYER {} WINS
+VINCE IL GIOCATORE {}
+
+takes the match {} - {}
+vince la sfida {} - {}
+
+match drawn {} - {}
+sfida pareggiata {} - {}
+
+takes round {} (best of {})
+vince il round {} (al meglio di {})
+
+round {} drawn (best of {})
+round {} pari (al meglio di {})
+
+{} tanks destroyed
+{} carri distrutti
+
+{} NPCs destroyed
+{} PNG distrutti
+
+A rematch   B title
+A rivincita   B titolo
+
+A next round   B title
+A round successivo   B titolo

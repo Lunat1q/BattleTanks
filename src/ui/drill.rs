@@ -77,6 +77,8 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, mut heads
     let panel = || Node {
         flex_grow: 1.0,
         flex_basis: px(0),
+        // Content never widens a panel (a long translated heading shrinks instead).
+        min_width: px(0),
         height: percent(100),
         flex_direction: FlexDirection::Column,
         align_items: AlignItems::Center,
@@ -88,7 +90,7 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, mut heads
     commands.spawn((Node { width: percent(100), height: percent(100), ..default() }, DespawnOnExit(Screen::Stage))).with_children(|root| {
         root.spawn(panel()).with_children(|left| {
             left.spawn((ImageNode::new(gfx.general[0].clone()), Node { width: vh(26), height: vh(26), ..default() }, Portrait));
-            left.spawn(text("GENERAL BOOMSWORTH", 2.8, GOLD));
+            left.spawn(text(t("GENERAL BOOMSWORTH"), 2.8, GOLD));
             left.spawn((
                 Node {
                     width: percent(100),
@@ -105,14 +107,15 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, mut heads
         });
         root.spawn(Node { width: vh(FIELD_VH + 2.0), height: percent(100), ..default() });
         root.spawn(panel()).with_children(|right| {
-            right.spawn(heads.node("BOOT CAMP", Block::Brick, 4.2));
+            // The panel is ~36 vh wide on a 16:9 screen, minus its padding.
+            right.spawn(heads.node_in(t("BOOT CAMP"), Block::Brick, 4.2, 30.0));
             right.spawn((text("", 2.6, DIM), StepLine));
             right.spawn(Node { height: vh(2), ..default() });
-            right.spawn(text("OBJECTIVE", 2.4, DIM));
+            right.spawn(text(t("OBJECTIVE"), 2.4, DIM));
             right.spawn((text("", 3.2, GOLD), Task, TextLayout::justify(Justify::Center)));
             right.spawn((text("", 2.6, INK), Hint));
             right.spawn(Node { height: vh(4), ..default() });
-            right.spawn(text("GENERAL'S TEMPER", 2.4, DIM));
+            right.spawn(text(t("GENERAL'S TEMPER"), 2.4, DIM));
             right.spawn((Node { width: vh(26), height: vh(1.6), ..default() }, BackgroundColor(DIM.with_alpha(0.3)))).with_child((
                 Node { width: percent(0), height: percent(100), ..default() },
                 BackgroundColor(RED),
@@ -134,6 +137,7 @@ fn refresh(
     mut temper: Query<&mut Node, With<Temper>>,
 ) {
     let (line, mood) = drill.line();
+    let line = crate::lang::t(line);
     if typing.line != line {
         *typing = Typing { line, t: 0.0 };
     }
@@ -160,13 +164,13 @@ fn refresh(
             set_text(&mut s, typed(line, typing.t).to_string());
             color.0 = if mood == Mood::Angry { RED } else { INK };
         } else if step_line {
-            set_text(&mut s, format!("DRILL {} / {}", drill.step + 1, STEPS.len()));
+            set_text(&mut s, crate::lang::tf("DRILL {} / {}", &[&(drill.step + 1), &STEPS.len()]));
         } else if task {
-            set_text(&mut s, if driving { "DRIVE ON".into() } else { step.task.to_string() });
+            set_text(&mut s, crate::lang::t(if driving { crate::lang::en("DRIVE ON") } else { step.task }).to_string());
         } else if hint {
             // Always there, shown or not by its alpha: an empty line has no height, so the centred panel jumped
             // up and down with every blink (owner).
-            set_text(&mut s, "A: CONTINUE".into());
+            set_text(&mut s, crate::lang::t("A: CONTINUE").into());
             let show = step.goal == Goal::Talk && typed(line, typing.t).len() == line.len();
             color.0 = INK.with_alpha(if show { 0.75 + 0.25 * (t * 4.0).sin() } else { 0.0 });
         }

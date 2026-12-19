@@ -1,6 +1,7 @@
 //! Player settings, saved to `%APPDATA%\BattleTanks\settings.txt`: video (FPS limit, VSync, fullscreen),
 //! sound and music volume, screen shake, FPS counter, friendly fire, controller vibration, easy mode. Also owns the frame limiter, the F11 toggle and the FPS overlay.
 
+use crate::lang::{self, Lang, en, t, tf};
 use bevy::diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin};
 use bevy::prelude::*;
 use bevy::text::FontSize;
@@ -30,6 +31,8 @@ pub struct Settings {
     pub easy_mode: bool,
     /// Player 2's controller drives the menus too. Off: menus answer to player 1 only (`input::menu_muted`).
     pub p2_menus: bool,
+    /// The player's language; `None` = the device's (`lang::device`).
+    pub lang: Option<Lang>,
 }
 
 impl Default for Settings {
@@ -46,29 +49,42 @@ impl Default for Settings {
             vibration: true,
             easy_mode: false,
             p2_menus: false,
+            lang: None,
         }
     }
 }
 
-/// Menu rows, in order. The settings screen adds BACK after these.
-pub const ITEMS: [&str; 11] = [
-    "FPS LIMIT",
-    "VSYNC",
-    "FULLSCREEN",
-    "SOUND FX",
-    "MUSIC",
-    "SCREEN SHAKE",
-    "SHOW FPS",
-    "FRIENDLY FIRE",
-    "VIBRATION",
-    "EASY MODE",
-    "P2 MENUS",
+/// Menu rows (table keys, shown through `lang::t`). The settings screen adds CONTROLS and BACK after these.
+pub const ITEMS: [&str; 12] = [
+    en("FPS LIMIT"),
+    en("VSYNC"),
+    en("FULLSCREEN"),
+    en("SOUND FX"),
+    en("MUSIC"),
+    en("SCREEN SHAKE"),
+    en("SHOW FPS"),
+    en("FRIENDLY FIRE"),
+    en("VIBRATION"),
+    en("EASY MODE"),
+    en("P2 MENUS"),
+    en("LANGUAGE"),
 ];
 
-/// Rows of `ITEMS` the settings screen shows. When the host owns the window and the swap chain, FULLSCREEN and
-/// VSYNC would do nothing.
+/// `ITEMS` row of LANGUAGE, shown first so a player who can't read the screen finds it.
+pub const LANGUAGE: usize = 11;
+
+/// Rows of `ITEMS` the settings screen shows, LANGUAGE first. When the host owns the window and the swap chain,
+/// FULLSCREEN and VSYNC would do nothing.
 pub fn shown_items(host_window: bool) -> Vec<usize> {
-    (0..ITEMS.len()).filter(|&i| !(host_window && matches!(ITEMS[i], "VSYNC" | "FULLSCREEN"))).collect()
+    std::iter::once(LANGUAGE).chain((0..LANGUAGE).filter(|&i| !(host_window && matches!(ITEMS[i], "VSYNC" | "FULLSCREEN")))).collect()
+}
+
+/// AUTO, then each language in `lang::ALL` order, round.
+fn step_lang(l: Option<Lang>, forward: bool) -> Option<Lang> {
+    let all: Vec<Option<Lang>> = std::iter::once(None).chain(lang::ALL.map(Some)).collect();
+    let i = all.iter().position(|&x| x == l).unwrap_or(0);
+    let n = all.len();
+    all[if forward { (i + 1) % n } else { (i + n - 1) % n }]
 }
 
 /// One 10 % step of a volume, clamped to 0..=100.
@@ -77,7 +93,7 @@ fn step(v: u32, up: bool) -> u32 {
 }
 
 fn on_off(b: bool) -> &'static str {
-    if b { "ON" } else { "OFF" }
+    if b { t("ON") } else { t("OFF") }
 }
 
 impl Settings {
@@ -105,6 +121,7 @@ impl Settings {
                 // `keep_power`: the setting's name before 0.7.2.
                 "easy_mode" | "keep_power" => s.easy_mode = flag(v, s.easy_mode),
                 "p2_menus" => s.p2_menus = flag(v, s.p2_menus),
+                "lang" => s.lang = Lang::from_code(v),
                 _ => {}
             }
         }
@@ -113,7 +130,7 @@ impl Settings {
 
     pub fn serialize(&self) -> String {
         format!(
-            "fps_limit={}\nvsync={}\nfullscreen={}\nvolume={}\nmusic={}\nshake={}\nshow_fps={}\nfriendly_fire={}\nvibration={}\neasy_mode={}\np2_menus={}\n",
+            "fps_limit={}\nvsync={}\nfullscreen={}\nvolume={}\nmusic={}\nshake={}\nshow_fps={}\nfriendly_fire={}\nvibration={}\neasy_mode={}\np2_menus={}\nlang={}\n",
             self.fps_limit,
             self.vsync,
             self.fullscreen,
@@ -124,7 +141,8 @@ impl Settings {
             self.friendly_fire,
             self.vibration,
             self.easy_mode,
-            self.p2_menus
+            self.p2_menus,
+            self.lang.map_or("auto", Lang::code)
         )
     }
 
@@ -146,6 +164,7 @@ impl Settings {
             8 => self.vibration = !self.vibration,
             9 => self.easy_mode = !self.easy_mode,
             10 => self.p2_menus = !self.p2_menus,
+            LANGUAGE => self.lang = step_lang(self.lang, forward),
             _ => {}
         }
     }
@@ -153,7 +172,7 @@ impl Settings {
     /// Display value of row `item`.
     pub fn value(&self, item: usize) -> String {
         match item {
-            0 if self.fps_limit == 0 => "OFF".into(),
+            0 if self.fps_limit == 0 => t("OFF").into(),
             0 => self.fps_limit.to_string(),
             1 => on_off(self.vsync).into(),
             2 => on_off(self.fullscreen).into(),
@@ -161,10 +180,14 @@ impl Settings {
             4 => format!("{}%", self.music),
             5 => on_off(self.shake).into(),
             6 => on_off(self.show_fps).into(),
-            7 => if self.friendly_fire { "ON" } else { "OFF - 2P NOT RANKED" }.into(),
+            7 => if self.friendly_fire { t("ON") } else { t("OFF - 2P NOT RANKED") }.into(),
             8 => on_off(self.vibration).into(),
-            9 => if self.easy_mode { "ON - NOT RANKED" } else { "OFF" }.into(),
-            10 => if self.p2_menus { "ON" } else { "OFF - 1P ONLY" }.into(),
+            9 => if self.easy_mode { t("ON - NOT RANKED") } else { t("OFF") }.into(),
+            10 => if self.p2_menus { t("ON") } else { t("OFF - 1P ONLY") }.into(),
+            LANGUAGE => match self.lang {
+                Some(l) => l.name().into(),
+                None => tf("AUTO ({})", &[&lang::device().name()]),
+            },
             _ => String::new(),
         }
     }
@@ -306,8 +329,11 @@ mod tests {
             vibration: false,
             easy_mode: true,
             p2_menus: true,
+            lang: Some(Lang::Ja),
         };
         assert_eq!(Settings::parse(&s.serialize()), s);
+        assert_eq!(Settings::parse("lang=auto").lang, None);
+        assert_eq!(Settings::parse("lang=xx").lang, None);
         assert_eq!(Settings::parse("fps_limit=77\nvsync=maybe\nvolume=loud\nnoise"), Settings::default());
         assert_eq!(Settings::parse("volume=250").volume, 100);
         assert_eq!(Settings::parse("volume=47").volume, 40);
@@ -329,7 +355,18 @@ mod tests {
         let hosted: Vec<&str> = shown_items(true).into_iter().map(|i| ITEMS[i]).collect();
         assert_eq!(
             hosted,
-            ["FPS LIMIT", "SOUND FX", "MUSIC", "SCREEN SHAKE", "SHOW FPS", "FRIENDLY FIRE", "VIBRATION", "EASY MODE", "P2 MENUS"]
+            [
+                "LANGUAGE",
+                "FPS LIMIT",
+                "SOUND FX",
+                "MUSIC",
+                "SCREEN SHAKE",
+                "SHOW FPS",
+                "FRIENDLY FIRE",
+                "VIBRATION",
+                "EASY MODE",
+                "P2 MENUS"
+            ]
         );
     }
 
@@ -360,5 +397,17 @@ mod tests {
             s.adjust(item, true);
             assert_ne!(s.value(item), before, "item {item}");
         }
+    }
+
+    #[test]
+    fn language_cycles_through_auto_and_every_language() {
+        let mut s = Settings::default();
+        s.adjust(LANGUAGE, false);
+        assert_eq!(s.lang, Some(Lang::Ko), "back from AUTO wraps to the last");
+        s.adjust(LANGUAGE, true);
+        assert_eq!(s.lang, None);
+        s.adjust(LANGUAGE, true);
+        assert_eq!(s.lang, Some(Lang::En));
+        assert_eq!(s.value(LANGUAGE), "ENGLISH");
     }
 }

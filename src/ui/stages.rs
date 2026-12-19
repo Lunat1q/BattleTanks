@@ -56,7 +56,7 @@ fn spawn(
 ) {
     sel.0 = progress.open(Mode::Classic, settings.easy_mode).min(count());
     commands.spawn((screen_root(), DespawnOnExit(Screen::StageSelect))).with_children(|root| {
-        root.spawn(heads.node("CLASSIC", Block::Brick, 6.5));
+        root.spawn(heads.node(t("CLASSIC"), Block::Brick, 6.5));
         root.spawn(Node {
             display: Display::Grid,
             grid_template_columns: RepeatedGridTrack::auto(COLS as u16),
@@ -98,7 +98,7 @@ fn spawn(
             }
         });
         root.spawn((text("", 4.0, INK), Info));
-        root.spawn(text("move to choose   A start   B back   -   clear a stage to open the next", 2.4, DIM));
+        root.spawn(text(t("move to choose   A start   B back   -   clear a stage to open the next"), 2.4, DIM));
     });
 }
 
@@ -176,9 +176,9 @@ fn refresh(
     for (lock, mut vis) in &mut locks {
         *vis = if lock.0 > open { Visibility::Inherited } else { Visibility::Hidden };
     }
-    if let Ok(mut t) = info.single_mut() {
-        let status = if sel.0 < open { "   CLEARED" } else { "" };
-        set_text(&mut t, format!("STAGE {}{status}", sel.0));
+    if let Ok(mut txt) = info.single_mut() {
+        let status = if sel.0 < open { format!("   {}", t("CLEARED")) } else { String::new() };
+        set_text(&mut txt, format!("{}{status}", tf("STAGE {}", &[&sel.0])));
     }
 }
 

@@ -91,8 +91,8 @@ pub fn plugin(app: &mut App) {
 fn spawn(mut commands: Commands, mut heads: Headings) {
     let root = Node { row_gap: vh(1.0), ..screen_root() };
     commands.spawn((root, DespawnOnExit(Screen::HiScores))).with_children(|root| {
-        root.spawn(heads.node("HI SCORES", Block::Steel, 7.0));
-        root.spawn(text("world top 10", 2.6, DIM));
+        root.spawn(heads.node(t("HI SCORES"), Block::Steel, 7.0));
+        root.spawn(text(t("world top 10"), 2.6, DIM));
         root.spawn(Node { height: vh(1), ..default() });
         for i in 0..3 {
             root.spawn((text("", 3.8, INK), MenuLine(i)));
@@ -109,7 +109,7 @@ fn spawn(mut commands: Commands, mut heads: Headings) {
             }
         });
         root.spawn((text("", 2.6, DIM), Footer));
-        root.spawn(text("up/down pick   left/right change   B back", 2.4, DIM));
+        root.spawn(text(t("up/down pick   left/right change   B back"), 2.4, DIM));
     });
 }
 
@@ -188,22 +188,22 @@ fn refresh(
         _ => None,
     };
     let msg = match boards.0.get(&pick.board()) {
-        _ if platform.fetch_board.is_none() => "the world board is not available in this build".to_string(),
-        None | Some(Fetch::Waiting(_)) => format!("loading{}", ".".repeat(1 + (time.elapsed_secs() * 3.0) as usize % 3)),
-        Some(Fetch::Done(Err(_))) => "can't reach the world board - A to retry".to_string(),
-        Some(Fetch::Done(Ok(b))) if b.rows.is_empty() => "no runs yet - be the first!".to_string(),
+        _ if platform.fetch_board.is_none() => t("the world board is not available in this build").to_string(),
+        None | Some(Fetch::Waiting(_)) => format!("{}{}", t("loading"), ".".repeat(1 + (time.elapsed_secs() * 3.0) as usize % 3)),
+        Some(Fetch::Done(Err(_))) => t("can't reach the world board - A to retry").to_string(),
+        Some(Fetch::Done(Ok(b))) if b.rows.is_empty() => t("no runs yet - be the first!").to_string(),
         Some(Fetch::Done(Ok(_))) => String::new(),
     };
-    for (mut t, mut color, menu, row) in &mut lines {
+    for (mut txt, mut color, menu, row) in &mut lines {
         if let Some(MenuLine(i)) = menu {
             let label = selector(&pick, *i);
             let on = pick.focus == *i;
-            set_text(&mut t, format!("{}{label}", if on { "> " } else { "  " }));
+            set_text(&mut txt, format!("{}{label}", if on { "> " } else { "  " }));
             color.0 = if on { GOLD } else { INK };
         }
         if let Some(RowLine(i)) = row {
             let r = board.and_then(|b| b.rows.get(*i));
-            set_text(&mut t, r.map_or(String::new(), |r| row_text(r, pick.city)));
+            set_text(&mut txt, r.map_or(String::new(), |r| row_text(r, pick.city)));
             color.0 = match r {
                 Some(r) if ours(r, &best) => GREEN,
                 Some(r) => [GOLD, SILVER, BRONZE].get(r.rank as usize - 1).copied().unwrap_or(INK),
@@ -211,25 +211,25 @@ fn refresh(
             };
         }
     }
-    let cols = if pick.city { ["TIME", "KILLS"] } else { ["SCORE", "STAGES"] };
-    for (mut t, is_head, is_status) in &mut notes {
+    let cols = if pick.city { [t("TIME"), t("KILLS")] } else { [t("SCORE"), t("STAGES")] };
+    for (mut txt, is_head, is_status) in &mut notes {
         let s = match (is_head, is_status) {
-            (true, _) if board.is_some_and(|b| !b.rows.is_empty()) => columns("#", "NAME", cols[0], cols[1]),
+            (true, _) if board.is_some_and(|b| !b.rows.is_empty()) => columns("#", t("NAME"), cols[0], cols[1]),
             (true, _) => String::new(),
             (_, true) => msg.clone(),
-            _ if pick.city => "fastest clear first".to_string(),
-            _ => format!("your best on this machine  {}", best.hi),
+            _ if pick.city => t("fastest clear first").to_string(),
+            _ => tf("your best on this machine  {}", &[&best.hi]),
         };
-        set_text(&mut t, s);
+        set_text(&mut txt, s);
     }
 }
 
 /// Selector row `i` as shown: name and `< value >`.
 pub fn selector(pick: &Pick, i: usize) -> String {
     match i {
-        0 => value("MODE", if pick.city { "CITY RUN" } else { "CLASSIC" }),
-        1 => value("PLAYERS", if pick.players == 1 { "1 PLAYER" } else { "2 PLAYERS" }),
-        2 if pick.city => value("DISTRICT", &format!("{}  {}", pick.district, crate::city_map::name(pick.district).to_uppercase())),
+        0 => value(t("MODE"), if pick.city { t("CITY RUN") } else { t("CLASSIC") }),
+        1 => value(t("PLAYERS"), if pick.players == 1 { t("1 PLAYER") } else { t("2 PLAYERS") }),
+        2 if pick.city => value(t("DISTRICT"), &format!("{}  {}", pick.district, crate::city_map::title(pick.district))),
         _ => String::new(),
     }
 }

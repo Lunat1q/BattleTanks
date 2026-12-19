@@ -45,9 +45,9 @@ pub fn earned(rec: &Record) -> u32 {
 fn spawn(mut commands: Commands, rec: Res<Record>, mut heads: Headings) {
     let root = Node { row_gap: vh(1.2), ..screen_root() };
     commands.spawn((root, DespawnOnExit(Screen::Achievements))).with_children(|root| {
-        root.spawn(heads.node("ACHIEVEMENTS", Block::Gold, 7.0));
+        root.spawn(heads.node(t("ACHIEVEMENTS"), Block::Gold, 7.0));
         root.spawn(text(
-            format!("{} of {} points earned   |   {} / {} unlocked", earned(&rec), total_pts(), rec.done.len(), LIST.len()),
+            tf("{} of {} points earned   |   {} / {} unlocked", &[&earned(&rec), &total_pts(), &rec.done.len(), &LIST.len()]),
             3.0,
             INK,
         ));
@@ -73,7 +73,7 @@ fn spawn(mut commands: Commands, rec: Res<Record>, mut heads: Headings) {
                 Thumb,
             ));
         });
-        root.spawn(text("left/right  category      up/down  scroll      B  back", 2.4, DIM));
+        root.spawn(text(t("left/right  category      up/down  scroll      B  back"), 2.4, DIM));
     });
 }
 
@@ -116,7 +116,7 @@ fn refresh(
     }
     for (t, mut s, mut color) in &mut labels {
         let got = entries(t.0).iter().filter(|&&i| rec.done.contains(LIST[i].key)).count();
-        set_text(&mut s, format!("{}  {}/{}", TABS[t.0].1, got, entries(t.0).len()));
+        set_text(&mut s, format!("{}  {}/{}", crate::lang::t(TABS[t.0].1), got, entries(t.0).len()));
         color.0 = if t.0 == browse.tab { GOLD } else { DIM };
     }
     if let Ok((mut node, mut vis)) = thumb.single_mut() {

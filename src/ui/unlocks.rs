@@ -90,7 +90,7 @@ fn spawn(mut commands: Commands, rec: Res<Record>, gfx: Res<Gfx>, mut reveal: Re
                     Twinkle(k as f32 * 1.7, 2.0 + (k % 4) as f32 * 0.7),
                 ));
             }
-            head.spawn((heads.node("NEW ACHIEVEMENTS", Block::Gold, 7.0), UiTransform::IDENTITY, Title));
+            head.spawn((heads.node(t("NEW ACHIEVEMENTS"), Block::Gold, 7.0), UiTransform::IDENTITY, Title));
             head.spawn((
                 Node { width: vh(0), height: vh(0.6), margin: UiRect::top(vh(0.6)), ..default() },
                 BackgroundColor(GOLD),
@@ -109,7 +109,7 @@ fn spawn(mut commands: Commands, rec: Res<Record>, gfx: Res<Gfx>, mut reveal: Re
                 badge_rows::spawn(list, i, vh(140));
             }
         });
-        let prompt = if more { "press A to continue      up/down  more" } else { "press A to continue" };
+        let prompt = if more { t("press A to continue      up/down  more") } else { t("press A to continue") };
         root.spawn((text(prompt, 3.0, DIM), Visibility::Hidden, Prompt));
     });
 }
@@ -205,7 +205,7 @@ fn animate(
     let landed: u32 = reveal.keys.iter().enumerate().filter(|&(k, _)| t >= arrives(k) + SLIDE).map(|(_, &i)| LIST[i].pts).sum();
     if let Ok(mut s) = total.single_mut() {
         let got = reveal.keys.iter().enumerate().filter(|&(k, _)| t >= arrives(k)).count();
-        set_text(&mut s, format!("+{landed} POINTS   |   {got} NEW   |   {} / {} UNLOCKED", rec.done.len(), LIST.len()));
+        set_text(&mut s, tf("+{} POINTS   |   {} NEW   |   {} / {} UNLOCKED", &[&landed, &got, &rec.done.len(), &LIST.len()]));
     }
     if let Ok(mut v) = prompt.single_mut() {
         let ready = t > arrives(n.saturating_sub(1)) + SLIDE + 0.4;

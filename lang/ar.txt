@@ -1,0 +1,1262 @@
+# Arabic (ar). Blocks of two lines: the English key, then its translation; \n = line break.
+# Draft by Claude: needs a native speaker's review before it ships (plan M31).
+
+Basic Training
+التدريب الأساسي
+
+Graduate from General Boomsworth's BOOT CAMP.
+تخرّج من التدريب الأساسي للجنرال بومزوورث.
+
+Teacher's Pet
+تلميذ المعلم المفضّل
+
+Finish BOOT CAMP flawlessly: no tank lost, no friendly fire, HQ standing.
+تدريب أساسي بلا أخطاء: لا دبابة مفقودة، لا نيران صديقة، والمقر صامد.
+
+First Blood
+أول دم
+
+Destroy your first enemy tank.
+دمّر أول دبابة معادية.
+
+Rookie
+مستجد
+
+Clear stage 1.
+اجتز المرحلة 1.
+
+Veteran
+محارب قديم
+
+Clear stage 10.
+اجتز المرحلة 10.
+
+Commander
+قائد
+
+Clear stage 20.
+اجتز المرحلة 20.
+
+Last Stand
+الصمود الأخير
+
+Clear stage 30.
+اجتز المرحلة 30.
+
+Second Lap
+الجولة الثانية
+
+Clear stage 31: the maps start over, the enemies don't.
+اجتز المرحلة 31: الخرائط تبدأ من جديد، والأعداء لا.
+
+Flawless
+بلا أخطاء
+
+Clear a classic stage without losing a tank.
+اجتز مرحلة كلاسيكية دون أن تخسر دبابة.
+
+Iron Wall
+الجدار الحديدي
+
+Clear 5 classic stages in a row without losing a tank, in one run.
+اجتز 5 مراحل كلاسيكية متتالية دون خسارة دبابة في لعبة واحدة.
+
+Lone Wolf
+الذئب الوحيد
+
+Clear stage 20 in a one-player run.
+اجتز المرحلة 20 في لعبة فردية.
+
+Brothers in Arms
+رفاق السلاح
+
+Clear a classic stage with two players.
+اجتز مرحلة كلاسيكية مع لاعبَين.
+
+City Duo
+ثنائي المدينة
+
+Clear a City Run district with two players.
+اجتز حيًّا من غارة المدينة مع لاعبَين.
+
+LAN Party
+حفلة الشبكة
+
+Clear a stage or district in LAN co-op.
+اجتز مرحلة أو حيًّا في اللعب التعاوني عبر الشبكة المحلية.
+
+Lifeline
+طوق النجاة
+
+Borrow a spare tank from your partner.
+استعر دبابة احتياطية من شريكك.
+
+Off the Beaten Track
+بعيدًا عن الطريق
+
+Flattened the farms, the hedges and one very confused scarecrow.
+سُوّيت المزارع والسياج وفزّاعة محتارة جدًّا بالأرض.
+
+Everything Must Go
+كل شيء للبيع
+
+Clearance sale: the stalls, the arcades and the stallholders' tanks.
+تصفية شاملة: الأكشاك والأروقة ودبابات التجار.
+
+Lock, Stock and Barrel
+أقفال وفوهات
+
+Took the locks, the bridges and the boss's last barrel.
+استوليت على الأهوسة والجسور وآخر فوهة للزعيم.
+
+Urban Renewal
+تجديد حضري
+
+The church has a new skylight. You're welcome.
+للكنيسة الآن نافذة سقف جديدة. على الرحب والسعة.
+
+Strike While the Iron's Hot
+اطرق الحديد
+
+Cooled the ironworks down. Permanently.
+مصنع الحديد برد. إلى الأبد.
+
+Cool Under Fire
+أعصاب باردة
+
+Kept your head on the ice. Most of the other tanks didn't.
+حافظت على هدوئك فوق الجليد. معظم الدبابات الأخرى لم تفعل.
+
+Dock Holiday
+عطلة في الميناء
+
+Every container opened, every crane bent. Shipping is delayed.
+كل حاوية فُتحت، وكل رافعة انحنت. الشحنات متأخرة.
+
+Off the Rails
+خارج القضبان
+
+The 5:15 to the Citadel is cancelled due to tanks on the line.
+قطار 5:15 إلى القلعة أُلغي: دبابات على السكة.
+
+Gatecrasher
+متطفّل
+
+Didn't knock.
+لم يطرق الباب.
+
+Siege the Day
+يوم الحصار
+
+The Citadel has fallen. Somebody tell the boss, he's still on fire.
+سقطت القلعة. فليخبر أحدكم الزعيم، فهو ما زال يحترق.
+
+Untouchable
+لا يُمسّ
+
+Clear a district without losing a tank.
+اجتز حيًّا دون أن تخسر دبابة.
+
+Ghost
+شبح
+
+Clear The Citadel without losing a tank.
+اجتز القلعة دون أن تخسر دبابة.
+
+Digger
+حفّار
+
+Open a secret stash.
+افتح مخبأً سريًّا.
+
+Treasure Hunter
+صائد الكنوز
+
+Open all 3 secret stashes in one district.
+افتح المخابئ السرية الثلاثة في حي واحد.
+
+Boss Slayer
+قاتل الزعماء
+
+Destroy 10 district bosses.
+دمّر 10 من زعماء الأحياء.
+
+Wallbreaker
+محطّم الأسوار
+
+Destroy 100 bastion turrets.
+دمّر 100 برج حصن.
+
+Tank Buster
+محطّم الدبابات
+
+Destroy 100 enemy tanks.
+دمّر 100 دبابة معادية.
+
+Scrap Dealer
+تاجر الخردة
+
+Destroy 1,000 enemy tanks.
+دمّر 1,000 دبابة معادية.
+
+Tank Graveyard
+مقبرة الدبابات
+
+Destroy 5,000 enemy tanks.
+دمّر 5,000 دبابة معادية.
+
+Can Opener
+فتّاحة العلب
+
+Destroy 100 HEAVY tanks.
+دمّر 100 دبابة ثقيلة.
+
+Hot Streak
+سلسلة ساخنة
+
+Destroy 10 enemies in a row without losing a tank.
+دمّر 10 أعداء متتالين دون أن تخسر دبابة.
+
+Rampage
+هيجان
+
+Destroy 25 enemies in a row without losing a tank.
+دمّر 25 عدوًّا متتاليًا دون أن تخسر دبابة.
+
+Unstoppable
+لا يمكن إيقافه
+
+Destroy 50 enemies in a row without losing a tank.
+دمّر 50 عدوًّا متتاليًا دون أن تخسر دبابة.
+
+Twenty Grand
+عشرون ألفًا
+
+Score 20,000 points in one classic run.
+اجمع 20,000 نقطة في لعبة كلاسيكية واحدة.
+
+Fifty Grand
+خمسون ألفًا
+
+Score 50,000 points in one classic run.
+اجمع 50,000 نقطة في لعبة كلاسيكية واحدة.
+
+Six Figures
+ستة أرقام
+
+Score 100,000 points in one classic run.
+اجمع 100,000 نقطة في لعبة كلاسيكية واحدة.
+
+Clean Sweep
+اكتساح
+
+Destroy 4 or more enemies with one grenade.
+دمّر 4 أعداء أو أكثر بقنبلة واحدة.
+
+Fully Loaded
+مدجّج بالسلاح
+
+Reach star level 3.
+اصل إلى مستوى النجوم 3.
+
+With Friends Like These
+مع أصدقاء كهؤلاء
+
+Stun your partner with friendly fire and watch an enemy finish the job.
+اشلّ شريكك بنيران صديقة وشاهد عدوًّا يُجهز عليه.
+
+Star Thief
+لص النجوم
+
+Take every star in a City Run district while your partner gets none.
+خذ كل نجوم حي في غارة المدينة دون أن ينال شريكك أيًّا منها.
+
+Own Goal
+هدف في مرماك
+
+Shoot your own base.
+أطلق النار على قاعدتك.
+
+Borrowed Time
+وقت مستعار
+
+Take your partner's last spare tank and lose it within 10 seconds.
+خذ آخر دبابة احتياطية لشريكك واخسرها خلال 10 ثوانٍ.
+
+Loan Shark
+مرابٍ
+
+Borrow 5 tanks from your partner in one run.
+استعر 5 دبابات من شريكك في لعبة واحدة.
+
+Conscientious Objector
+مستنكف ضميري
+
+Clear a classic stage in two-player without a single kill. Your partner did all 20.
+اجتز مرحلة كلاسيكية لاعبَين دون إصابة واحدة. شريكك دمّر الـ20 كلها.
+
+Backseat Driver
+السائق من المقعد الخلفي
+
+Be out of tanks when your partner clears the stage alone.
+كن بلا دبابات حين يجتاز شريكك المرحلة وحده.
+
+Overkill
+مبالغة
+
+Use a grenade on an empty field.
+استخدم قنبلة في ساحة خالية.
+
+Six Pack
+علبة السّت
+
+Destroy 6 enemies with one grenade.
+دمّر 6 أعداء بقنبلة واحدة.
+
+Mutual Destruction
+دمار متبادل
+
+You and an enemy destroy each other in the same moment.
+أنت وعدو تدمّران بعضكما في اللحظة نفسها.
+
+Hanging by a Thread
+معلّق بخيط
+
+Clear a classic stage with every brick of the base ring shot away.
+اجتز مرحلة كلاسيكية بعد أن طار كل طوب سور القاعدة.
+
+Friendly Fire Enthusiast
+عاشق النيران الصديقة
+
+Stun your partner 10 times in one stage.
+اشلّ شريكك 10 مرات في مرحلة واحدة.
+
+Bathroom Break
+استراحة الحمّام
+
+Pause 10 times in one stage.
+أوقف اللعبة مؤقتًا 10 مرات في مرحلة واحدة.
+
+Bullet Ballet
+باليه القذائف
+
+Cancel 100 enemy shells with your own.
+ألغِ 100 قذيفة معادية بقذائفك.
+
+Look Both Ways
+انظر في الاتجاهين
+
+Crossed a two-lane road the way Mum taught you, then honked. On the very first screen.
+عبرت طريقًا بمسارين كما علّمتك أمك، ثم أطلقت البوق. في الشاشة الأولى.
+
+CLASSIC
+كلاسيكي
+
+DUO
+ثنائي
+
+CITY
+المدينة
+
+CITY+
+المدينة+
+
+COMBAT
+قتال
+
+FUN
+مرح
+
+OUTSKIRTS
+الضواحي
+
+MARKET ROW
+شارع السوق
+
+CANAL WARD
+حي القنوات
+
+OLD TOWN
+البلدة القديمة
+
+IRONWORKS
+مصنع الحديد
+
+FROST PARK
+حديقة الصقيع
+
+HARBOUR
+الميناء
+
+RAIL YARDS
+ساحة القطارات
+
+CITADEL GATE
+بوابة القلعة
+
+THE CITADEL
+القلعة
+
+FIRE
+إطلاق
+
+PAUSE
+إيقاف مؤقت
+
+UP
+أعلى
+
+DOWN
+أسفل
+
+LEFT
+يسار
+
+RIGHT
+يمين
+
+CONTROLLER
+يد التحكم
+
+KEYS 1
+مفاتيح 1
+
+KEYS 2
+مفاتيح 2
+
+ATTENTION, RECRUIT! I AM GENERAL BOOMSWORTH, AND AS OF TODAY YOU ARE MY PROBLEM.
+انتباه أيها المجنّد! أنا الجنرال بومزوورث، ومن اليوم أنت مشكلتي.
+
+PRESS A
+اضغط A
+
+HQ IS AT THE END OF THIS ROAD. I'LL DRILL YOU ALL THE WAY THERE. TRY TO KEEP UP.
+المقر في نهاية هذا الطريق. سأدرّبك طوال الطريق إليه. حاول أن تواكب.
+
+LET'S SEE YOU DRIVE. STICK OR D-PAD. ROLL ONTO THAT GLOWING SQUARE. TODAY, PREFERABLY!
+لنرَ كيف تقود. العصا أو الأسهم. قف على ذلك المربع المضيء. اليوم، إن أمكن!
+
+DRIVE TO THE TARGET
+اذهب إلى الهدف
+
+BRICK WALL. PRESS A TO FIRE. SHELLS EAT BRICK FOR BREAKFAST. BLAST THROUGH!
+جدار طوب. اضغط A لتطلق. القذائف تأكل الطوب على الفطور. اخترقه!
+
+SHOOT THROUGH THE BRICK
+أطلق عبر الطوب
+
+STEEL! YOUR SHELLS JUST BOUNCE OFF. NEVER ARGUE WITH STEEL. DRIVE AROUND IT.
+فولاذ! قذائفك ترتد عنه. لا تجادل الفولاذ أبدًا. التفّ حوله.
+
+GO ROUND THE STEEL
+التفّ حول الفولاذ
+
+WATER. TANKS DO NOT SWIM, RECRUIT. SHELLS FLY OVER IT, YOU DON'T. FIND THE GAP.
+ماء. الدبابات لا تسبح أيها المجنّد. القذائف تطير فوقه، وأنت لا. جد الفجوة.
+
+CROSS AT THE GAP
+اعبر من الفجوة
+
+TREES HIDE YOUR TANK. GET IN THERE. I CAN'T SEE YOU. FINALLY, SOME PEACE.
+الأشجار تخفي دبابتك. ادخل هناك. لا أراك. أخيرًا بعض الهدوء.
+
+HIDE IN THE TREES
+اختبئ بين الأشجار
+
+ICE! LET GO OF THE STICK AND YOU KEEP SLIDING. STOP ON THE SQUARE. NO CRYING ON MY ICE.
+جليد! اترك العصا وستظل تنزلق. توقف على المربع. ممنوع البكاء على جليدي.
+
+STOP ON THE ICE
+توقف على الجليد
+
+HELMET: A FORCE FIELD FOR TEN SECONDS. GRAB IT. YOU'LL WANT IT IN A MOMENT.
+الخوذة: حقل قوة لعشر ثوانٍ. خذها. ستحتاجها بعد لحظة.
+
+PICK UP THE HELMET
+خذ الخوذة
+
+GUNS! WHILE YOUR HELMET GLOWS, THEIR SHELLS CAN'T TOUCH YOU. RUN THAT CORRIDOR!
+مدافع! ما دامت خوذتك تتوهج، فلن تمسّك قذائفها. اركض في ذلك الممر!
+
+RUN PAST THE GUNS
+اعبر أمام المدافع
+
+STARS! EACH ONE MAKES YOUR GUN NASTIER. AT THREE STARS IT BREAKS STEEL.
+نجوم! كل واحدة تجعل مدفعك أشرس. بثلاث نجوم يحطّم الفولاذ.
+
+PICK UP THREE STARS
+خذ ثلاث نجوم
+
+REMEMBER STEEL? NOW YOU GET TO ARGUE. BLAST YOUR WAY INTO THAT VAULT!
+أتذكر الفولاذ؟ الآن يحق لك أن تجادل. اقتحم تلك الخزنة بالنار!
+
+BREAK INTO THE STEEL
+حطّم الفولاذ
+
+A FOURTH STAR. NOW YOUR TANK FLOATS. YES, FLOATS. DON'T ASK ME HOW.
+نجمة رابعة. الآن تطفو دبابتك. نعم، تطفو. لا تسألني كيف.
+
+PICK UP THE FOURTH STAR
+خذ النجمة الرابعة
+
+SWIM TO THAT ISLAND. FOUR STARS ALSO TAKE ONE HIT FOR YOU. ONE! THEN THEY'RE GONE.
+اسبح إلى تلك الجزيرة. النجوم الأربع تتلقى عنك ضربة أيضًا. واحدة! ثم تختفي.
+
+SWIM TO THE ISLAND
+اسبح إلى الجزيرة
+
+PLAYTIME'S OVER, STARS OFF. A LIGHT TANK: SLOW, DIM, EASY. LIKE YOU. DESTROY IT!
+انتهى اللعب، النجوم مسحوبة. دبابة خفيفة: بطيئة، غبية، سهلة. مثلك. دمّرها!
+
+DESTROY THE LIGHT TANK
+دمّر الدبابة الخفيفة
+
+A SCOUT. FAST AS GOSSIP. AIM WHERE IT'S GOING, NOT WHERE IT WAS!
+دبابة استطلاع. سريعة كالنميمة. صوّب إلى حيث تذهب، لا حيث كانت!
+
+DESTROY THE SCOUT
+دمّر دبابة الاستطلاع
+
+A GUNNER. ITS SHELLS ARE QUICK. SHOOT FIRST. SHOOT SECOND TOO.
+دبابة مدفعية. قذائفها سريعة. أطلق أولًا. وثانيًا أيضًا.
+
+DESTROY THE GUNNER
+دمّر دبابة المدفعية
+
+A HEAVY. TAKES THREE HITS AND GOES PALE AS IT HURTS. KEEP POUNDING!
+دبابة ثقيلة. تتحمل ثلاث إصابات وتشحب حين تتألم. واصل الضرب!
+
+DESTROY THE HEAVY
+دمّر الدبابة الثقيلة
+
+THREE OF THEM! ONCE THEY'RE ALL OUT, GRAB THE GRENADE. EVERY ENEMY GOES POP.
+ثلاث منها! حين تخرج كلها، خذ القنبلة. كل عدو يفرقع.
+
+GRAB THE GRENADE
+خذ القنبلة
+
+CLOCK: GRAB IT AND THEY ALL FREEZE. THEN YOU DO THE OBVIOUS.
+الساعة: خذها فيتجمّدون جميعًا. ثم افعل البديهي.
+
+FREEZE THEM, FINISH THEM
+جمّدهم وأجهز عليهم
+
+THAT GOLD STAR IS HQ. IF IT GOES BOOM, WE GO HOME IN A BOX. A SHOVEL WALLS IT IN STEEL.
+تلك النجمة الذهبية هي المقر. إن انفجرت، نعود إلى الوطن في صندوق. المجرفة تسوّره بالفولاذ.
+
+PICK UP THE SHOVEL
+خذ المجرفة
+
+AN EXTRA TANK. DON'T GET ATTACHED. YOU'LL LOSE IT. THEY ALL DO.
+دبابة إضافية. لا تتعلق بها. ستخسرها. الجميع يخسرونها.
+
+PICK UP THE TANK
+خذ الدبابة
+
+FINAL EXAM! SIX TANKS ARE COMING FOR HQ. FLASHING ONES DROP GOODIES. DEFEND!
+الاختبار النهائي! ست دبابات قادمة إلى المقر. الوامضة منها تُسقط هدايا. دافع!
+
+DEFEND HQ: 6 TANKS
+دافع عن المقر: 6 دبابات
+
+MY TANK! THAT'S COMING OUT OF YOUR PAY!
+دبابتي! سأخصمها من راتبك!
+
+WHAT WAS THAT?! DID YOU CLOSE YOUR EYES?!
+ما كان ذلك؟! هل أغمضت عينيك؟!
+
+ANOTHER ONE?! DO YOU KNOW WHAT THOSE COST?!
+واحدة أخرى؟! أتعرف كم تكلّف؟!
+
+SHELLS ARE FOR DODGING, RECRUIT! DODGING!
+القذائف تُراوَغ أيها المجنّد! تُراوَغ!
+
+I'VE SEEN BETTER DRIVING FROM A SHOPPING CART!
+رأيت عربات تسوّق تُقاد أفضل من هذا!
+
+MY GRANDMOTHER DODGES BETTER, AND SHE'S A STATUE!
+جدّتي تراوغ أفضل منك، وهي تمثال!
+
+STOP SHOOTING EACH OTHER! SAVE IT FOR THE ENEMY!
+كفّوا عن إطلاق النار على بعضكم! وفّروه للعدو!
+
+YOU SHOT HQ?! OUR OWN HQ?! FROM THE TOP!
+أطلقت على المقر؟! مقرّنا نحن؟! من البداية!
+
+THEY BLEW UP HQ! UNBELIEVABLE! FROM THE TOP!
+فجّروا المقر! لا يُصدَّق! من البداية!
+
+I'M NOT GETTING ANY YOUNGER, RECRUIT!
+أنا لا أصغر سنًّا أيها المجنّد!
+
+ANY DAY NOW! THE WAR WON'T WAIT!
+هيا بسرعة! الحرب لا تنتظر!
+
+ADEQUATE.
+مقبول.
+
+FINE. NEXT!
+حسنًا. التالي!
+
+HMPF. LUCKY.
+همف. حظ.
+
+DON'T LET IT GO TO YOUR HEAD.
+لا تدع ذلك يصيبك بالغرور.
+
+THAT'LL DO.
+يكفي.
+
+ACCEPTABLE. BARELY.
+مقبول. بالكاد.
+
+FLAWLESS. I'M NOT CRYING, IT'S THE SMOKE. YOU'RE A TANKER NOW. DISMISSED!
+بلا أخطاء. لا أبكي، إنه الدخان. أنت الآن جندي دبابات. انصراف!
+
+NOT BAD, RECRUIT. NOT GOOD, BUT NOT BAD. YOU PASS. DISMISSED!
+لا بأس أيها المجنّد. لست جيدًا، لكن لا بأس. نجحت. انصراف!
+
+YOU PASS. BARELY. I'LL BE IN MY OFFICE, BREATHING INTO A PAPER BAG. DISMISSED!
+نجحت. بالكاد. سأكون في مكتبي أتنفّس في كيس ورقي. انصراف!
+
+YOU PASS, BUT ONLY BECAUSE I CAN'T TAKE ANY MORE. GET OUT OF MY SIGHT!
+نجحت، لكن فقط لأنني لم أعد أحتمل. اغرب عن وجهي!
+
+lost sync
+فُقدت المزامنة
+
+lost the connection
+انقطع الاتصال
+
+the partner left
+غادر الشريك
+
+waiting for {}...
+بانتظار {}...
+
+can't look for games here: {}
+لا يمكن البحث عن ألعاب هنا: {}
+
+can't host: {}
+لا يمكن الاستضافة: {}
+
+{} runs v{}, this is v{}
+{} يشغّل v{}، وهذا v{}
+
+the host hung up
+أغلق المضيف الاتصال
+
+can't reach {}: {}
+لا يمكن الوصول إلى {}: {}
+
+join failed: {}
+فشل الانضمام: {}
+
+that host speaks another protocol
+هذا المضيف يتحدث بروتوكولًا آخر
+
+LIGHT
+خفيفة
+
+SCOUT
+استطلاع
+
+GUNNER
+مدفعية
+
+HEAVY
+ثقيلة
+
+FPS LIMIT
+حد الإطارات
+
+VSYNC
+المزامنة الرأسية
+
+FULLSCREEN
+ملء الشاشة
+
+SOUND FX
+المؤثرات الصوتية
+
+MUSIC
+الموسيقى
+
+SCREEN SHAKE
+اهتزاز الشاشة
+
+SHOW FPS
+عرض الإطارات
+
+FRIENDLY FIRE
+النيران الصديقة
+
+VIBRATION
+الاهتزاز
+
+EASY MODE
+الوضع السهل
+
+P2 MENUS
+قوائم اللاعب 2
+
+LANGUAGE
+اللغة
+
+ON
+تشغيل
+
+OFF
+إيقاف
+
+OFF - 2P NOT RANKED
+إيقاف - لاعبان خارج الترتيب
+
+ON - NOT RANKED
+تشغيل - خارج الترتيب
+
+OFF - 1P ONLY
+إيقاف - اللاعب 1 فقط
+
+AUTO ({})
+تلقائي ({})
+
+ACHIEVEMENTS
+الإنجازات
+
+{} of {} points earned   |   {} / {} unlocked
+{} من {} نقطة   |   {} / {} مفتوحة
+
+left/right  category      up/down  scroll      B  back
+يسار/يمين  الفئة      أعلى/أسفل  تمرير      B  رجوع
+
+Hidden achievement - keep playing to find it.
+إنجاز مخفي - واصل اللعب لتكتشفه.
+
+DISTRICT {}   TIME {}
+الحي {}   الوقت {}
+
+SCORE {}
+النقاط {}
+
+WORLD BOARD
+الترتيب العالمي
+
+enter your name
+أدخل اسمك
+
+up/down letter   left/right move   A send   B skip
+أعلى/أسفل حرف   يسار/يمين تحريك   A إرسال   B تخطٍّ
+
+sending score...
+جارٍ إرسال النتيجة...
+
+press A
+اضغط A
+
+offline - score not sent
+غير متصل - لم تُرسل النتيجة
+
+WORLD RANK #{} OF {}
+المركز العالمي {} من {}
+
+OUTSIDE THE TOP 1000 ({} RUNS)
+خارج أفضل 1000 ({} لعبة)
+
+{}P BOARD
+ترتيب {}P
+
+DISTRICT {} {}P FASTEST
+الحي {} {}P الأسرع
+
+CHANGELOG
+سجل التغييرات
+
+OST
+الموسيقى التصويرية
+
+SOUND TEST
+اختبار الصوت
+
+BOSSES
+الزعماء
+
+BUNKER
+المخبأ
+
+ACHIEVEMENT UNLOCKED: LOOK BOTH WAYS
+إنجاز مفتوح: انظر في الاتجاهين
+
+you found the secret bunker
+وجدت المخبأ السري
+
+PLAYING
+قيد التشغيل
+
+PAUSED
+متوقف
+
+up/down  scroll      left/right  tab      B  back
+أعلى/أسفل  تمرير      يسار/يمين  تبويب      B  رجوع
+
+MUSIC is off in SETTINGS - turn it up to listen
+الموسيقى مطفأة في الإعدادات - ارفعها لتستمع
+
+A  play / pause      up/down  pick      left/right  tab      B  back
+A  تشغيل / إيقاف      أعلى/أسفل  اختيار      يسار/يمين  تبويب      B  رجوع
+
+A  play      up/down  pick      left/right  tab      B  back
+A  تشغيل      أعلى/أسفل  اختيار      يسار/يمين  تبويب      B  رجوع
+
+press A to join, then A to fight      B  back
+اضغط A للانضمام، ثم A للقتال      B  رجوع
+
+A  fight      2nd player: A to join      B  back
+A  قتال      اللاعب الثاني: A للانضمام      B  رجوع
+
+A  fight (2 players)      up/down  pick      B  back
+A  قتال (لاعبان)      أعلى/أسفل  اختيار      B  رجوع
+
+CITY RUN
+غارة المدينة
+
+left/right choose   A start   B back   -   power-ups reset every district
+يسار/يمين اختيار   A ابدأ   B رجوع   -   التعزيزات تُصفَّر في كل حي
+
+BEST {}
+الأفضل {}
+
+CLEARED
+مُجتاز
+
+DISTRICT {}
+الحي {}
+
+CONTROLS
+التحكم
+
+{} is {} {}'s only button
+{} هو الزر الوحيد لـ {} {}
+
+{} is {} {}'s only key
+{} هو المفتاح الوحيد لـ {} {}
+
+{} is the most - change or remove one
+الحد الأقصى {} - غيّر واحدًا أو احذفه
+
+{} needs at least one button
+{} يحتاج زرًّا واحدًا على الأقل
+
+{} needs at least one key
+{} يحتاج مفتاحًا واحدًا على الأقل
+
+STICK DEAD ZONE
+المنطقة الميتة للعصا
+
+RESET {}
+إعادة ضبط {}
+
+BACK
+رجوع
+
+move: D-pad / left stick      menus: A confirm, B back
+الحركة: الأسهم / العصا اليسرى      القوائم: A تأكيد، B رجوع
+
+menus: FIRE confirms, Backspace goes back
+القوائم: الإطلاق يؤكد، Backspace يرجع
+
+press a button for {} {} ... {}      Backspace cancels
+اضغط زرًّا لـ {} {} ... {}      Backspace يلغي
+
+press a key for {} {} ... {}      Backspace or B cancels
+اضغط مفتاحًا لـ {} {} ... {}      Backspace أو B يلغي
+
+left / right  pick a tab      {} back
+يسار / يمين  اختر تبويبًا      {} رجوع
+
+left / right  change - raise it if the tank turns by itself      {} back
+يسار / يمين  تغيير - ارفعها إن كانت الدبابة تدور وحدها      {} رجوع
+
+{} change      {} remove      {} back
+{} تغيير      {} حذف      {} رجوع
+
+{} add a button      {} back
+{} إضافة زر      {} رجوع
+
+{} add a key      {} back
+{} إضافة مفتاح      {} رجوع
+
+{} pick      {} back
+{} اختيار      {} رجوع
+
+AUTO MIX
+مزيج تلقائي
+
+{}  {} PT   {}
+{}  {} ن   {}
+
+DRAFT
+تجنيد الجيش
+
+{} points each - NPCs join the fight one by one
+{} نقطة لكل لاعب - تنضم الشخصيات غير اللاعبة واحدة تلو الأخرى
+
+PLAYER {}
+اللاعب {}
+
+each on their own pad:   up/down choose   left/right count   A ready   B back
+كلٌّ على يد تحكمه:   أعلى/أسفل اختيار   يسار/يمين العدد   A جاهز   B رجوع
+
+READY   B change
+جاهز   B تغيير
+
+{} POINTS LEFT   A ready
+متبقٍّ {} نقطة   A جاهز
+
+GENERAL BOOMSWORTH
+الجنرال بومزوورث
+
+BOOT CAMP
+التدريب الأساسي
+
+OBJECTIVE
+المهمة
+
+GENERAL'S TEMPER
+مزاج الجنرال
+
+DRILL {} / {}
+التمرين {} / {}
+
+DRIVE ON
+تقدّم
+
+A: CONTINUE
+A: متابعة
+
+HI SCORES
+أعلى النتائج
+
+world top 10
+أفضل 10 في العالم
+
+up/down pick   left/right change   B back
+أعلى/أسفل اختيار   يسار/يمين تغيير   B رجوع
+
+the world board is not available in this build
+الترتيب العالمي غير متاح في هذا الإصدار
+
+loading
+جارٍ التحميل
+
+can't reach the world board - A to retry
+تعذّر الوصول إلى الترتيب العالمي - A لإعادة المحاولة
+
+no runs yet - be the first!
+لا توجد نتائج بعد - كن الأول!
+
+TIME
+الوقت
+
+KILLS
+الإصابات
+
+SCORE
+النقاط
+
+STAGES
+المراحل
+
+NAME
+الاسم
+
+fastest clear first
+الأسرع أولًا
+
+your best on this machine  {}
+أفضل نتيجة لك على هذا الجهاز  {}
+
+MODE
+النمط
+
+PLAYERS
+اللاعبون
+
+1 PLAYER
+لاعب واحد
+
+2 PLAYERS
+لاعبان
+
+DISTRICT
+الحي
+
+OUT
+خارج اللعب
+
+BORROW IN {}
+استعارة بعد {}
+
+A: BORROW A TANK
+A: استعر دبابة
+
+LOST {}
+الخسائر {}
+
+BACK IN {}
+العودة بعد {}
+
+POWER {}
+القوة {}
+
+HI {}
+الأعلى {}
+
+LAN CO-OP
+اللعب التعاوني المحلي
+
+two players, one game, same Wi-Fi
+لاعبان، لعبة واحدة، نفس شبكة Wi-Fi
+
+one player picks HOST GAME, the other joins it  |  A pick  B back
+أحدهما يختار استضافة لعبة، والآخر ينضم  |  A اختيار  B رجوع
+
+CANCEL
+إلغاء
+
+JOIN  {}
+انضمام  {}
+
+HOST GAME
+استضافة لعبة
+
+HOSTING AS {}
+المضيف: {}
+
+waiting for player 2...
+بانتظار اللاعب 2...
+
+CONNECTING...
+جارٍ الاتصال...
+
+(no games found yet)
+(لم يُعثر على ألعاب بعد)
+
+VERSUS
+مواجهة
+
+the general's drill
+تدريب الجنرال
+
+30 stages - defend your base
+30 مرحلة - دافع عن قاعدتك
+
+10 districts - beat the boss
+10 أحياء - اهزم الزعيم
+
+1 on 1 - destroy the other base
+واحد ضد واحد - دمّر القاعدة الأخرى
+
+PLAY
+العب
+
+left/right choose   down rerun boot camp   A play   B back
+يسار/يمين اختيار   أسفل إعادة التدريب   A العب   B رجوع
+
+left/right choose   A play   B back
+يسار/يمين اختيار   A العب   B رجوع
+
+NEW RECRUITS START HERE
+المجنّدون الجدد يبدؤون هنا
+
+AFTER BOOT CAMP
+بعد التدريب الأساسي
+
+NEEDS 2 PLAYERS
+يتطلب لاعبَين
+
+{} MAPS
+{} خريطة
+
+RERUN BOOT CAMP
+إعادة التدريب الأساسي
+
+ALL CLEARED
+اجتزت كل شيء
+
+UP TO DISTRICT {}
+حتى الحي {}
+
+UP TO STAGE {}
+حتى المرحلة {}
+
+RESUME
+استئناف
+
+QUIT TO TITLE
+العودة إلى البداية
+
+EXIT GAME
+الخروج من اللعبة
+
+ROUND {}
+الجولة {}
+
+DISMISSED
+انصراف
+
+STAGE {}
+المرحلة {}
+
+DISTRICT CLEAR
+اجتزت الحي
+
+STAGE CLEAR
+اجتزت المرحلة
+
+GAME OVER
+انتهت اللعبة
+
+LEAVE LAN
+مغادرة الشبكة
+
+{}P controller disconnected - press A on a controller
+انفصلت يد التحكم {}P - اضغط A على يد تحكم
+
+DISTRICT {} CLEAR
+اجتزت الحي {}
+
+STAGE {} CLEAR
+اجتزت المرحلة {}
+
+press A to continue
+اضغط A للمتابعة
+
+reached district {}
+وصلت إلى الحي {}
+
+reached stage {}
+وصلت إلى المرحلة {}
+
+HI SCORE  {}
+أعلى نتيجة  {}
+
+EASY MODE\n\nLosing a tank costs only one star, not all.\nTwo more spare tanks, a longer shield\nafter a respawn.\n\nStages and districts opened in easy mode\nopen only for easy mode. Easy runs don't go\nto the world board and earn no achievements.\nYour hi score still counts.\n\nA  turn it on        B  keep it off
+الوضع السهل\n\nخسارة دبابة تكلّف نجمة واحدة فقط، لا كل النجوم.\nدبابتان احتياطيتان إضافيتان، ودرع أطول\nبعد العودة.\n\nالمراحل والأحياء المفتوحة في الوضع السهل\nتُفتح في الوضع السهل فقط. الألعاب السهلة\nلا تدخل الترتيب العالمي ولا تمنح إنجازات.\nأعلى نتيجة لك تُحتسب مع ذلك.\n\nA  تشغيله        B  إبقاؤه مطفأً
+
+SETTINGS
+الإعدادات
+
+left / right to change   B to go back
+يسار / يمين للتغيير   B للرجوع
+
+move to choose   A start   B back   -   clear a stage to open the next
+تحرّك للاختيار   A ابدأ   B رجوع   -   اجتز مرحلة لتفتح التالية
+
++{} TIME
++{} وقت
+
+stick / D-pad move   A fire / pick   B back   Start pause
+العصا / الأسهم تحريك   A إطلاق / اختيار   B رجوع   Start إيقاف
+
+keys: 1P WASD + Space   2P arrows + Enter   Backspace back   Esc pause
+المفاتيح: 1P WASD + Space   2P الأسهم + Enter   Backspace رجوع   Esc إيقاف
+
+LAN: {}
+الشبكة: {}
+
+KEYS WASD
+مفاتيح WASD
+
+KEYS ARROWS
+مفاتيح الأسهم
+
+CPU
+الكمبيوتر
+
+CONTROLLER FOUND
+تم العثور على يد تحكم
+
+PRESS A TO JOIN
+اضغط A للانضمام
+
+or Space / Enter
+أو Space / Enter
+
+READY   B leave
+جاهز   B مغادرة
+
+LAN  round trip {} ms  -  input delay {} ({} ms)
+الشبكة  ذهاب وإياب {} ms  -  تأخير الإدخال {} ({} ms)
+
+LAN  measuring the connection...
+الشبكة  جارٍ قياس الاتصال...
+
+EXIT
+خروج
+
+NEW ACHIEVEMENTS
+إنجازات جديدة
+
+press A to continue      up/down  more
+اضغط A للمتابعة      أعلى/أسفل  المزيد
+
++{} POINTS   |   {} NEW   |   {} / {} UNLOCKED
++{} نقطة   |   {} جديد   |   {} / {} مفتوح
+
+SIZE   LARGE
+الحجم   كبير
+
+SIZE   NORMAL
+الحجم   عادي
+
+MAP   RANDOM
+الخريطة   عشوائية
+
+MAP   {}
+الخريطة   {}
+
+NPC ARMY   OFF
+جيش الشخصيات   لا
+
+NPC ARMY   {} POINTS
+جيش الشخصيات   {} نقطة
+
+ROUNDS   1
+الجولات   1
+
+ROUNDS   BEST OF {}
+الجولات   الأفضل من {}
+
+up/down choose   left/right change   A start   B back
+أعلى/أسفل اختيار   يسار/يمين تغيير   A ابدأ   B رجوع
+
+DRAW
+تعادل
+
+PLAYER {} WINS
+فاز اللاعب {}
+
+takes the match {} - {}
+يفوز بالمباراة {} - {}
+
+match drawn {} - {}
+تعادل في المباراة {} - {}
+
+takes round {} (best of {})
+يفوز بالجولة {} (الأفضل من {})
+
+round {} drawn (best of {})
+تعادل في الجولة {} (الأفضل من {})
+
+{} tanks destroyed
+دبابات مدمّرة {}
+
+{} NPCs destroyed
+شخصيات مدمّرة {}
+
+A rematch   B title
+A مباراة ثأرية   B البداية
+
+A next round   B title
+A الجولة التالية   B البداية

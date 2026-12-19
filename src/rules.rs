@@ -103,8 +103,11 @@ impl EnemyKind {
     pub fn index(self) -> usize {
         self as usize
     }
+    /// On screen, in the player's language.
     pub fn name(self) -> &'static str {
-        ["LIGHT", "SCOUT", "GUNNER", "HEAVY"][self.index()]
+        crate::lang::t(
+            [crate::lang::en("LIGHT"), crate::lang::en("SCOUT"), crate::lang::en("GUNNER"), crate::lang::en("HEAVY")][self.index()],
+        )
     }
     /// VERSUS army points (ADR 0019).
     pub fn cost(self) -> u32 {
