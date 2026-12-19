@@ -283,10 +283,23 @@ fn spawn_fps_text(mut commands: Commands) {
     ));
 }
 
-fn fps_text(settings: Res<Settings>, store: Res<DiagnosticsStore>, mut q: Query<(&mut Text, &mut Visibility), With<FpsText>>) {
+/// How often the FPS counter's number changes (owner: a per-frame number flickered too fast to read).
+const FPS_REFRESH: Duration = Duration::from_millis(500);
+
+fn fps_text(
+    settings: Res<Settings>,
+    store: Res<DiagnosticsStore>,
+    mut shown: Local<Option<Instant>>,
+    mut q: Query<(&mut Text, &mut Visibility), With<FpsText>>,
+) {
     let Ok((mut text, mut vis)) = q.single_mut() else { return };
     vis.set_if_neq(if settings.show_fps { Visibility::Inherited } else { Visibility::Hidden });
-    if let Some(fps) = settings.show_fps.then(|| store.get(&FrameTimeDiagnosticsPlugin::FPS).and_then(|d| d.smoothed())).flatten() {
+    // Wall clock, not `Time`: in a LAN session `Update` runs per lockstep tick with a fixed dt.
+    if !settings.show_fps || shown.is_some_and(|at| at.elapsed() < FPS_REFRESH) {
+        return;
+    }
+    *shown = Some(Instant::now());
+    if let Some(fps) = store.get(&FrameTimeDiagnosticsPlugin::FPS).and_then(|d| d.average()) {
         let s = format!("{fps:.0} FPS");
         if text.0 != s {
             text.0 = s;
