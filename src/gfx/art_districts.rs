@@ -3,37 +3,6 @@ use super::canvas::*;
 use bevy::math::vec2 as v;
 use bevy::prelude::Image;
 
-pub fn emblem(n: usize) -> Image {
-    let mut c = Canvas::new(32., 32., 4.);
-    if n == 1 {
-        // The road leads into the city. Leave the scarecrow on its own achievement.
-        c.paint(|p| sd_circle(p, v(4., 5.), 7.), |_| rgb(0.99, 0.65, 0.25));
-        for (x, top) in [(-8., 4.), (-3., 10.), (2., 5.), (7., 2.)] {
-            c.paint(
-                |p| sd_box(p, v(x, top * 0.5 - 1.), v(2.3, top * 0.5 + 1.)),
-                |p| {
-                    if p.x < x - 0.3 && (p.y - top).rem_euclid(3.) < 1. { rgb(1., 0.85, 0.51) } else { rgb(0.29, 0.36, 0.48) }
-                },
-            );
-        }
-        c.paint(
-            |p| sd_poly(p, &[v(-3., -2.), v(3., -2.), v(12., -11.), v(-12., -11.)]),
-            |p| {
-                if p.x.abs() > -p.y - 0.6 {
-                    rgb(0.78, 0.8, 0.83)
-                } else if p.x.abs() < -p.y * 0.13 && (p.y + 3.).rem_euclid(5.) < 3. {
-                    rgb(1., 0.76, 0.3)
-                } else {
-                    rgb(0.22, 0.24, 0.28)
-                }
-            },
-        );
-    } else {
-        super::badge_city::district(n, &mut c);
-    }
-    c.into_image()
-}
-
 pub const CITADEL_GATE: usize = 9;
 
 /// The four-by-two gate in the bastion wall. The pointed iron bars and the shield

@@ -3,6 +3,7 @@
 pub mod art_badges;
 mod art_bosses;
 mod art_districts;
+mod art_emblems;
 mod art_general;
 mod art_icons;
 pub(crate) mod art_map;
@@ -169,7 +170,7 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         ground: add(art_world::ground()),
         portcullis: add(art_districts::portcullis()),
         paving: std::array::from_fn(|i| (i + 1 != art_districts::CITADEL_GATE).then(|| add(art_districts::paving(i + 1)))),
-        emblems: std::array::from_fn(|i| add(art_districts::emblem(i + 1))),
+        emblems: std::array::from_fn(|i| add(art_emblems::emblem(i + 1))),
         base: add(art_world::base(false)),
         base_dead: add(art_world::base(true)),
         bullet: add(art_icons::bullet()),

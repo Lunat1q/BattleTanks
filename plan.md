@@ -333,7 +333,7 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 ### M33 — Premium polish (roadmap Step 3, toward 1.0.0)
 - [x] 3.1: title says TOUCH for phone controls, gold selected item, labels fitted in all 13 languages; 1P / 2P tag
   during the spawn shield; blocked-shot chips, armour-hit corner flashes (`BT_SCREEN=touchlan` smoke hook)
-- [x] 3.2: ten distinct boss models (`art_bosses`), district paving + HUD emblems, Citadel Gate portcullises
+- [x] 3.2: ten distinct boss models (`art_bosses`), district paving, ten 24×24 HUD landmarks and Citadel Gate portcullises
 - [ ] Owner: phone / TV playtests in the Android repo's `ROADMAP.md` 3.1 / 3.2 (new players, boss recognition while
   turning, Anvil vs Ram)
 

@@ -395,8 +395,8 @@ can't be read is never written.
   stretch of street appears twice anywhere in City Run (tested).
 - **District landmarks** (roadmap 3.2): each district paints its ground (`art_districts::paving`: Outskirts worn road
   with grass verges, market bays, canal drains, cobbles, plate seams, frost drifts, timber quay, rail beds, Citadel
-  parade inlays), kept darker than steel and shells; Citadel Gate keeps the plain floor. The HUD shows the district's
-  emblem in place of the flag (Outskirts: a road into the city skyline; the scarecrow stays on its achievement). Citadel
+  parade inlays), kept darker than steel and shells. Citadel Gate keeps the plain floor. The HUD replaces the flag
+  with a 24×24 pixel landmark. Outskirts shows a road into the skyline. Its achievement keeps the scarecrow. Citadel
   Gate's bastion gates are iron portcullises with Overlord's star, gone when the gate opens.
 
 ## VERSUS (`game/versus.rs`, `versus_map.rs`, `ui/versus.rs`, ADR 0019-0023; plan M18, M27, M28)

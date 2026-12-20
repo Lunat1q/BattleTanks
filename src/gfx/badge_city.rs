@@ -22,7 +22,7 @@ fn crenels(c: &mut Canvas, xs: &[f32], y: f32, col: C) {
     }
 }
 
-pub(super) fn district(n: usize, c: &mut Canvas) {
+fn district(n: usize, c: &mut Canvas) {
     match n {
         // Outskirts: a scarecrow over the furrows, one confused crow.
         1 => {
