@@ -421,6 +421,8 @@ fn get_city(r: &mut R) -> Option<(CityRun, Vec<u32>, Option<u32>)> {
     Some((city, turrets.iter().map(|t| t.0).collect(), boss))
 }
 
+const BEATS: [boss::Beat; 3] = [boss::Beat::Cooldown, boss::Beat::Charge, boss::Beat::Echo];
+
 fn put_tank(w: &mut W, t: &Tank, g: &Gun, e: Option<&Enemy>) {
     w.u8(team(t.team)).u8(index(&Dir::ALL, &t.dir)).u8(t.want.map_or(255, |d| index(&Dir::ALL, &d)));
     w.f32(t.speed).bool(t.moving).bool(t.blocked).f32(t.slide).f32(t.odometer).f32(t.size);
@@ -429,8 +431,14 @@ fn put_tank(w: &mut W, t: &Tank, g: &Gun, e: Option<&Enemy>) {
         None => _ = w.bool(false),
         Some(e) => {
             w.bool(true).u8(index(&EnemyKind::ALL, &e.kind)).u8(index(&RANKS, &e.rank));
-            w.u32(e.hp).u32(e.max_hp).bool(e.bonus).f32(e.turn_in).f32(e.fire_in).f32(e.skill).u8(e.phase);
-            w.bool(e.mark.is_some()).vec2(e.mark.unwrap_or_default());
+            w.u32(e.hp).u32(e.max_hp).bool(e.bonus).f32(e.turn_in).f32(e.fire_in).u8(e.phase);
+            if e.rank == Rank::Boss {
+                let a = e.attack;
+                w.u8(index(&BEATS, &a.beat)).f32(a.remaining).u8(a.index).bool(a.target.is_some());
+                if let Some(p) = a.target {
+                    w.vec2(p);
+                }
+            }
         }
     }
 }
@@ -467,11 +475,16 @@ fn get_thing(r: &mut R) -> Option<Thing> {
                     bonus: r.bool()?,
                     turn_in: r.f32()?,
                     fire_in: r.f32()?,
-                    skill: r.f32()?,
                     phase: r.u8()?,
-                    mark: {
-                        let (some, at) = (r.bool()?, r.vec2()?);
-                        some.then_some(at)
+                    attack: if rank == Rank::Boss {
+                        boss::Attack {
+                            beat: r.pick(&BEATS)?,
+                            remaining: r.f32()?,
+                            index: r.u8()?,
+                            target: if r.bool()? { Some(r.vec2()?) } else { None },
+                        }
+                    } else {
+                        default()
                     },
                 })
             } else {

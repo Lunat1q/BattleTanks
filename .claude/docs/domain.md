@@ -351,26 +351,29 @@ can't be read is never written.
   the boss is alive the camera holds still. Killing the boss clears the district.
 - **HP bars**: the boss and each mini-boss carry a red bar under them (over trees) that shrinks with their HP; they
   also fade to grey as they take damage.
-- **Boss attacks** (`game/boss.rs`): first 4 s after it wakes, then every 8 − 0.35d s (`boss_barrage_gap`) the boss
-  stops and its row and column glow red for 1.2 s (`BOSS_CHARGE`, a rising whine), then a **barrage**: three shells
-  each way along them (a 24-unit band, 0.75 × its shell speed). From 2/3 HP down each barrage also calls in
-  **sentries** up to 1 + d/5 alive: red guns on reachable open ground at least 24 units from every tank, with a
-  red pulsing square and the spawn twinkle as warning. A sentry never moves, fires all four ways at once every
-  1.6–2.6 s (quarter turn per volley), HP 2 + d/4, 200 pts, no board kill (any number can appear); grenades destroy
-  them, and they all blow up with the boss.
-- **Boss tricks by district** (`rules::boss_kit`; owner: district 2's boss easier than 6's), each warned and
-  survivable. Districts 1-2: barrage and sentries only. From 3, **echo**: a second barrage 0.5 s after the first
-  down the same bands (they stay lit, the boss holds still). From 5, **rage** at 1/3 HP: it charges at once, then
-  drives 1.5x faster and barrages 0.6x as often (d10: every 2.7 s, still more than twice the charge). From 7,
-  **fortify** at 1/2 HP, once: a brick ring one cell out round itself (8 thick, skipping cells under tanks), so it
-  digs itself out with its own fire while players shoot in. From 9, **marked lines**: each charge also marks the
-  row and column of the nearest player at that moment with amber bands and chevrons moving in from the view's left
-  and top edges, where three shells per line then sweep in with the barrage (cover blocks them). Phases
-  (`rules::boss_phase`: 2/3, 1/2, 1/3 HP) act once each, each with its own short sting (`BossPhase1-3`).
+- **Boss attacks** (`game/boss/attack.rs`). The first warning starts 4 s after spawn protection ends.
+  For 1.2 s the boss stops, holds its gun and lights the lanes for one attack. Each direction gets three
+  shells across a 24-unit band at 0.75 × gun speed. The cooldown after the final volley lasts 8 − 0.35d s.
+  Red bands fire both ways from the boss. From District 3 they **echo** once on the same lanes after 0.5 s.
+  Amber chevrons point along incoming artillery from the field edges. This attack fires once at the position
+  of the nearest active player when the warning began. Spawn order breaks ties. With no eligible player the
+  boss signals and fires a red cross instead. LAN protocol 7 saves the target, cycle index, attack state and timer.
+- **Attack cycles** (`rules::boss_kit`). Anvil fires a cross. Jackal alternates the axis closest to its target
+  with a cross. Manta opens with a row and Ram with a column, then each fires a cross. Twin Fang doubles
+  every cross. Dredger cycles through row, column and cross. Lancer uses the top edge and Viper alternates
+  left and top, with a red cross between strikes. Goliath fires from top and left together, then a red cross.
+  Overlord opens with a red cross and alternates bottom/right and top/left artillery between red crosses.
+- **HP phases** act once each with a short sting. At 2/3 HP the boss begins replenishing **sentries** after
+  the last shot of each red barrage, up to 1 + d/5. They appear with a red square and twinkle on reachable
+  ground at least 24 units from every tank. They fire four ways between warnings, turn a quarter turn per
+  volley, have 2 + d/4 HP and give 200 pts but no board kill. Grenades destroy them. They fall with the boss.
+  From District 7, at half HP a breakable brick ring rises one cell from the boss, 8 units thick, skipping
+  occupied cells. This phase waits through an active warning. From District 5, **rage** at 1/3 HP multiplies
+  speed by 1.5 and caps the remaining and future cooldowns at 60% of normal (2.7 s in District 10).
 - **Boss identity and warnings** (roadmap 2.4): each district's boss has its own model (`art_bosses`, roadmap 3.2: own hull,
   tracks, turret and barrels; same footprint, hitbox and gun origin; silhouettes differ by more than 5 %, tested) and callsign (ANVIL, JACKAL, MANTA, RAM, TWIN FANG, DREDGER, LANCER, VIPER, GOLIATH,
   OVERLORD; names, not translated). The HUD's district track shows that boss's portrait: grey until it appears, large
-  and red while it twinkles in, then red with its callsign. The boss's own row and column stay solid red bands; while
+  and red while it twinkles in, then red with its callsign. The boss's firing lanes use solid red bands. While
   an echo is due they pulse twice.
 - **Respawns**: a lost (or borrowed) tank comes back at the bottom of the view near its start column, on the
   nearest open spot from which it can drive on to the top without going below the view (`city_map::climbable`,
@@ -618,5 +621,6 @@ same rules, each machine draws it and plays its own sound and rumble.
 | Trailer pilot tanks spun on the spot (owner) | the goal and the shot line flipped as a boss drifted along the 6-unit slack; dodges stepped out of a shell lane and steering pulled straight back in | slack by target size + hysteresis on the facing way, goals kept 0.6 s, no steering into a shell's lane, about-turns held 0.6 s; `BT_PILOT_LOG` counts turns |
 | Trailer boss fights: boss hiding in a corner body-blocked by the pilots, pilots hugging it, then a pilot shuttling up and down under it (owner) | the boss was told to stop near a pilot; pilots went for its face; player 2 slid into the boss's row from right under it and the back-off drove it straight back | `BT_BOSS_MID` boss patrols the middle, pilots duel from `STANDOFF` on whichever line is nearer, back off with hysteresis (`CLOSE` / `CLEAR`) |
 | A translation table test reported the EASY MODE popup's text as "not in the code" | `cargo fmt` moved the long literal onto the line after `en(`, and the key scanner wanted `en("` | the scanner skips whitespace after the parenthesis |
+| Overlord lost the second volley when hit from 17 to 16 HP | Rage reset the timer used to infer a pending echo | Track the echo explicitly and apply the shorter cooldown after it fires |
 | BOOT CAMP's GRUNDAUSBILDUNG / ENTRAÎNEMENT heading ran off the screen's right edge | a block heading is as wide as its text; the side panel grew with it (a flex item's minimum width is its content) | `Heading.wide` caps the width and the heading scales down; panels `min_width: 0` |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

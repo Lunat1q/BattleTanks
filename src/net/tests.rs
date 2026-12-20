@@ -12,6 +12,8 @@ use bevy::prelude::*;
 use bevy::state::app::StatesPlugin;
 use bevy::window::AppLifecycle;
 
+mod boss;
+
 /// What gfx does to a sim entity: a component the simulation never reads.
 #[derive(Component)]
 struct Look;

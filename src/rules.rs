@@ -211,7 +211,7 @@ pub enum Rank {
     Sentry,
 }
 
-/// Seconds a district boss stands still with its row and column lit before its barrage.
+/// Seconds a district boss stands still with the firing lanes lit before a volley.
 pub const BOSS_CHARGE: f32 = 1.2;
 
 /// Seconds between a district boss's barrages: more often further in, and in a rage (`BossKit::rage`) even more.
@@ -219,23 +219,45 @@ pub fn boss_barrage_gap(d: usize, rage: bool) -> f32 {
     (8.0 - 0.35 * d.min(10) as f32) * if rage { RAGE_GAP } else { 1.0 }
 }
 
-/// The district boss's tricks grow with the district (owner: district 2's boss easier than 6's). Every one is
-/// warned and survivable: lit bands, bricks that shoot away, a rage that only shortens the gaps.
+/// One charge has one source. Hunt chooses the boss axis closest to a player.
+/// Edge attacks lock onto the nearest player's position when the charge starts.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Strike {
+    Cross,
+    Row,
+    Column,
+    Hunt,
+    FromLeft,
+    FromTop,
+    FromTopLeft,
+    FromBottomRight,
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct BossKit {
-    /// District 3 on: a second barrage `BOSS_ECHO` s after the first, down the same lit bands.
+    pub cycle: &'static [Strike],
+    /// District 3 on: only volleys from the boss echo.
     pub echo: bool,
-    /// District 5 on: at 1/3 HP it charges at once, then drives faster and barrages more often.
+    /// District 5 on: at 1/3 HP it drives faster and barrages more often.
     pub rage: bool,
     /// District 7 on: at 1/2 HP it raises a brick ring round itself, once.
     pub fortify: bool,
-    /// District 9 on: each charge also lights the row and column of the nearest player; shells come down them from the
-    /// view's edges with the barrage.
-    pub mark: bool,
 }
 
 pub fn boss_kit(d: usize) -> BossKit {
-    BossKit { echo: d >= 3, rage: d >= 5, fortify: d >= 7, mark: d >= 9 }
+    use Strike::*;
+    let cycle: &[Strike] = match d {
+        2 => &[Hunt, Cross],                                 // Jackal
+        3 => &[Row, Cross],                                  // Manta
+        4 => &[Column, Cross],                               // Ram
+        6 => &[Row, Column, Cross],                          // Dredger
+        7 => &[FromTop, Cross],                              // Lancer
+        8 => &[FromLeft, Cross, FromTop, Cross],             // Viper
+        9 => &[FromTopLeft, Cross],                          // Goliath
+        10 => &[Cross, FromBottomRight, Cross, FromTopLeft], // Overlord
+        _ => &[Cross],                                       // Anvil, Twin Fang (with echo)
+    };
+    BossKit { cycle, echo: d >= 3, rage: d >= 5, fortify: d >= 7 }
 }
 
 /// Seconds from a boss barrage to its echo.
@@ -408,16 +430,13 @@ mod tests {
     }
 
     #[test]
-    fn boss_tricks_pile_up_by_district() {
-        let tricks = |d| {
+    fn each_district_has_its_own_attack_rhythm() {
+        for d in 1..=CITY_DISTRICTS {
             let k = boss_kit(d);
-            [k.echo, k.rage, k.fortify, k.mark].iter().filter(|&&t| t).count()
-        };
-        assert_eq!(tricks(1), 0);
-        assert_eq!(tricks(2), 0, "district 2 keeps the plain boss");
-        assert!(tricks(6) > tricks(2));
-        assert_eq!(tricks(10), 4);
-        assert!((1..10).all(|d| tricks(d) <= tricks(d + 1)), "never fewer further in");
+            assert!(k.cycle.contains(&Strike::Cross));
+            assert!((1..d).all(|other| boss_kit(other) != k));
+            assert_eq!((k.echo, k.rage, k.fortify), (d >= 3, d >= 5, d >= 7));
+        }
         assert!(boss_barrage_gap(10, true) > 2.0 * BOSS_CHARGE, "time to shoot back between barrages");
         assert_eq!([30, 20, 15, 10, 1].map(|h| boss_phase(h, 30)), [0, 1, 2, 3, 3]);
     }

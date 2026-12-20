@@ -98,12 +98,30 @@ fn lines(tab: usize) -> Vec<String> {
 fn boss_line(d: usize) -> String {
     let kit = crate::rules::boss_kit(d);
     let hp = crate::rules::Rank::Boss.hp(crate::rules::EnemyKind::Basic, d);
-    let tricks: Vec<&str> = [(kit.echo, "ECHO"), (kit.rage, "RAGE"), (kit.fortify, "BRICK RING"), (kit.mark, "MARKED LINES")]
-        .into_iter()
-        .filter_map(|(on, name)| on.then_some(name))
-        .collect();
+    use crate::rules::Strike::*;
+    let cycle = kit
+        .cycle
+        .iter()
+        .map(|strike| match strike {
+            Cross => "CROSS",
+            Row => "ROW",
+            Column => "COL",
+            Hunt => "HUNT",
+            FromLeft => "LEFT",
+            FromTop => "TOP",
+            FromTopLeft => "TOP+LEFT",
+            FromBottomRight => "BOTTOM+RIGHT",
+        })
+        .collect::<Vec<_>>()
+        .join(">");
     let name = crate::city_map::title(d);
-    format!("{d:>2}  {name:<14} HP {hp:>2}   BARRAGE, SENTRIES{}", tricks.iter().map(|t| format!(", {t}")).collect::<String>())
+    let mut line = format!("{d:>2}  {name:<14} HP {hp:>2}   {cycle}  SENTRIES");
+    for (on, label) in [(kit.echo, " ECHO"), (kit.rage, " RAGE"), (kit.fortify, " RING")] {
+        if on {
+            line.push_str(label);
+        }
+    }
+    line
 }
 
 /// First line shown so that line `sel` is on screen, moving as little as possible from `scroll`.
@@ -331,7 +349,7 @@ mod tests {
         keys.clear();
         assert_eq!(combo(&mut keys, Key::B, &BOSS_COMBO), 0, "a plain B leaves the bunker");
         assert_eq!(lines(BOSS_TAB).len(), crate::rules::CITY_DISTRICTS);
-        assert!(boss_line(10).contains("MARKED LINES") && !boss_line(1).contains("ECHO"));
+        assert!(boss_line(10).contains("CROSS>BOTTOM+RIGHT>CROSS>TOP+LEFT") && !boss_line(1).contains("ECHO"));
         assert!(lines(BOSS_TAB).iter().all(|l| l.len() <= 92), "rows fit");
     }
 }

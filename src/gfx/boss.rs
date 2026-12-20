@@ -1,9 +1,9 @@
-//! Warnings for the district boss's attacks (`game::boss`): its row and column glow red while it charges a
-//! barrage. Amber chevrons track incoming edge fire, and a red square pulses where
-//! a sentry is arriving. Bosses and mini-bosses carry an HP bar under them.
+//! Warnings use the same lanes as the shells. Red bands show a boss barrage and
+//! amber chevrons show incoming edge fire. A red square pulses under an arriving
+//! sentry. Bosses and mini-bosses carry an HP bar under them.
 
 use super::z;
-use crate::game::boss::{BAND, glow};
+use crate::game::boss::{BAND, Beat, entry};
 use crate::game::{Enemy, Screen, Session, Sim, Spawning, Tank, View};
 use crate::geom::FIELD;
 use crate::geom::SUB;
@@ -52,22 +52,22 @@ fn warn(
         match enemy.rank {
             Rank::Boss => {
                 let kit = rules::boss_kit(session.stage);
-                let gap = rules::boss_barrage_gap(session.stage, kit.rage && enemy.phase >= 3);
-                let Some(g) = glow(enemy.skill, gap, kit.echo) else { continue };
-                // Brighter as the barrage nears.
-                let a = if enemy.skill > gap {
-                    let remaining = (enemy.skill - gap) / rules::BOSS_ECHO;
+                let attack = enemy.attack;
+                let Some(volley) = attack.warning(kit, p) else { continue };
+                let g = 1.0 - attack.remaining / rules::BOSS_CHARGE;
+                let a = if attack.beat == Beat::Echo {
+                    let remaining = attack.remaining / rules::BOSS_ECHO;
                     0.38 - 0.23 * (remaining * 2. * std::f32::consts::TAU).cos()
                 } else {
                     (0.18 + 0.24 * g) * (0.7 + 0.3 * pulse)
                 };
-                put(Vec2::new(FIELD / 2.0, p.y), Vec2::new(FIELD, BAND), a);
-                put(Vec2::new(p.x, view.bottom + FIELD / 2.0), Vec2::new(BAND, FIELD), a);
-                if let Some(m) = enemy.mark {
-                    // Same entry edges as game::boss::marked. Arrow tips advance towards the field.
-                    for (origin, dir) in [(Vec2::new(0., m.y), Vec2::X), (Vec2::new(m.x, view.bottom + FIELD), Vec2::NEG_Y)] {
-                        let size = if dir.x == 0. { Vec2::new(BAND, FIELD) } else { Vec2::new(FIELD, BAND) };
-                        sprite(origin + dir * (FIELD / 2.), size, Color::srgba(1., 0.57, 0., 0.14 + 0.15 * g), z::TANK - 0.45, 0.);
+                for (heading, at) in volley.lanes() {
+                    let origin = entry(heading, at, view.bottom);
+                    let dir = heading.vec();
+                    let size = if heading.is_vertical() { Vec2::new(BAND, FIELD) } else { Vec2::new(FIELD, BAND) };
+                    let center = origin + dir * (FIELD / 2.);
+                    if volley.artillery {
+                        sprite(center, size, Color::srgba(1., 0.57, 0., 0.14 + 0.15 * g), z::TANK - 0.45, 0.);
                         for i in 0..8 {
                             let tip = origin + dir * (9. + 25. * i as f32 + (g * 3.).fract() * 14.);
                             for sign in [-1., 1.] {
@@ -81,6 +81,8 @@ fn warn(
                                 );
                             }
                         }
+                    } else {
+                        sprite(center, size, Color::srgba(1.0, 0.18, 0.12, a), z::TANK - 0.5, 0.);
                     }
                 }
             }

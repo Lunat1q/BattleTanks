@@ -310,8 +310,8 @@ fn pilot(
     let bands: Vec<Band> = bosses
         .iter()
         .filter(|(_, e)| e.rank == Rank::Boss)
-        .filter(|(_, e)| super::boss::glow(e.skill, rules::boss_barrage_gap(session.stage, kit.rage && e.phase >= 3), kit.echo).is_some())
-        .flat_map(|(tf, e)| [Some(tf.translation.xy()), e.mark].into_iter().flatten().flat_map(|m| [(true, m.y), (false, m.x)]))
+        .filter_map(|(tf, e)| e.attack.warning(kit, tf.translation.xy()))
+        .flat_map(|volley| volley.lanes().map(|(dir, at)| (!dir.is_vertical(), at)))
         .collect();
     let base = Vec2::new(ter.width() / 2.0, 8.0);
     for (p, slot) in session.slots.iter().enumerate() {

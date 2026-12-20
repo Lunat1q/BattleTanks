@@ -252,8 +252,8 @@ mod tests {
         };
         let mut bytes = h.encode();
         assert_eq!(Hello::decode(&bytes), Some(h));
-        bytes[..4].copy_from_slice(&4u32.to_le_bytes());
-        assert_eq!(Hello::decode(&bytes), None, "reject protocol 4 even on a direct connection");
+        bytes[..4].copy_from_slice(&6u32.to_le_bytes());
+        assert_eq!(Hello::decode(&bytes), None, "reject protocol 6 even on a direct connection");
         assert_eq!(Hello::decode(&[9, 9, 9]), None);
     }
 

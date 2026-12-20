@@ -414,9 +414,8 @@ mod tests {
             bonus: true,
             turn_in: 1.0,
             fire_in: 1.0,
-            skill: 0.0,
+            attack: default(),
             phase: 0,
-            mark: None,
         };
         let heavy = world.spawn((Tank::new(Team::Enemy, Dir::Down, 32.0), enemy, Transform::default())).id();
         for _ in 0..hits {
@@ -457,9 +456,8 @@ mod tests {
             bonus: false,
             turn_in: 1.0,
             fire_in: 1.0,
-            skill: 0.0,
+            attack: default(),
             phase: 0,
-            mark: None,
         };
         let mine = world.spawn((Tank::new(Team::Npc(0), Dir::Up, 30.0), npc(EnemyKind::Basic), Transform::default())).id();
         let theirs = world.spawn((Tank::new(Team::Npc(1), Dir::Down, 40.0), npc(EnemyKind::Power), Transform::default())).id();

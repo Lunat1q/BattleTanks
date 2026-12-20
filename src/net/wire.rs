@@ -6,8 +6,8 @@ use crate::input::Intent;
 use bevy::math::Vec2;
 
 /// Bumped on any change to these formats or to what the simulation does per tick.
-/// Protocol 5 adds power-up lifetimes and distinct menu IDs to snapshots.
-pub const PROTO: u32 = 6;
+/// Protocol 7 snapshots carry the boss's attack cycle, pending echo and locked target.
+pub const PROTO: u32 = 7;
 /// UDP port the host's beacon goes to; joiners listen here.
 pub const BEACON_PORT: u16 = 47474;
 /// Set on the host's input for a tick after which both sides load the host's snapshot.
@@ -271,6 +271,7 @@ mod tests {
 
     #[test]
     fn beacons_parse_and_ignore_strangers() {
+        assert_eq!(parse_beacon(b"BTANKS 6 0.9.0 5123 old"), None, "older boss attacks are incompatible");
         assert_eq!(parse_beacon(b"BTANKS 5 0.8.4 5123 old"), None, "snapshots without district reports are incompatible");
         assert_eq!(parse_beacon(b"BTANKS 4 0.8.4 5123 old"), None, "pre-expiry snapshots are incompatible");
         assert_eq!(parse_beacon(&beacon("0.4.6", 5123, "Max's Pixel")), Some(("0.4.6".into(), 5123, "Max's Pixel".into())));

@@ -74,6 +74,7 @@ src/
     wire.rs           # byte reader/writer, packed Intent, datagram, beacon, FNV       [pure]
     link.rs           # std sockets: beacon + TCP listener, beacon finder, linked TCP/UDP pair
     tests.rs          # two headless worlds stay in step (classic, City Run, VERSUS across rounds); a desync heals
+    tests/boss.rs     # final arena snapshots during artillery, freeze and the echo across the rage threshold
   game/
     mod.rs            # Screen state, Mode, Session/Slot, StageRun, View (bottom + size: a LARGE VERSUS field shows whole),
                       # components, Fx/Sfx messages, Sim schedule
@@ -103,9 +104,9 @@ src/
     enemy.rs          # think: choose_dir (pure) + random fire, freeze; turret_dir (up/down at the nearest player);
                       # VERSUS NPCs (Team::Npc): other base / nearest hostile, choose_dir_up for player 1's side
     unstick.rs        # blocked enemy's turn: probe the 4 ways (open / brick / shut), open first, else dig brick (pure)
-    boss.rs           # City Run district boss attacks: charge -> barrage (pure barrage), sentry guns it calls in;
-                      # (sentry_spots pure), sentries fire four ways and fall with the boss; tricks by district
-                      # (rules::boss_kit): echo, brick ring (pure ring), rage, marked lines (pure marked)
+    boss.rs           # City Run boss and sentry firing, HP phases, brick ring and sentry placement
+    boss/attack.rs    # Attack steps through rules::boss_kit. Volley supplies lanes to gfx and the pilot
+                      # and shell origins to the simulation. Protocol 7 stores the cycle step, timer and target.
     combat.rs         # fly_bullets (sub-steps: tanks, bases, terrain; bullet-vs-bullet) -> Hit; resolve_hits;
                       # can_hit / opposing / hurts_base by side in VERSUS (pure)
     versus.rs         # VERSUS (ADR 0019, 0020, 0023): base + spawn spots per side by field width, Match (setup, drafted armies, round wins;
@@ -141,7 +142,7 @@ src/
                       # locomotive, gatehouse, burning citadel) + the City Run extras
     art_promo.rs      # title banner (pub: paint_banner, used by the Android wrapper); Steam capsules/hero/logo (test-only writer);
                       # write_promo_cards: trailer text lines in block letters (BT_CARDS)
-    boss.rs           # warnings for the boss's attacks: lit row + column while it charges (double pulse until the echo), amber
+    boss.rs           # warnings for the boss's attacks: red firing lanes (double pulse until the echo), amber
                       # bands + chevrons for marked lines, red square under an arriving sentry; boss / mini-boss HP bars (bar_width pure)
     fx.rs             # Fx messages -> particles, score pop-ups (Text2d), camera framing (zoomed out by View.size) + shake; achievement stars (Record.news grows
                       # on a stage -> star flies onto the margin, bursts into pixel cubes)
