@@ -130,6 +130,18 @@ impl Terrain {
         self.get((x / SUB) as usize, (y / SUB) as usize)
     }
 
+    /// Only alter the requested material inside a boss impact or ice trail.
+    pub fn replace_in(&mut self, r: Rect, from: Tile, to: Tile) {
+        let (x0, x1, y0, y1) = self.span(r);
+        for y in y0..y1 {
+            for x in x0..x1 {
+                if self.get(x, y) == from {
+                    self.set(x, y, to)
+                }
+            }
+        }
+    }
+
     pub fn blocks_tank(&self, r: Rect) -> bool {
         self.blocks(r, false)
     }

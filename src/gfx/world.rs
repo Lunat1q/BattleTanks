@@ -240,7 +240,17 @@ fn tank_looks(
         vis.set_if_neq(if spawning { Visibility::Hidden } else { Visibility::Inherited });
         tf.translation.z = z::TANK;
         tf.rotation = Quat::from_rotation_z(tank.dir.angle());
-        let frame = (tank.odometer / 1.5) as usize % 2;
+        let mut frame = (tank.odometer / 1.5) as usize % 2;
+        if let Some(s) = enemy.and_then(|e| e.special.as_ref())
+            && let Some((kind, t)) = s.current(session.stage)
+        {
+            use crate::game::boss::special::Move;
+            match kind {
+                Move::Rail if t < 103 => tf.rotation = Quat::from_rotation_z(s.aim.to_angle() - std::f32::consts::FRAC_PI_2),
+                Move::Rush if t < 72 => frame = (t / 3) as usize % 2,
+                _ => (),
+            }
+        }
         let (image, mut color) = match (tank.team, enemy) {
             (Team::Player(i), _) => {
                 let level = session.slots[i].as_ref().map_or(0, |s| s.level) as usize;
@@ -340,7 +350,12 @@ fn attach_bullets(mut commands: Commands, gfx: Res<Gfx>, mut added: Query<(Entit
         };
         tf.translation.z = z::BULLET;
         tf.rotation = Quat::from_rotation_z(b.dir.angle());
-        commands.entity(e).insert(Sprite { image: gfx.bullet.clone(), color, custom_size: Some(Vec2::new(4.0, 6.0)), ..default() });
+        commands.entity(e).insert(Sprite {
+            image: gfx.bullet.clone(),
+            color,
+            custom_size: Some(if b.heavy { Vec2::new(12., 14.) } else { Vec2::new(4.0, 6.0) }),
+            ..default()
+        });
     }
 }
 

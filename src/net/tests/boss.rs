@@ -26,8 +26,11 @@ fn goliath_and_overlord_never_fire_a_cross_with_artillery() {
                 w.despawn(e);
             }
         }
+        // Overlord completes the full command sequence between cycle entries.
+        // Keep a live target for the edge strike even if both pilots stand in its path.
+        shield_players(w);
         let mut shots = Vec::new();
-        for _ in 0..900 {
+        for _ in 0..2100 {
             step(w, &mut time, default(), default());
             let firing = w.resource_mut::<Messages<Sfx>>().drain().any(|s| s == Sfx::Barrage);
             let mut count = [0; 4];
@@ -136,4 +139,329 @@ fn artillery_lock_survives_resync_and_defers_the_ring_and_sentry_fire() {
     assert_eq!(snap::hash(w), snap::hash(other), "ring and sentry after resync");
     assert_eq!(w.get::<Enemy>(boss).unwrap().phase, 2);
     assert!(sentry_clock(w) > 0.);
+}
+
+fn shield_players(w: &mut World) {
+    let players =
+        w.query::<(Entity, &Tank)>().iter(w).filter(|(_, t)| matches!(t.team, Team::Player(_))).map(|(e, _)| e).collect::<Vec<_>>();
+    assert_eq!(players.len(), 2);
+    for e in players {
+        w.entity_mut(e).remove::<Spawning>().insert(crate::game::Shield(120.));
+    }
+}
+
+#[test]
+fn signature_moves_resume_mid_attack_on_a_second_machine() {
+    use crate::game::boss::special::stage;
+    for district in 1..=10 {
+        let (mut a, mut time) = arena(district);
+        let w = a.world_mut();
+        shield_players(w);
+        let boss = w.resource::<CityRun>().boss.unwrap();
+        w.entity_mut(boss).remove::<Spawning>();
+        if district != 9 {
+            let mut ai = w.get_mut::<Enemy>(boss).unwrap();
+            ai.special.as_mut().unwrap().queued = true;
+            ai.attack.remaining = 0.;
+        }
+        let sample = [81, 80, 83, 86, 143, 121, 67, 142, 187, 350][district - 1];
+        for _ in 0..sample {
+            step(w, &mut time, default(), default());
+        }
+        let enemy = w.get::<Enemy>(boss).unwrap();
+        let s = enemy.special.as_ref().unwrap();
+        if district == 9 {
+            assert_ne!(s.dir, Dir::Down);
+        } else {
+            assert_eq!(s.tick, sample, "district {district}");
+            assert_eq!(s.current(district), stage(district, sample - 1));
+        }
+        let before = s.tick;
+        let turn = s.turn;
+        w.resource_mut::<StageRun>().freeze = 1.;
+        for _ in 0..10 {
+            step(w, &mut time, default(), default());
+        }
+        let s = w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap();
+        assert_eq!((s.tick, s.turn), (before, turn));
+        w.resource_mut::<StageRun>().freeze = 0.;
+        let bytes = snap::take(w);
+        let (mut second, mut clock) = arena(district);
+        let peer = second.world_mut();
+        snap::apply(peer, &bytes).unwrap();
+        assert_eq!(snap::take(peer), bytes);
+        for tick in 0..500 {
+            disturb(peer, tick);
+            let drive = Intent { dir: Some(if tick < 60 { Dir::Left } else { Dir::Right }), ..default() };
+            step(w, &mut time, drive, default());
+            step(peer, &mut clock, drive, default());
+            if tick % 10 == 0 {
+                assert_eq!(snap::hash(w), snap::hash(peer), "district {district} tick {tick}");
+            }
+            if !w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap().queued && tick > 10 {
+                break;
+            }
+        }
+        assert_eq!(snap::hash(w), snap::hash(peer));
+        assert!(!w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap().queued, "move never ended");
+    }
+}
+
+fn open_floor(d: usize) -> (App, Time, Entity, Entity, f32) {
+    let (mut app, time) = arena(d);
+    let w = app.world_mut();
+    let boss = w.resource::<CityRun>().boss.unwrap();
+    let bottom = w.resource::<crate::game::View>().bottom;
+    let rows = w.resource::<crate::terrain::Terrain>().rows();
+    w.insert_resource(crate::terrain::Terrain::new(rows));
+    shield_players(w);
+    let mut player = None;
+    for (e, team) in w.query::<(Entity, &Tank)>().iter(w).map(|(e, t)| (e, t.team)).collect::<Vec<_>>() {
+        let at = match team {
+            Team::Player(0) => {
+                player = Some(e);
+                Vec2::new(104., 20.)
+            }
+            Team::Player(_) => Vec2::new(192., 12.),
+            _ if e == boss => Vec2::new(104., 168.),
+            _ => {
+                w.despawn(e);
+                continue;
+            }
+        };
+        w.get_mut::<Transform>(e).unwrap().translation = at.extend(0.) + Vec3::Y * bottom;
+    }
+    w.entity_mut(boss).remove::<Spawning>();
+    let mut ai = w.get_mut::<Enemy>(boss).unwrap();
+    ai.attack.remaining = 0.;
+    ai.special.as_mut().unwrap().queued = true;
+    (app, time, boss, player.unwrap(), bottom)
+}
+
+#[test]
+fn ram_revs_rushes_three_lengths_then_reaims_and_stops_at_steel() {
+    use crate::terrain::{Terrain, Tile};
+    let (mut app, mut time, boss, player, y) = open_floor(4);
+    let w = app.world_mut();
+    let brick = (y as usize + 120) / 4;
+    w.resource_mut::<Terrain>().set(26, brick, Tile::Brick);
+    let pos = |w: &World| w.get::<Transform>(boss).unwrap().translation.xy() - Vec2::Y * y;
+    for _ in 0..72 {
+        step(w, &mut time, default(), default())
+    }
+    assert_eq!(pos(w), Vec2::new(104., 168.));
+    for _ in 0..42 {
+        step(w, &mut time, default(), default())
+    }
+    assert!(pos(w).distance(Vec2::new(104., 72.)) < 0.03, "{:?}", pos(w));
+    assert_eq!(w.resource::<Terrain>().get(26, brick), Tile::Empty);
+    w.get_mut::<Transform>(player).unwrap().translation = Vec3::new(12., y + 72., 0.);
+    let steel = (y as usize + 72) / 4;
+    w.resource_mut::<Terrain>().set(12, steel, Tile::Steel);
+    for _ in 114..306 {
+        step(w, &mut time, default(), default())
+    }
+    assert!((pos(w).x - 104.).abs() < 0.01);
+    assert_eq!(w.get::<Tank>(boss).unwrap().dir, Dir::Left);
+    for _ in 0..42 {
+        step(w, &mut time, default(), default())
+    }
+    assert!(w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap().stopped);
+    assert!((68.0..69.1).contains(&pos(w).x));
+    assert_eq!(w.resource::<Terrain>().get(12, steel), Tile::Steel);
+    for _ in 0..110 {
+        step(w, &mut time, default(), default())
+    }
+    assert!(w.query::<&crate::game::Bullet>().iter(w).next().is_none());
+}
+
+#[test]
+fn manta_marks_two_distinct_positions_and_never_moves() {
+    use crate::terrain::{Terrain, Tile};
+    let (mut app, mut time, boss, player, y) = open_floor(3);
+    let w = app.world_mut();
+    let at = w.get::<Transform>(boss).unwrap().translation;
+    let row = (y as usize + 20) / 4;
+    for _ in 0..50 {
+        step(w, &mut time, default(), default())
+    }
+    w.get_mut::<Transform>(player).unwrap().translation.x = 48.;
+    w.resource_mut::<Terrain>().set(26, row, Tile::Brick);
+    for _ in 50..90 {
+        step(w, &mut time, default(), default())
+    }
+    let parts = w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap().parts;
+    assert_eq!((parts[0].pos.x, parts[1].pos.x), (104., 48.));
+    assert_eq!(w.resource::<Terrain>().get(26, row), Tile::Brick);
+    step(w, &mut time, default(), default());
+    assert_eq!(w.resource::<Terrain>().get(26, row), Tile::Empty);
+    w.get_mut::<Transform>(player).unwrap().translation.x = 104.;
+    w.resource_mut::<Terrain>().set(12, row, Tile::Brick);
+    for _ in 91..169 {
+        step(w, &mut time, default(), default())
+    }
+    assert_eq!(w.resource::<Terrain>().get(12, row), Tile::Empty);
+    assert_eq!(w.get::<Transform>(boss).unwrap().translation, at);
+}
+
+#[test]
+fn rail_locks_an_angle_then_pierces_brick_until_steel() {
+    use crate::terrain::{Terrain, Tile};
+    let (mut app, mut time, boss, player, y) = open_floor(7);
+    let w = app.world_mut();
+    let row = (y as usize + 104) / 4;
+    for (r, tile) in [(row + 6, Tile::Brick), (row, Tile::Steel), (row - 4, Tile::Brick)] {
+        w.resource_mut::<Terrain>().set(26, r, tile)
+    }
+    for _ in 0..55 {
+        step(w, &mut time, default(), default())
+    }
+    let aim = w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap().aim;
+    assert_eq!(aim, Vec2::NEG_Y);
+    w.get_mut::<Transform>(player).unwrap().translation.x = 48.;
+    for _ in 55..94 {
+        step(w, &mut time, default(), default())
+    }
+    assert_eq!(w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap().aim, aim);
+    let map = w.resource::<Terrain>();
+    assert_eq!(map.get(26, row + 6), Tile::Empty);
+    assert_eq!(map.get(26, row), Tile::Steel);
+    assert_eq!(map.get(26, row - 4), Tile::Brick);
+}
+
+#[test]
+fn all_districts_open_with_regular_fire_then_alternate_without_overlapping_attacks() {
+    use crate::game::boss::special::Move;
+    for district in 1..=10 {
+        let (mut a, mut time) = arena(district);
+        let w = a.world_mut();
+        shield_players(w);
+        let boss = w.resource::<CityRun>().boss.unwrap();
+        for e in w.query_filtered::<Entity, With<Enemy>>().iter(w).collect::<Vec<_>>() {
+            if e != boss {
+                w.despawn(e);
+            }
+        }
+        let mut regular = false;
+        let mut moves = Vec::new();
+        let mut barrages = 0;
+        let mut active = false;
+        let mut after = false;
+        for _ in 0..2100 {
+            step(w, &mut time, default(), default());
+            let ai = w.get::<Enemy>(boss).unwrap();
+            let current = ai.special.as_ref().unwrap().current(district);
+            if let Some((m, t)) = current {
+                assert_eq!(ai.attack.beat, Beat::Cooldown);
+                assert_eq!(barrages, 1, "signature must follow a finished volley");
+                if t == 0 {
+                    moves.push(m)
+                }
+                active = true;
+            } else if active {
+                after = true
+            }
+            let complete = ai.attack.beat == Beat::Cooldown;
+            let volley = w.resource_mut::<Messages<Sfx>>().drain().any(|s| s == Sfx::Barrage);
+            let muzzle = w.resource_mut::<Messages<Fx>>().drain().any(|fx| matches!(fx.kind, FxKind::Muzzle(_)));
+            if !volley && barrages == 0 && muzzle {
+                regular = true
+            }
+            if volley && complete {
+                barrages += 1
+            }
+            if barrages == 2 {
+                break;
+            }
+        }
+        use Move::*;
+        let expected: &[Move] = match district {
+            1 => &[Slam],
+            2 => &[Hunters],
+            3 => &[Mortar],
+            4 => &[Rush, Rush],
+            5 => &[Guns],
+            6 => &[Plough],
+            7 => &[Rail],
+            8 => &[Trail],
+            9 => &[],
+            _ => &[Towers, Rush, Rail, Guns, Crown],
+        };
+        assert_eq!(moves, expected, "district {district}");
+        assert!(regular && (district == 9 || after) && barrages == 2, "district {district}, shots {regular}, barrages {barrages}");
+    }
+}
+
+#[test]
+fn shootable_parts_take_their_own_damage_and_leave_the_hull_intact() {
+    use crate::game::Bullet;
+    for (d, frame, hp) in [(2, 1, 1), (5, 1, 3), (6, 1, 2), (8, 28, 1), (10, 1, 2)] {
+        let (mut a, mut time, boss, player, _) = open_floor(d);
+        let w = a.world_mut();
+        for _ in 0..frame {
+            step(w, &mut time, default(), default())
+        }
+        let enemy = w.get::<Enemy>(boss).unwrap();
+        let original = enemy.hp;
+        let part = enemy.special.as_ref().unwrap().parts[0];
+        assert_eq!(part.hp, hp);
+        for n in 1..=hp {
+            let pos = part.pos - Vec2::Y * 2.;
+            w.spawn((
+                Bullet { owner: player, team: Team::Player(0), dir: Dir::Up, speed: 140., power: false, trees: false, heavy: false },
+                Transform::from_translation(pos.extend(0.)),
+            ));
+            step(w, &mut time, default(), default());
+            let ai = w.get::<Enemy>(boss).unwrap();
+            assert_eq!(ai.special.as_ref().unwrap().parts[0].hp, hp - n, "district {d}");
+            assert_eq!(ai.hp, original, "district {d}");
+        }
+    }
+}
+
+#[test]
+fn goliath_has_an_open_rear_and_plates_stay_broken_after_rotation() {
+    let mut s = crate::game::boss::special::Special::new();
+    let r = crate::geom::rect_at(Vec2::ZERO, 4.);
+    let mut shot = |dir| s.intercept(9, Vec2::ZERO, r, dir);
+    assert!(!shot(Dir::Down));
+    for _ in 0..5 {
+        assert!(shot(Dir::Up))
+    }
+    assert!(!shot(Dir::Up));
+    for _ in 0..2 {
+        assert!(shot(Dir::Left))
+    }
+    assert!(!shot(Dir::Left));
+    assert!(shot(Dir::Right));
+    s.rotate(3.);
+    assert_eq!(s.plates, [0, 0, 1]);
+    assert!(!s.intercept(9, Vec2::ZERO, r, Dir::Right));
+}
+
+#[test]
+fn slam_breaks_bricks_at_the_wavefront_and_plough_leaves_ice() {
+    use crate::terrain::{Terrain, Tile};
+    let (mut a, mut time, _, _, bottom) = open_floor(1);
+    let w = a.world_mut();
+    let row = (bottom as usize + 168) / 4;
+    w.resource_mut::<Terrain>().set(40, row, Tile::Brick);
+    w.resource_mut::<Terrain>().set(39, row, Tile::Steel);
+    for _ in 0..90 {
+        step(w, &mut time, default(), default())
+    }
+    assert_eq!(w.resource::<Terrain>().get(40, row), Tile::Brick);
+    for _ in 0..13 {
+        step(w, &mut time, default(), default())
+    }
+    assert_eq!(w.resource::<Terrain>().get(40, row), Tile::Empty);
+    assert_eq!(w.resource::<Terrain>().get(39, row), Tile::Steel);
+    let (mut a, mut time, boss, _, bottom) = open_floor(6);
+    let w = a.world_mut();
+    for _ in 0..150 {
+        step(w, &mut time, default(), default())
+    }
+    assert_eq!(w.resource::<Terrain>().at(104., bottom + 136.), Tile::Ice);
+    let blade = w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap().parts[0];
+    assert!(blade.pos.y < bottom + 90. && blade.hp == 2);
 }

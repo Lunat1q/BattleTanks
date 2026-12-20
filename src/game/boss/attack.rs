@@ -35,7 +35,7 @@ pub struct Volley {
 }
 
 impl Volley {
-    fn aim(strike: Strike, boss: Vec2, target: Option<Vec2>) -> Self {
+    pub(super) fn aim(strike: Strike, boss: Vec2, target: Option<Vec2>) -> Self {
         use Dir::*;
         use Strike::*;
         let barrage =

@@ -107,6 +107,8 @@ src/
     boss.rs           # City Run boss and sentry firing, HP phases, brick ring and sentry placement
     boss/attack.rs    # Attack steps through rules::boss_kit. Volley supplies lanes to gfx and the pilot
                       # and shell origins to the simulation. Protocol 7 stores the cycle step, timer and target.
+    boss/special.rs   # signature moves (Special, one per district boss): 60 Hz step clock, shootable parts, Goliath's
+                      # plates, heavy rounds; gfx/boss.rs draws their warnings from the same stage. Protocol 8
     combat.rs         # fly_bullets (sub-steps: tanks, bases, terrain; bullet-vs-bullet) -> Hit; resolve_hits;
                       # can_hit / opposing / hurts_base by side in VERSUS (pure)
     versus.rs         # VERSUS (ADR 0019, 0020, 0023): base + spawn spots per side by field width, Match (setup, drafted armies, round wins;

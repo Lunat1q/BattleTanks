@@ -94,7 +94,7 @@ pub fn take(world: &mut World) -> Vec<u8> {
                 put_opt(&mut w, v);
             }
         } else if let Some(b) = world.get::<Bullet>(e) {
-            w.u8(1).u32(slot(b.owner)).u8(team(b.team)).u8(index(&Dir::ALL, &b.dir)).f32(b.speed).bool(b.power).bool(b.trees);
+            w.u8(1).u32(slot(b.owner)).u8(team(b.team)).u8(index(&Dir::ALL, &b.dir)).f32(b.speed).bool(b.power).bool(b.trees).bool(b.heavy);
         } else if let Some(p) = world.get::<PowerUp>(e) {
             w.u8(2).u8(index(&PowerKind::ALL, &p.0)).bool(world.get::<Stash>(e).is_some());
             put_opt(&mut w, world.get::<Expires>(e).map(|x| x.0));
@@ -152,8 +152,8 @@ pub fn apply(world: &mut World, bytes: &[u8]) -> Option<()> {
                     ec.insert(Armour(v));
                 }
             }
-            Kind::Bullet { owner, team, dir, speed, power, trees } => {
-                _ = ec.insert(Bullet { owner: ent(owner), team, dir, speed, power, trees })
+            Kind::Bullet { owner, team, dir, speed, power, trees, heavy } => {
+                _ = ec.insert(Bullet { owner: ent(owner), team, dir, speed, power, trees, heavy })
             }
             Kind::Power { kind, stash, life } => {
                 ec.insert(PowerUp(kind));
@@ -438,14 +438,43 @@ fn put_tank(w: &mut W, t: &Tank, g: &Gun, e: Option<&Enemy>) {
                 if let Some(p) = a.target {
                     w.vec2(p);
                 }
+                let s = e.special.as_deref().expect("district boss state");
+                w.bool(s.queued).u16(s.tick).f32(s.carry).u8(index(&Dir::ALL, &s.dir)).vec2(s.aim).f32(s.distance).bool(s.stopped);
+                for part in s.parts {
+                    w.vec2(part.pos).u8(part.hp).u16(part.fuse);
+                }
+                for hp in s.plates {
+                    w.u8(hp);
+                }
+                w.f32(s.turn);
             }
         }
     }
 }
 
+fn get_special(r: &mut R) -> Option<Box<boss::special::Special>> {
+    use boss::special::{Part, Special};
+    let mut s = Special {
+        queued: r.bool()?,
+        tick: r.u16()?,
+        carry: r.f32()?,
+        dir: r.pick(&Dir::ALL)?,
+        aim: r.vec2()?,
+        distance: r.f32()?,
+        stopped: r.bool()?,
+        ..default()
+    };
+    for part in &mut s.parts {
+        *part = Part { pos: r.vec2()?, hp: r.u8()?, fuse: r.u16()? };
+    }
+    s.plates = [r.u8()?, r.u8()?, r.u8()?];
+    s.turn = r.f32()?;
+    Some(Box::new(s))
+}
+
 enum Kind {
     Tank { tank: Tank, gun: Gun, enemy: Option<Enemy>, timers: [Option<f32>; 5] },
-    Bullet { owner: u32, team: Team, dir: Dir, speed: f32, power: bool, trees: bool },
+    Bullet { owner: u32, team: Team, dir: Dir, speed: f32, power: bool, trees: bool, heavy: bool },
     Power { kind: PowerKind, stash: bool, life: Option<f32> },
     Base(usize),
 }
@@ -486,6 +515,7 @@ fn get_thing(r: &mut R) -> Option<Thing> {
                     } else {
                         default()
                     },
+                    special: if rank == Rank::Boss { Some(get_special(r)?) } else { None },
                 })
             } else {
                 None
@@ -499,6 +529,7 @@ fn get_thing(r: &mut R) -> Option<Thing> {
             speed: r.f32()?,
             power: r.bool()?,
             trees: r.bool()?,
+            heavy: r.bool()?,
         },
         2 => Kind::Power { kind: r.pick(&PowerKind::ALL)?, stash: r.bool()?, life: get_opt(r)? },
         n @ 3..=4 => Kind::Base(n as usize - 3),

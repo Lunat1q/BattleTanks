@@ -2,6 +2,7 @@
 //! Sentries arrive after a boss barrage and fall with the boss.
 
 mod attack;
+pub mod special;
 pub use attack::{Attack, Beat, entry};
 
 use super::city::{CityRun, Reach};
@@ -53,10 +54,11 @@ pub fn act(
     reach: Option<Res<Reach>>,
     mut terrain: ResMut<Terrain>,
     mut rng: ResMut<Rng>,
-    mut tanks: Query<(Entity, &Transform, &mut Tank, Option<&mut Gun>, Option<&mut Enemy>, Has<Spawning>)>,
+    mut tanks: Query<(Entity, &mut Transform, &mut Tank, Option<&mut Gun>, Option<&mut Enemy>, Has<Spawning>)>,
     mut fx: MessageWriter<Fx>,
     mut sfx: MessageWriter<Sfx>,
     ids: Ids,
+    mut hits: MessageWriter<combat::Hit>,
 ) {
     let (Some(city), Some(reach)) = (city, reach) else { return };
     let dt = time.delta_secs().min(0.05);
@@ -66,18 +68,27 @@ pub fn act(
     let rects: Vec<Rect> = tanks.iter().map(|(_, tf, t, ..)| rect_at(tf.translation.xy(), t.size)).collect();
     let sentries = tanks.iter().filter(|(.., e, _)| e.as_ref().is_some_and(|e| e.rank == Rank::Sentry)).count();
     // Spawn order: a tie for the nearest player goes the same way on every machine.
-    let players: Vec<Vec2> = tanks
+    let targets: Vec<_> = tanks
         .iter()
         .sort_by_key::<Entity, _>(|e| order(&ids, *e))
-        .filter(|(_, _, t, _, e, spawning)| e.is_none() && !spawning && matches!(t.team, Team::Player(_)))
-        .map(|(_, tf, ..)| tf.translation.xy())
+        .filter(|(_, _, _, _, _, spawning)| !spawning)
+        .filter_map(|(e, tf, tank, ..)| match tank.team {
+            Team::Player(i) => Some((e, tf.translation.xy(), i)),
+            _ => None,
+        })
+        .collect();
+    let players: Vec<_> = targets.iter().map(|t| t.1).collect();
+    let obstacles: Vec<_> = tanks
+        .iter()
+        .filter(|(e, _, t, ..)| Some(*e) != city.boss && !matches!(t.team, Team::Player(_)))
+        .map(|(_, tf, t, ..)| rect_at(tf.translation.xy(), t.size))
         .collect();
     let kit = rules::boss_kit(session.stage);
-    let mut shells: Vec<(Entity, Vec2, Dir, f32)> = Vec::new();
+    let mut shells: Vec<special::Shot> = Vec::new();
     let mut call = 0;
     let mut fortify = None;
     // Spawn order: each sentry draws its next fire gap from the shared dice.
-    for (e, tf, mut tank, gun, enemy, spawning) in tanks.iter_mut().sort_by_key::<Entity, _>(|e| order(&ids, *e)) {
+    for (e, mut tf, mut tank, gun, enemy, spawning) in tanks.iter_mut().sort_by_key::<Entity, _>(|e| order(&ids, *e)) {
         let (Some(mut gun), Some(mut ai)) = (gun, enemy) else { continue };
         let pos = tf.translation.xy();
         match ai.rank {
@@ -91,7 +102,7 @@ pub fn act(
                 if ai.fire_in <= 0.0 {
                     let (lo, hi) = ai.rank.fire_gap(session.stage);
                     ai.fire_in = rng.range(lo, hi);
-                    shells.extend(Dir::ALL.map(|d| (e, pos + d.vec() * 6.0, d, gun.stats.bullet_speed)));
+                    shells.extend(Dir::ALL.map(|d| (e, pos + d.vec() * 6.0, d, gun.stats.bullet_speed, false)));
                     // A quarter turn per volley: it reads as a spinning gun.
                     tank.dir = Dir::ALL[(Dir::ALL.iter().position(|&d| d == tank.dir).unwrap_or(0) + 1) % 4];
                 }
@@ -116,6 +127,48 @@ pub fn act(
                     }
                 }
                 let gap = rules::boss_barrage_gap(session.stage, kit.rage && ai.phase >= 3);
+                if session.stage == 9
+                    && let Some(s) = ai.special.as_mut()
+                {
+                    s.rotate(dt)
+                }
+                // A completed volley schedules a signature move after the ordinary gun window.
+                // Freeze the barrage clock until the entire move, including recovery, finishes.
+                if ai.special.as_ref().is_some_and(|s| s.queued) {
+                    ai.attack.remaining = (ai.attack.remaining.min(gap) - dt).max(0.);
+                    if ai.attack.remaining > 0. {
+                        continue;
+                    }
+                    tank.want = None;
+                    tank.slide = 0.;
+                    gun.trigger = false;
+                    let mut current = pos;
+                    let done = ai.special.as_mut().unwrap().run(
+                        dt,
+                        session.stage,
+                        &mut current,
+                        &mut tank,
+                        &mut special::Arena {
+                            owner: e,
+                            players: &targets,
+                            obstacles: &obstacles,
+                            view: &view,
+                            terrain: &mut terrain,
+                            shots: &mut shells,
+                            hits: &mut hits,
+                            fx: &mut fx,
+                            sfx: &mut sfx,
+                        },
+                    );
+                    tf.translation.x = current.x;
+                    tf.translation.y = current.y;
+                    if done {
+                        ai.attack.remaining = 4.0_f32.min(gap);
+                        ai.fire_in = ai.fire_in.max(rules::AIM_TIME);
+                        ai.turn_in = 0.;
+                    }
+                    continue;
+                }
                 let fired = ai.attack.tick(dt, kit, gap, pos, &players);
                 if attack.is_some_and(|a| a.beat == Beat::Cooldown) && ai.attack.beat == Beat::Charge {
                     sfx.write(Sfx::BossCharge);
@@ -128,7 +181,13 @@ pub fn act(
                 }
                 if let Some(volley) = fired {
                     let speed = gun.stats.bullet_speed * 0.75;
-                    shells.extend(volley.shells(tank.size, view.bottom).into_iter().map(|(p, d)| (e, p, d, speed)));
+                    shells.extend(volley.shells(tank.size, view.bottom).into_iter().map(|(p, d)| (e, p, d, speed, false)));
+                    if ai.attack.beat == Beat::Cooldown
+                        && session.stage != 9
+                        && let Some(s) = ai.special.as_mut()
+                    {
+                        s.queued = true;
+                    }
                     sfx.write(Sfx::Barrage);
                     if ai.phase >= 1 && !volley.artillery && ai.attack.beat == Beat::Cooldown {
                         call = rules::sentry_cap(session.stage).saturating_sub(sentries);
@@ -138,9 +197,9 @@ pub fn act(
             _ => {}
         }
     }
-    for (owner, pos, dir, speed) in shells {
+    for (owner, pos, dir, speed, heavy) in shells {
         commands.spawn((
-            Bullet { owner, team: Team::Enemy, dir, speed, power: false, trees: false },
+            Bullet { owner, heavy, team: Team::Enemy, dir, speed, power: false, trees: false },
             Transform::from_translation(pos.extend(0.0)),
             DespawnOnExit(Screen::Stage),
         ));

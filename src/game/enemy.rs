@@ -108,7 +108,7 @@ pub fn think(
             Team::Npc(side) => run.frozen[side] > 0.0,
             _ => run.freeze > 0.0,
         };
-        if frozen {
+        if frozen || ai.special.as_ref().is_some_and(|s| s.tick > 0) {
             tank.want = None;
             gun.trigger = false;
             continue;

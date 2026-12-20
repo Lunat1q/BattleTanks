@@ -363,6 +363,19 @@ can't be read is never written.
   every cross. Dredger cycles through row, column and cross. Lancer uses the top edge and Viper alternates
   left and top, with a red cross between strikes. Goliath fires from top and left together, then a red cross.
   Overlord opens with a red cross and alternates bottom/right and top/left artillery between red crosses.
+- **Signature moves** (`game/boss/special.rs`, roadmap 3.3). After each finished barrage the boss uses its regular gun
+  through the cooldown, then its signature move. Boss gun and sentries hold fire for the whole move, recovery
+  included; then 4 s (or the barrage gap, if shorter) to the next warning. Timed in 60 Hz steps. Anvil: a ground slam
+  expanding from its tracks, breaking brick. Jackal: two shootable hunters chase players and blow up (their blast
+  can hit Jackal, credited to the nearest player). Manta: two mortar rounds on separate marked squares 1.3 s apart,
+  over cover. Ram: two three-hull charges, each with a fresh 1.2 s rev; brick breaks, steel stops it. Twin Fang: a
+  three-shot burst and a heavy round that pierces brick (12 wide); three hits disable a gun for the move. Dredger:
+  ploughs forward laying ice, then launches a blade that breaks after two hits. Lancer: the barrel tracks for 0.9 s,
+  locks for 0.65 s, then a rail shot through brick until steel. Viper: a turning trail of six venom patches with
+  shootable cores. Goliath has no move: armour plates (front 5 hits, sides 2 each, open rear) rotate every 3 s, all
+  fight. Overlord: two towers firing artillery, then Ram's charge, Lancer's rail, Twin Fang's guns and a double
+  cross; its crown is exposed at the end and takes double damage. LAN protocol 8 carries the move's state and heavy
+  rounds. The bunker's BOSSES rows name each move.
 - **HP phases** act once each with a short sting. At 2/3 HP the boss begins replenishing **sentries** after
   the last shot of each red barrage, up to 1 + d/5. They appear with a red square and twinkle on reachable
   ground at least 24 units from every tank. They fire four ways between warnings, turn a quarter turn per

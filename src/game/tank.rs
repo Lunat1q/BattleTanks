@@ -203,6 +203,7 @@ pub fn fire(
         commands.spawn((
             Bullet {
                 owner: e,
+                heavy: false,
                 team: tank.team,
                 dir: tank.dir,
                 speed: gun.stats.bullet_speed,

@@ -60,7 +60,7 @@ pub fn fly_bullets(
     session: Res<Session>,
     bases: Query<(&Base, &Transform), Without<Bullet>>,
     mut bullets: Query<(Entity, &mut Bullet, &mut Transform)>,
-    tanks: Query<(Entity, &Tank, &Transform, Option<&Enemy>), (Without<Bullet>, Without<Spawning>)>,
+    mut tanks: Query<(Entity, &Tank, &Transform, Option<&mut Enemy>), (Without<Bullet>, Without<Spawning>)>,
     mut hits: MessageWriter<Hit>,
     mut fx: MessageWriter<Fx>,
     mut sfx: MessageWriter<Sfx>,
@@ -76,6 +76,7 @@ pub fn fly_bullets(
         .sort_by_key::<Entity, _>(|e| order(&ids, *e))
         .map(|(e, t, tf, en)| (e, t.team, rect_at(tf.translation.xy(), t.size), en.map(|en| en.rank)))
         .collect();
+    let boss = targets.iter().find(|e| e.3 == Some(Rank::Boss)).map(|e| (e.0, e.2.center()));
     let versus = session.mode == Mode::Versus;
     let bases: Vec<(usize, Vec2)> = bases.iter().map(|(b, tf)| (b.0, tf.translation.xy())).collect();
     let mut swept: Vec<(Entity, Team, Rect)> = Vec::new();
@@ -88,7 +89,18 @@ pub fn fly_bullets(
         let mut gone = false;
         for _ in 0..steps {
             pos += b.dir.vec() * (total / steps as f32);
-            let r = rect_at(pos, BULLET_SIZE);
+            let r = rect_at(pos, if b.heavy { 12. } else { BULLET_SIZE });
+            if matches!(b.team, Team::Player(_))
+                && let Some((id, center)) = boss
+                && let Ok((_, _, _, Some(mut enemy))) = tanks.get_mut(id)
+                && let Some(s) = enemy.special.as_deref_mut()
+                && s.intercept(session.stage, center, r, b.dir)
+            {
+                fx.write(Fx { kind: FxKind::Sparks, pos });
+                sfx.write(Sfx::ArmorHit);
+                gone = true;
+                break;
+            }
             if let Some(&(t, team, _, _)) = targets.iter().find(|(t, team, tr, rank)| {
                 *t != b.owner && (can_hit(b.team, *team, settings.friendly_fire, versus) || shields(b.team, *rank)) && overlaps(r, *tr)
             }) {
@@ -112,6 +124,9 @@ pub fn fly_bullets(
                 break;
             }
             // The edges of the view are the edges of the world (City Run scrolls it).
+            if b.heavy {
+                terrain.replace_in(r, crate::terrain::Tile::Brick, crate::terrain::Tile::Empty)
+            }
             let off_view = (r.min.y < view.bottom || r.max.y > view.top()).then_some(Impact::Edge);
             let player = matches!(b.team, Team::Player(_));
             let spare = b.team.side().filter(|_| versus);
@@ -146,7 +161,7 @@ pub fn fly_bullets(
             tf.translation.x = pos.x;
             tf.translation.y = pos.y;
             let r = Rect::from_corners(start, pos);
-            let pad = Vec2::splat(BULLET_SIZE / 2.0);
+            let pad = Vec2::splat(if b.heavy { 6. } else { BULLET_SIZE / 2.0 });
             swept.push((e, b.team, Rect { min: r.min - pad, max: r.max + pad }));
         }
     }
@@ -194,7 +209,9 @@ pub fn resolve_hits(
         let pos = tf.translation.xy();
         match (tank.team, hit.by, enemy) {
             (Team::Enemy, Team::Player(p), Some(mut enemy)) => {
-                enemy.hp = enemy.hp.saturating_sub(1);
+                let exposed =
+                    matches!(enemy.special.as_ref().and_then(|s| s.current(session.stage)), Some((boss::special::Move::Crown, 103..)));
+                enemy.hp = enemy.hp.saturating_sub(if exposed { 2 } else { 1 });
                 if enemy.hp > 0 {
                     commands.entity(hit.target).insert(HitFlash(0.12));
                     fx.write(Fx { kind: FxKind::ArmorHit(tank.size), pos });
@@ -415,6 +432,7 @@ mod tests {
             turn_in: 1.0,
             fire_in: 1.0,
             attack: default(),
+            special: None,
             phase: 0,
         };
         let heavy = world.spawn((Tank::new(Team::Enemy, Dir::Down, 32.0), enemy, Transform::default())).id();
@@ -457,6 +475,7 @@ mod tests {
             turn_in: 1.0,
             fire_in: 1.0,
             attack: default(),
+            special: None,
             phase: 0,
         };
         let mine = world.spawn((Tank::new(Team::Npc(0), Dir::Up, 30.0), npc(EnemyKind::Basic), Transform::default())).id();

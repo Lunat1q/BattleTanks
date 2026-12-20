@@ -349,6 +349,7 @@ pub struct Enemy {
     pub turn_in: f32,
     pub fire_in: f32,
     pub attack: boss::Attack,
+    pub special: Option<Box<boss::special::Special>>,
     /// District boss: HP phases already acted on (`rules::boss_phase`).
     pub phase: u8,
 }
@@ -376,6 +377,8 @@ pub struct Bullet {
     pub power: bool,
     /// A power shell that hasn't cut into trees yet (it cuts only the first ones it meets).
     pub trees: bool,
+    /// Twin Fang’s heavy round continues through brick.
+    pub heavy: bool,
 }
 
 /// A base to defend; the number is its side (0 bottom centre, 1 top centre in VERSUS).

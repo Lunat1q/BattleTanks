@@ -197,6 +197,7 @@ pub fn spawn_enemy(commands: &mut Commands, kind: EnemyKind, rank: Rank, pos: Ve
                 turn_in: rng.range(0.5, 2.0),
                 fire_in: rng.range(0.5, 1.5),
                 attack: default(),
+                special: (rank == Rank::Boss).then(|| Box::new(boss::special::Special::new())),
                 phase: 0,
             },
             Spawning(rules::SPAWN_TIME),

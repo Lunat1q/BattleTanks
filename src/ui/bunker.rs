@@ -115,7 +115,8 @@ fn boss_line(d: usize) -> String {
         .collect::<Vec<_>>()
         .join(">");
     let name = crate::city_map::title(d);
-    let mut line = format!("{d:>2}  {name:<14} HP {hp:>2}   {cycle}  SENTRIES");
+    let special = ["SLAM", "HUNTERS", "MORTAR", "CHARGE", "GUNS", "PLOUGH", "RAIL", "VENOM", "PLATES", "COMMAND"][d - 1];
+    let mut line = format!("{d:>2} {name:<14} HP {hp:>2} {special} {cycle} SENTRIES");
     for (on, label) in [(kit.echo, " ECHO"), (kit.rage, " RAGE"), (kit.fortify, " RING")] {
         if on {
             line.push_str(label);
