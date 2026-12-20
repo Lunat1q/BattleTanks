@@ -1335,3 +1335,6 @@ cima/baixo escolher   esq./dir. quantidade   A pronto   B voltar
 
 CPU WINS
 CPU VENCE
+
+TOUCH
+TOQUE

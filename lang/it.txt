@@ -1335,3 +1335,6 @@ su/giù scegli   sin./des. quantità   A pronto   B indietro
 
 CPU WINS
 VINCE LA CPU
+
+TOUCH
+TOUCH

@@ -35,6 +35,11 @@ All numbers live in `src/rules.rs` unless noted.
 - The tank's look grows with the level: level 0 has a short barrel, level 1 a long one, 2 twin barrels, 3 a heavy hull
   with side plates, 4 adds floats on the treads; from level 1 bright dots on the hull's back count the stars. Picking up
   a star flashes the tank white for 0.25 s.
+- A human tank's spawn shield shows 1P / 2P in the player's colour over it for 1.25 s after it appears (not in
+  BOOT CAMP, not on the CPU; a helmet doesn't bring it back).
+- Hit feedback: a shell stopped by steel or the field edge throws blue chips back towards the shooter; a hit that armour
+  survives (an enemy with HP left: HEAVY, turret, mini-boss, boss; level-4 armour holding) flashes amber at the tank's four corners; a kill
+  explodes.
 - Respawn shield 3 s; helmet 10 s. Hit by the other player → paralyzed 3 s (no move/fire), no damage — only with FRIENDLY FIRE on.
 - Fire on press, auto-repeat every 0.25 s while held, capped by bullets in flight.
 
@@ -101,7 +106,10 @@ brick heading reads over bricks.
   joined takes the first free card; B leaves it.
   - Empty card: a dim tank and a blinking "PRESS A TO JOIN" ("or Space / Enter" on hosts with a keyboard). When a pad
     is on but in no slot, the card says "CONTROLLER FOUND".
-  - Joined card: the device ("CONTROLLER", "KEYS WASD", or the machine's name over LAN) and "READY   B leave".
+    Phone touch controls show as "TOUCH"; with them on and no keyboard, the other card says "CONTROLLER" (a second
+    player needs a pad). The selected menu item is gold; the menu keeps room for both arrows, and every label is sized
+    to fit its line in all languages (tested).
+  - Joined card: the device ("CONTROLLER", "TOUCH", "KEYS WASD", or the machine's name over LAN) and "READY   B leave".
 - **Secret bunker** (offline only): on the title press left, right, left, up, up, A ("look left, right, left again,
   cross twice, honk": D-pad + A only, so a TV remote and the touch controls can do it; no B, which leaves a slot or
   quits a TV app from here). Any devices' presses count, in order; the A that finishes it neither joins nor picks a
@@ -359,8 +367,8 @@ can't be read is never written.
   row and column of the nearest player at that moment with amber bands and chevrons moving in from the view's left
   and top edges, where three shells per line then sweep in with the barrage (cover blocks them). Phases
   (`rules::boss_phase`: 2/3, 1/2, 1/3 HP) act once each, each with its own short sting (`BossPhase1-3`).
-- **Boss identity and warnings** (roadmap 2.4): each district's boss has its own model (`art_tanks::bosses`, same
-  footprint and gun origin) and callsign (ANVIL, JACKAL, MANTA, RAM, TWIN FANG, DREDGER, LANCER, VIPER, GOLIATH,
+- **Boss identity and warnings** (roadmap 2.4): each district's boss has its own model (`art_bosses`, roadmap 3.2: own hull,
+  tracks, turret and barrels; same footprint, hitbox and gun origin; silhouettes differ by more than 5 %, tested) and callsign (ANVIL, JACKAL, MANTA, RAM, TWIN FANG, DREDGER, LANCER, VIPER, GOLIATH,
   OVERLORD; names, not translated). The HUD's district track shows that boss's portrait: grey until it appears, large
   and red while it twinkles in, then red with its callsign. The boss's own row and column stay solid red bands; while
   an echo is due they pulse twice.
@@ -385,6 +393,11 @@ can't be read is never written.
   trenches, bunkers and tank traps; The Citadel steel courtyards, brick mazes, the moat and pillar halls. Each district
   keeps its height, turrets, minis and placed enemies (the world board's district table depends on them). No 8-row
   stretch of street appears twice anywhere in City Run (tested).
+- **District landmarks** (roadmap 3.2): each district paints its ground (`art_districts::paving`: Outskirts worn road
+  with grass verges, market bays, canal drains, cobbles, plate seams, frost drifts, timber quay, rail beds, Citadel
+  parade inlays), kept darker than steel and shells; Citadel Gate keeps the plain floor. The HUD shows the district's
+  emblem in place of the flag (Outskirts: a road into the city skyline; the scarecrow stays on its achievement). Citadel
+  Gate's bastion gates are iron portcullises with Overlord's star, gone when the gate opens.
 
 ## VERSUS (`game/versus.rs`, `versus_map.rs`, `ui/versus.rs`, ADR 0019-0023; plan M18, M27, M28)
 Built so far: the duel (V1), NPC armies (V2), setup, draft and rounds (V3), maps from the stages (V4).

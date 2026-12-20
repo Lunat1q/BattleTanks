@@ -136,7 +136,8 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, session: Res<Session>) {
             player_block(left, 0, &gfx, &session);
             left.spawn((text("", 2.6, DIM), Hud::Hi));
             left.spawn(Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, ..default() }).with_children(|s| {
-                s.spawn((ImageNode::new(gfx.flag.clone()), Node { width: vh(7), height: vh(7), ..default() }));
+                let (icon, size) = if session.mode == Mode::City { (&gfx.emblems[session.stage - 1], 10.) } else { (&gfx.flag, 7.) };
+                s.spawn((ImageNode::new(icon.clone()), Node { width: vh(size), height: vh(size), ..default() }));
                 s.spawn((text("", 5.0, INK), Hud::Stage));
             });
         });

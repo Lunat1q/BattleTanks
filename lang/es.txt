@@ -1335,3 +1335,6 @@ arriba/abajo elegir   izq./der. cantidad   A listo   B atrás
 
 CPU WINS
 GANA LA CPU
+
+TOUCH
+TÁCTIL

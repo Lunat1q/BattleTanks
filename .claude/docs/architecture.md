@@ -118,10 +118,15 @@ src/
   gfx/
     mod.rs            # Gfx handles (built at plugin time), colours, z layers, camera (FixedVertical 224) + bloom
     canvas.rs         # SDF painter -> Image; sd_box/rbox/circle/seg/poly, star, tileable noise   [pure]
-    art_tanks.rs      # 5 player (star levels 0-4: pips, floats) + 4 enemy tank models x 2 tread frames, mini-boss, boss, turret; grey (tinted by Sprite.color)
+    art_tanks.rs      # 5 player (star levels 0-4: pips, floats) + 4 enemy tank models x 2 tread frames, mini-boss, turret; grey (tinted by Sprite.color)
+    art_bosses.rs     # the 10 district bosses (ANVIL..OVERLORD): own hull, tracks, turret, barrels, x 2 tread frames; HUD
+                      # portrait = field sprite; test: silhouettes differ by > 5 %, only treads move
+    art_districts.rs  # City Run looks: HUD district emblem (Outskirts road, else badge_city's), ground paving per district
+                      # (none at Citadel Gate), Citadel Gate portcullis (iron bars, Overlord's star)
     art_world.rs      # brick, steel, water x3, trees, ice, ground, base (alive/destroyed); *_at point painters (+ gold_at)
     art_icons.rs      # bullet, particle dot, spawn sparkle, shield ring, flag; 6 power-up tiles (48 px pixel art on art_badges::tile)
-    world.rs          # terrain sub-cell sprites from the dirty list, water anim, attach/update tank/bullet/base/power-up sprites
+    world.rs          # terrain sub-cell sprites from the dirty list, water anim, attach/update tank/bullet/base/power-up sprites,
+                      # 1P / 2P tags over shielded human tanks, district paving, Citadel Gate portcullises (one sprite per gate)
     art_title.rs      # block_text: words built from terrain cells (Block: brick, steel, water, ice, trees, gold; art_world's
                       # *_at painters + font glyphs): the title logo (LOGO) and every screen heading; the player cards' frame
     font.rs           # 5x7 pixel font (A-Z, 0-9, - ! ? . ', Cyrillic, Ł, 37 accented capitals as base + mark) for block

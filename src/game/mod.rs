@@ -412,6 +412,8 @@ pub enum FxKind {
     Bricks,
     Leaves,
     Sparks,
+    Blocked(Dir),
+    ArmorHit(f32),
     TankBoom,
     BaseBoom,
     Points(u32),

@@ -227,6 +227,30 @@ mod tests {
     use super::*;
 
     #[test]
+    fn touch_and_pad_can_turn_while_holding_fire() {
+        let controls = Controls::default();
+        for touch in [true, false] {
+            let mut pad = Gamepad::default();
+            let mut stick = None;
+            pad.digital_mut().press(GamepadButton::South);
+            pad.analog_mut().set(GamepadAxis::LeftStickY, 1.);
+            let first = pad_intent(&pad, false, touch, &controls, &mut stick);
+            assert_eq!((first.dir, first.nav, first.assist), (Some(Dir::Up), Some(Dir::Up), touch));
+            assert!(first.fire && first.fire_pressed && first.confirm);
+            pad.digital_mut().clear();
+            pad.analog_mut().set(GamepadAxis::LeftStickY, 0.);
+            pad.analog_mut().set(GamepadAxis::LeftStickX, -1.);
+            let turn = pad_intent(&pad, false, touch, &controls, &mut stick);
+            assert_eq!((turn.dir, turn.nav), (Some(Dir::Left), Some(Dir::Left)));
+            assert!(turn.fire && !turn.fire_pressed && !turn.confirm);
+            pad.digital_mut().release(GamepadButton::South);
+            pad.analog_mut().set(GamepadAxis::LeftStickX, 0.);
+            let stop = pad_intent(&pad, false, touch, &controls, &mut stick);
+            assert!(stop.dir.is_none() && !stop.fire);
+        }
+    }
+
+    #[test]
     fn menus_answer_to_player_one_unless_p2_menus_is_on() {
         let (one, two) = (Device::KeysLeft, Device::Pad(Entity::from_raw_u32(7).unwrap()));
         assert_eq!(menu_muted([Some(one), Some(two)], false), Some(two));

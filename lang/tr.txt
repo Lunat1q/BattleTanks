@@ -1335,3 +1335,6 @@ yukarı/aşağı seç   sol/sağ adet   A hazır   B geri
 
 CPU WINS
 CPU KAZANDI
+
+TOUCH
+DOKUNMATİK

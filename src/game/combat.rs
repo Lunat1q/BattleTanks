@@ -124,7 +124,7 @@ pub fn fly_bullets(
                         }
                     }
                     Impact::Steel | Impact::Edge => {
-                        fx.write(Fx { kind: FxKind::Sparks, pos });
+                        fx.write(Fx { kind: FxKind::Blocked(b.dir), pos });
                         if player {
                             sfx.write(Sfx::Steel);
                         }
@@ -197,6 +197,7 @@ pub fn resolve_hits(
                 enemy.hp = enemy.hp.saturating_sub(1);
                 if enemy.hp > 0 {
                     commands.entity(hit.target).insert(HitFlash(0.12));
+                    fx.write(Fx { kind: FxKind::ArmorHit(tank.size), pos });
                     sfx.write(Sfx::ArmorHit);
                     rumble.write(Rumble::hit(p));
                     continue;
@@ -237,6 +238,7 @@ pub fn resolve_hits(
                 enemy.hp = enemy.hp.saturating_sub(1);
                 if enemy.hp > 0 {
                     commands.entity(hit.target).insert(HitFlash(0.12));
+                    fx.write(Fx { kind: FxKind::ArmorHit(tank.size), pos });
                     sfx.write(Sfx::ArmorHit);
                     rumble.write_batch(p.map(Rumble::hit));
                     continue;
@@ -264,7 +266,7 @@ pub fn resolve_hits(
                 if (by == Team::Enemy || versus) && !shielded && rules::armour_holds(session.slots[p].as_ref().map_or(0, |s| s.level)) =>
             {
                 commands.entity(hit.target).insert(Armour(rules::ARMOUR_TIME));
-                fx.write(Fx { kind: FxKind::Sparks, pos });
+                fx.write(Fx { kind: FxKind::ArmorHit(tank.size), pos });
                 sfx.write(Sfx::ArmorHit);
                 rumble.write(Rumble::stunned(p));
             }
@@ -421,6 +423,9 @@ mod tests {
             world.write_message(Hit { target: heavy, by: Team::Player(0), shooter: heavy });
         }
         world.run_system_once(resolve_hits).unwrap();
+        let effects = world.resource::<Messages<Fx>>().iter_current_update_messages().map(|e| e.kind).collect::<Vec<_>>();
+        assert_eq!(effects.iter().filter(|f| matches!(f, FxKind::ArmorHit(_))).count(), hits.min(2));
+        assert_eq!(effects.iter().any(|f| matches!(f, FxKind::TankBoom)), hits >= 3);
         (world.query::<&PowerUp>().iter(world).count(), world.get_entity(old).is_ok())
     }
 

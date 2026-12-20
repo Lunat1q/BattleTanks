@@ -10,6 +10,7 @@
 //! `BT_DRILL=<step>` starts BOOT CAMP at that step, on its station (1 = the start; `BT_ANGER=<n>` sets the general's temper); `BT_BOSS=<district>` a bunker boss test
 //! (`BT_BOSS_TEST=1` also shows the bunker's BOSSES tab: `BT_SCREEN=bunker BT_TAB=3`).
 //! `BT_SOLO=1` starts a classic stage with player 1 only. `BT_SCREEN=joined2` the title with both players joined, `BT_NO_KEYS=1` a host without a keyboard (pad hints only).
+//! `BT_SCREEN=touchlan` joins the phone controls and selects LAN to check translated labels and player cards.
 //! Inert unless `BT_SHOT` is set, or `BT_REC` (the trailer recorder, `rec`: the same scenes, no screenshot; it quits).
 //! Trailer staging switches (autopilot, god mode, ...) live in `game::director`.
 
@@ -54,6 +55,11 @@ pub fn plugin(app: &mut App) {
     }
     if std::env::var("BT_BOSS_TEST").is_ok() || std::env::var("BT_BOSS").is_ok() {
         app.world_mut().resource_mut::<crate::Platform>().boss_test = true;
+    }
+    if std::env::var("BT_SCREEN").as_deref() == Ok("touchlan") {
+        app.add_systems(OnEnter(Screen::Title), |mut menu: ResMut<crate::ui::title::TitleMenu>| {
+            menu.sel = 1;
+        });
     }
     app.insert_resource(Shot { path, stage, city, versus, drill, boss, view, at: num("BT_SHOT_AT", 7.0), t: 0.0, taken: false, frames: 0 })
         .add_systems(Update, run);
@@ -153,6 +159,10 @@ fn run(
             Ok("hiscores") => next.set(Screen::HiScores),
             Ok("lan") => next.set(Screen::Lan),
             Ok("bunker") => next.set(Screen::Bunker),
+            Ok("touchlan") if session.players() == 0 => {
+                let pad = commands.spawn((Gamepad::default(), crate::input::TouchControls)).id();
+                session.slots[0] = Some(Slot::new(Device::Pad(pad)));
+            }
             Ok("joined") if session.players() == 0 => session.slots[0] = Some(Slot::new(Device::KeysLeft)),
             Ok("joined2") if session.players() == 0 => session.slots = keys(),
             Ok("stages") if session.players() == 0 => {

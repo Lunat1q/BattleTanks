@@ -169,40 +169,12 @@ pub fn enemies() -> Vec<[Image; 2]> {
     EnemyKind::ALL.iter().map(|&k| [draw(enemy_look(k), 0), draw(enemy_look(k), 1)]).collect()
 }
 
-/// City Run mini-boss and boss: heavier models, painted finer because they're drawn 24 and 32 units wide.
+/// City Run mini-boss, drawn 24 units wide.
 const MINI: Look =
     Look { hull: Vec2::new(5.0, 6.5), tread_w: 3.2, turret: 3.8, barrel_len: 8.0, barrel_w: 0.8, twin: true, plates: true, ..BASE };
-const BOSS: Look = Look {
-    hull: Vec2::new(5.4, 6.8),
-    tread_w: 2.6,
-    turret: 4.3,
-    barrel_len: 8.0,
-    barrel_w: 0.9,
-    twin: true,
-    plates: true,
-    nose: true,
-    ..BASE
-};
 
 pub fn mini() -> [Image; 2] {
     [0, 1].map(|f| paint(MINI, f, 12.0, 16.0).into_image())
-}
-
-/// District silhouettes. All use the same footprint and gun origin in the simulation.
-pub fn bosses() -> Vec<[Image; 2]> {
-    let models: [Look; crate::rules::CITY_DISTRICTS] = [
-        Look { twin: false, nose: false, barrel_w: 1.45, ..BOSS },
-        Look { hull: Vec2::new(4.0, 6.7), turret: 3.2, plates: false, tread_w: 3.8, ..BOSS },
-        Look { nose: false, floats: true, ..BOSS },
-        Look { twin: false, barrel_w: 1.7, turret: 3.6, nose: true, tread_w: 3.6, ..BOSS },
-        Look { turret: 3.3, tread_w: 4., barrel_w: 1.2, nose: false, ..BOSS },
-        Look { twin: false, barrel_w: 1.35, floats: true, plates: false, ..BOSS },
-        Look { hull: Vec2::new(4.2, 6.7), turret: 3.6, tread_w: 3.6, twin: false, nose: false, ..BOSS },
-        Look { nose: true, plates: false, floats: true, turret: 3.7, ..BOSS },
-        Look { turret: 4.8, barrel_w: 1.8, twin: false, nose: true, ..BOSS },
-        BOSS,
-    ];
-    models.into_iter().map(|look| [0, 1].map(|f| paint(look, f, 16.0, 16.0).into_image())).collect()
 }
 
 /// Bastion gun: riveted armour plate with a domed gun, facing up like the tanks.

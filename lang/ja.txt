@@ -1335,3 +1335,6 @@ up/down choose   left/right count   A ready   B back
 
 CPU WINS
 CPUの勝ち
+
+TOUCH
+タッチ

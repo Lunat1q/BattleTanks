@@ -330,6 +330,13 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [ ] Owner: Commander target times from full runs (1P and 2P); Easy counting for medals?
 - [ ] Owner: boss warnings readable on the couch; CPU match with one pad on the TV; LAN retry on two devices
 
+### M33 — Premium polish (roadmap Step 3, toward 1.0.0)
+- [x] 3.1: title says TOUCH for phone controls, gold selected item, labels fitted in all 13 languages; 1P / 2P tag
+  during the spawn shield; blocked-shot chips, armour-hit corner flashes (`BT_SCREEN=touchlan` smoke hook)
+- [x] 3.2: ten distinct boss models (`art_bosses`), district paving + HUD emblems, Citadel Gate portcullises
+- [ ] Owner: phone / TV playtests in the Android repo's `ROADMAP.md` 3.1 / 3.2 (new players, boss recognition while
+  turning, Anvil vs Ram)
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

@@ -125,7 +125,7 @@ pub const LOGO: [(&str, Block); 2] = [("BATTLE", Block::Brick), ("TANKS", Block:
 
 /// Player card frame, `W x H` chunky pixels, greyscale (the card tints it with the player's colour): notched
 /// corners, a bright outline, a bevel (light top-left, dark bottom-right) and a dark, slightly see-through fill.
-pub const FRAME: (usize, usize) = (30, 22);
+pub const FRAME: (usize, usize) = (36, 22);
 
 pub fn card_frame() -> Image {
     let (w, h) = FRAME;

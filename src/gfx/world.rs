@@ -1,6 +1,6 @@
 //! Sprites for logic entities: terrain sub-cells, tanks, bullets, base, power-ups.
 
-use super::{Gfx, player_color, rank_color, z};
+use super::{Gfx, art_districts::CITADEL_GATE, player_color, rank_color, z};
 use crate::game::*;
 use crate::geom::{FIELD, SUB};
 use crate::rules::Rank;
@@ -24,14 +24,14 @@ const SUB_PX: f32 = 32.0;
 pub fn plugin(app: &mut App) {
     app.add_systems(OnEnter(Screen::Stage), |mut commands: Commands| commands.insert_resource(TerrainSprites::default())).add_systems(
         Update,
-        (sync_terrain, animate_water, attach_tanks, tank_looks, shield_rings, attach_bullets, base_look, powerup_looks)
+        (sync_terrain, animate_water, attach_tanks, tank_looks, shield_rings, player_tags, attach_bullets, base_look, powerup_looks)
             .run_if(in_state(Screen::Stage))
             .after(Sim),
     );
 }
 
 /// Border plus ground: the 208-unit ground texture tiled up a tall City Run map and across a LARGE VERSUS field.
-fn spawn_floor(commands: &mut Commands, gfx: &Gfx, width: f32, height: f32) {
+fn spawn_floor(commands: &mut Commands, gfx: &Gfx, width: f32, height: f32, paving: Option<&Handle<Image>>) {
     commands.spawn((
         Sprite { color: Color::srgb(0.22, 0.25, 0.30), custom_size: Some(Vec2::new(width + 4.0, height + 4.0)), ..default() },
         Transform::from_xyz(width / 2.0, height / 2.0, z::GROUND - 0.1),
@@ -54,17 +54,36 @@ fn spawn_floor(commands: &mut Commands, gfx: &Gfx, width: f32, height: f32) {
                 Transform::from_xyz(x + w / 2.0, y + h / 2.0, z::GROUND),
                 DespawnOnExit(Screen::Stage),
             ));
+            if let Some(image) = paving {
+                commands.spawn((
+                    Sprite {
+                        image: image.clone(),
+                        custom_size: Some(Vec2::new(w, h)),
+                        rect: Some(Rect::new(0., FIELD - h, w, FIELD)),
+                        ..default()
+                    },
+                    Transform::from_xyz(x + w / 2., y + h / 2., z::GROUND + 0.1),
+                    DespawnOnExit(Screen::Stage),
+                ));
+            }
             x += w;
         }
         y += h;
     }
 }
 
-fn sync_terrain(mut commands: Commands, gfx: Res<Gfx>, terrain: Option<ResMut<Terrain>>, mut sprites: ResMut<TerrainSprites>) {
+fn sync_terrain(
+    session: Res<Session>,
+    mut commands: Commands,
+    gfx: Res<Gfx>,
+    terrain: Option<ResMut<Terrain>>,
+    mut sprites: ResMut<TerrainSprites>,
+) {
     let Some(mut terrain) = terrain else { return };
     if sprites.0.is_empty() {
         sprites.0 = vec![None; terrain.cols() * terrain.rows()];
-        spawn_floor(&mut commands, &gfx, terrain.width(), terrain.height());
+        let paving = if session.mode == Mode::City { gfx.paving[session.stage - 1].as_ref() } else { None };
+        spawn_floor(&mut commands, &gfx, terrain.width(), terrain.height(), paving);
     }
     if terrain.dirty.is_empty() {
         return;
@@ -73,6 +92,24 @@ fn sync_terrain(mut commands: Commands, gfx: Res<Gfx>, terrain: Option<ResMut<Te
         let i = y * terrain.cols() + x;
         if let Some(old) = sprites.0[i].take() {
             commands.entity(old).try_despawn();
+        }
+        // A bastion opens all its gate cells together. Store one sprite on the lower
+        // left cell so the ordinary dirty-cell pass removes it when the gate opens.
+        if session.mode == Mode::City && session.stage == CITADEL_GATE && terrain.get(x, y) == Tile::Gate {
+            if (x == 0 || terrain.get(x - 1, y) != Tile::Gate) && (y == 0 || terrain.get(x, y - 1) != Tile::Gate) {
+                let size = Vec2::new(32., 16.);
+                let centre = Vec2::new(x as f32, y as f32) * SUB + size * 0.5;
+                sprites.0[i] = Some(
+                    commands
+                        .spawn((
+                            Sprite { image: gfx.portcullis.clone(), custom_size: Some(size), ..default() },
+                            Transform::from_translation(centre.extend(z::WALL)),
+                            DespawnOnExit(Screen::Stage),
+                        ))
+                        .id(),
+                );
+            }
+            continue;
         }
         let plain = Color::WHITE;
         let (image, depth, color) = match terrain.get(x, y) {
@@ -113,7 +150,7 @@ fn animate_water(time: Res<Time>, gfx: Res<Gfx>, mut last: Local<usize>, mut wat
     }
 }
 
-fn attach_tanks(mut commands: Commands, gfx: Res<Gfx>, added: Query<(Entity, &Tank, &Transform), Added<Tank>>) {
+fn attach_tanks(mut commands: Commands, gfx: Res<Gfx>, session: Res<Session>, added: Query<(Entity, &Tank, &Transform), Added<Tank>>) {
     for (e, tank, tf) in &added {
         let size = tank.size;
         commands.entity(e).insert((Sprite { custom_size: Some(Vec2::splat(size)), ..default() }, Visibility::Hidden)).with_child((
@@ -126,6 +163,57 @@ fn attach_tanks(mut commands: Commands, gfx: Res<Gfx>, added: Query<(Entity, &Ta
             Transform::from_xyz(0.0, 0.0, -0.5),
         ));
         super::fx::spawn_sparkle(&mut commands, &gfx, tf.translation.xy());
+        if let Team::Player(i) = tank.team
+            && session.mode != Mode::Drill
+            && !session.is_cpu(i)
+        {
+            commands.spawn((
+                PlayerTag(e, 0.),
+                Text2d::new(format!("{}P", i + 1)),
+                TextFont::from_font_size(48.),
+                TextColor(player_color(i)),
+                Visibility::Hidden,
+                DespawnOnExit(Screen::Stage),
+            ));
+        }
+    }
+}
+
+/// Briefly match each human tank to its HUD slot. Keep text upright as the tank turns.
+/// Wait through the intro and spawn twinkle. A helmet pickup never restarts the label.
+#[derive(Component)]
+struct PlayerTag(Entity, f32);
+
+fn player_tags(
+    mut commands: Commands,
+    time: Res<Time>,
+    run: Res<StageRun>,
+    view: Res<View>,
+    paused: Res<Paused>,
+    tanks: Query<(&Transform, Has<Shield>, Has<Spawning>), With<Tank>>,
+    mut tags: Query<(Entity, &mut PlayerTag, &mut Transform, &mut Visibility, &mut TextColor), Without<Tank>>,
+) {
+    for (e, mut tag, mut tf, mut vis, mut color) in &mut tags {
+        let Ok((tank, shield, spawning)) = tanks.get(tag.0) else {
+            commands.entity(e).despawn();
+            continue;
+        };
+        if spawning || run.phase == Phase::Intro {
+            continue;
+        }
+        if !paused.0 {
+            tag.1 += time.delta_secs();
+        }
+        if !shield || tag.1 >= 1.25 || run.phase != Phase::Play {
+            commands.entity(e).despawn();
+            continue;
+        }
+        let at = tank.translation.xy();
+        let dy = if at.y + 20. > view.top() { -15. } else { 15. };
+        tf.translation = (at + Vec2::Y * dy).extend(z::TEXT);
+        tf.scale = Vec3::splat(0.14 * view.size / FIELD);
+        color.0 = color.0.with_alpha(((1.25 - tag.1) * 4.).min(1.));
+        *vis = Visibility::Inherited;
     }
 }
 
@@ -300,4 +388,41 @@ fn powerup_alpha(t: f32, left: Option<f32>) -> f32 {
     let warn = left.is_some_and(|l| l < crate::rules::POWERUP_WARN);
     let (rate, low) = if warn { (12.0, 0.15) } else { (4.0, 0.55) };
     if ((t * rate) as u32).is_multiple_of(2) { 1.0 } else { low }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::ecs::system::RunSystemOnce;
+
+    #[test]
+    fn portcullises_cover_their_gate_cells_and_disappear_when_opened() {
+        let mut district = crate::city_map::load(CITADEL_GATE);
+        district.terrain.dirty = district.terrain.cells().collect();
+        let cols = district.terrain.cols();
+        let mut world = World::new();
+        world.init_resource::<Gfx>();
+        world.init_resource::<TerrainSprites>();
+        world.insert_resource(Session { mode: Mode::City, stage: CITADEL_GATE, ..default() });
+        world.insert_resource(district.terrain);
+        world.run_system_once(sync_terrain).unwrap();
+
+        assert!(!district.gates.is_empty());
+        for cells in district.gates {
+            let sprites = &world.resource::<TerrainSprites>().0;
+            let entities: Vec<_> = cells.iter().filter_map(|&(x, y)| sprites[y * cols + x]).collect();
+            assert_eq!(entities.len(), 1);
+            let gate = entities[0];
+            let centre = world.get::<Transform>(gate).unwrap().translation.xy();
+            let size = world.get::<Sprite>(gate).unwrap().custom_size.unwrap();
+            assert_eq!(size.x * size.y, cells.len() as f32 * SUB * SUB);
+            for (x, y) in cells {
+                let cell = (Vec2::new(x as f32, y as f32) + Vec2::splat(0.5)) * SUB;
+                assert!((cell - centre).abs().cmplt(size * 0.5).all());
+                world.resource_mut::<Terrain>().set(x, y, Tile::Empty);
+            }
+            world.run_system_once(sync_terrain).unwrap();
+            assert!(world.get_entity(gate).is_err());
+        }
+    }
 }

@@ -1,6 +1,8 @@
 //! Rendering: procedural textures, camera, and visuals attached to logic entities.
 
 pub mod art_badges;
+mod art_bosses;
+mod art_districts;
 mod art_general;
 mod art_icons;
 pub(crate) mod art_map;
@@ -64,6 +66,9 @@ pub struct Gfx {
     pub ice: Handle<Image>,
     pub water: [Handle<Image>; 3],
     pub ground: Handle<Image>,
+    pub portcullis: Handle<Image>,
+    pub paving: [Option<Handle<Image>>; crate::rules::CITY_DISTRICTS],
+    pub emblems: [Handle<Image>; crate::rules::CITY_DISTRICTS],
     pub base: Handle<Image>,
     pub base_dead: Handle<Image>,
     pub bullet: Handle<Image>,
@@ -147,7 +152,7 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         players,
         enemies,
         mini: art_tanks::mini().map(&mut add),
-        bosses: pairs(art_tanks::bosses(), &mut add),
+        bosses: pairs(art_bosses::bosses(), &mut add),
         turret: add(art_tanks::turret()),
         city_backdrop: add(art_map::city_backdrop()),
         title_logo: add(art_title::block_text(&art_title::LOGO, 4.0)),
@@ -162,6 +167,9 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         ice: add(art_world::ice()),
         water: [0, 1, 2].map(|f| add(art_world::water(f))),
         ground: add(art_world::ground()),
+        portcullis: add(art_districts::portcullis()),
+        paving: std::array::from_fn(|i| (i + 1 != art_districts::CITADEL_GATE).then(|| add(art_districts::paving(i + 1)))),
+        emblems: std::array::from_fn(|i| add(art_districts::emblem(i + 1))),
         base: add(art_world::base(false)),
         base_dead: add(art_world::base(true)),
         bullet: add(art_icons::bullet()),

@@ -138,6 +138,25 @@ fn spawn_fx(mut commands: Commands, gfx: Res<Gfx>, mut rng: ResMut<FxRng>, mut e
                 emit(p, b(10, (15.0, 50.0), (0.35, 0.7), (2.4, 1.4), (lin(0.12, 0.42, 0.08, 1.0), lin(0.05, 0.16, 0.03, 0.0)), 0.04));
                 emit(p, b(4, (3.0, 10.0), (0.5, 0.8), (3.0, 7.0), (lin(0.08, 0.22, 0.06, 0.6), lin(0.04, 0.08, 0.03, 0.0)), 0.3));
             }
+            // A block throws blue chips back towards the shooter. A damaging hit on armour
+            // instead outlines the surviving tank with four small amber bursts.
+            FxKind::Blocked(dir) => {
+                let ice = (lin(0.45, 2.2, 4., 1.), lin(0.08, 0.5, 1.6, 0.));
+                emit(p, flash(0.12, (8., 3.), ice));
+                for sign in [-1., 1.] {
+                    let axis = -dir.vec() + dir.vec().perp() * sign * 1.35;
+                    emit(p, Burst { cone: Some((axis, 0.28)), ..b(4, (55., 94.), (0.13, 0.23), (3.2, 0.7), ice, 0.015) });
+                }
+            }
+            FxKind::ArmorHit(size) => {
+                let hot = (lin(4., 1.75, 0.15, 1.), lin(2., 0.35, 0.01, 0.));
+                for corner in [Vec2::ONE, Vec2::NEG_ONE, Vec2::new(-1., 1.), Vec2::new(1., -1.)] {
+                    emit(
+                        p + corner * (size * 0.43),
+                        Burst { cone: Some((corner, 0.18)), ..b(2, (20., 38.), (0.14, 0.21), (4.4, 0.8), hot, 0.1) },
+                    );
+                }
+            }
             FxKind::Sparks => {
                 emit(p, b(8, (50.0, 120.0), (0.1, 0.3), (1.8, 0.4), (lin(4.0, 4.0, 4.5, 1.0), lin(1.0, 0.8, 0.4, 0.0)), 0.02));
             }

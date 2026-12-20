@@ -97,10 +97,9 @@ fn step(card: usize, line: bool, dir: Dir, cards: usize, has_line: bool) -> (usi
     }
 }
 
-/// Fira Mono advances 0.6 em per glyph. Reserve both borders and the card's horizontal padding.
+/// Reserve both borders and the card's horizontal padding.
 fn title_size(name: &str, width: f32) -> f32 {
-    let em: f32 = name.chars().map(|c| if c as u32 >= 0x1100 { 1.0 } else { 0.6 }).sum();
-    ((width - 5.0) / em.max(1.0)).min(4.4)
+    fitted_size(name, width - 5.0, 4.4)
 }
 
 fn sync_layout(

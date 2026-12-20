@@ -1335,3 +1335,6 @@ góra/dół wybór   lewo/prawo liczba   A gotów   B wstecz
 
 CPU WINS
 WYGRYWA CPU
+
+TOUCH
+DOTYK

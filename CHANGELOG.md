@@ -2,6 +2,19 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.9.0 (2026-12-19)
+- 13 languages: SETTINGS > LANGUAGE, or AUTO follows your device
+- City Run: MISSION FAILED report with TRY AGAIN; clear results show your best time
+- City Run: three medals per district: CONQUEROR, EXPLORER, COMMANDER
+- Every district boss has its own tank and callsign, with clearer attack warnings
+- Each district has its own ground and HUD emblem; iron gates at Citadel Gate
+- VERSUS against the CPU when you play alone
+- BOOT CAMP is optional: every mode is open from the start
+- Your tank shows 1P / 2P as it appears; blocked shots and armour hits are easier to see
+- Phone controls show as TOUCH on the title
+- Dropped power-ups vanish after 20 s
+- LAN keeps both players' saves
+
 ## 0.8.4 (2026-12-08)
 - VERSUS: new SIZE row; LARGE (default) is a big field the camera shows whole
 - VERSUS: each base starts behind steel for 30 s, flashing brick as it ends

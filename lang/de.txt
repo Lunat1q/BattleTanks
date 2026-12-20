@@ -1335,3 +1335,6 @@ hoch/runter wählen   links/rechts Anzahl   A bereit   B zurück
 
 CPU WINS
 CPU GEWINNT
+
+TOUCH
+TOUCH

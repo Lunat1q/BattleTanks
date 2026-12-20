@@ -73,6 +73,12 @@ pub fn font(vh: f32) -> TextFont {
     TextFont { font: FontSource::families(crate::lang::current().families()), font_size: FontSize::Vh(vh), ..default() }
 }
 
+/// Fira Mono advances 0.6 em per glyph. Reserve a full em for CJK fallback glyphs.
+fn fitted_size(label: &str, width: f32, preferred: f32) -> f32 {
+    let em: f32 = label.chars().map(|c| if c as u32 >= 0x1100 { 1.0 } else { 0.6 }).sum();
+    preferred.min(width / em.max(1.0))
+}
+
 /// Full-screen centred column.
 pub fn screen_root() -> Node {
     Node {

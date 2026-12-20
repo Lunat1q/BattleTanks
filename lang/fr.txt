@@ -1335,3 +1335,6 @@ haut/bas choisir   gauche/droite nombre   A prêt   B retour
 
 CPU WINS
 LE CPU GAGNE
+
+TOUCH
+TACTILE

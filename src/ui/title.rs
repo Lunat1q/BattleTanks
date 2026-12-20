@@ -5,7 +5,7 @@
 use super::*;
 use crate::game::{Screen, Session, Sfx, Slot};
 use crate::geom::Dir;
-use crate::gfx::Gfx;
+use crate::gfx::{Gfx, art_title::FRAME};
 use crate::input::{Device, DeviceIntents, Intent};
 use crate::net::Net;
 
@@ -71,6 +71,28 @@ enum Item {
     Leave,
 }
 
+impl Item {
+    fn key(self) -> &'static str {
+        match self {
+            Item::Play => en("PLAY"),
+            Item::Lan => en("LAN CO-OP"),
+            Item::HiScores => en("HI SCORES"),
+            Item::Achievements => en("ACHIEVEMENTS"),
+            Item::Settings => en("SETTINGS"),
+            Item::Exit => en("EXIT"),
+            Item::Leave => en("LEAVE LAN"),
+        }
+    }
+}
+
+const MENU_WIDTH: f32 = 62.;
+const CARD_TEXT_WIDTH: f32 = FRAME.0 as f32 - 6.; // bevel and a clear pixel on either side
+
+/// Reserve both arrows even when another item is selected so navigation never moves the row.
+fn menu_size(label: &str) -> f32 {
+    fitted_size(&menu_label(true, label), MENU_WIDTH - 1., 4.8)
+}
+
 /// The menu. Linked, only what both machines can do together: no online boards, and no settings (the host's apply).
 fn items(linked: bool, platform: &crate::Platform) -> Vec<Item> {
     use Item::*;
@@ -120,13 +142,14 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, net: Res<
         Node { position_type: PositionType::Absolute, bottom: vh(1.5), right: vh(2), ..default() },
         DespawnOnExit(Screen::Title),
     ));
-    let n = items(net.linked(), &platform).len();
-    // The frame is 30 x 22 chunky pixels, so one pixel is 1 vh.
+    let menu_items = items(net.linked(), &platform);
+    let line = TextLayout::justify(Justify::Center).with_no_wrap();
+    // A frame pixel is 1 vh.
     let card = |slot: usize| {
         (
             Node {
-                width: vh(30),
-                height: vh(22),
+                width: vh(FRAME.0 as f32),
+                height: vh(FRAME.1 as f32),
                 flex_direction: FlexDirection::Column,
                 align_items: AlignItems::Center,
                 justify_content: JustifyContent::Center,
@@ -157,7 +180,7 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, net: Res<
             row.spawn(tank(1));
         });
         root.spawn(Node { height: vh(3), ..default() });
-        root.spawn(Node { align_items: AlignItems::Center, column_gap: vh(10), ..default() }).with_children(|row| {
+        root.spawn(Node { align_items: AlignItems::Center, column_gap: vh(3), ..default() }).with_children(|row| {
             for (slot, &color) in SLOT_COLORS.iter().enumerate() {
                 if slot == 1 {
                     row.spawn(Node {
@@ -165,19 +188,21 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, net: Res<
                         align_items: AlignItems::Center,
                         row_gap: vh(1.8),
                         // Fixed width: the selection marks ("> ... <") must not shift the cards.
-                        width: vh(54),
+                        width: vh(MENU_WIDTH),
                         ..default()
                     })
                     .with_children(|menu| {
-                        for i in 0..n {
-                            menu.spawn((text("", 4.8, INK), MenuLine(i)));
+                        for (i, item) in menu_items.iter().enumerate() {
+                            menu.spawn((text("", menu_size(t(item.key())), INK), line, MenuLine(i)));
                         }
                     });
                 }
                 row.spawn(card(slot)).with_children(|c| {
-                    c.spawn(text(tf("PLAYER {}", &[&(slot + 1)]), 4.4, color));
-                    c.spawn((text("", 2.8, INK), CardLine(slot, 0)));
-                    c.spawn((text("", 2.4, DIM), CardLine(slot, 1)));
+                    let player = tf("PLAYER {}", &[&(slot + 1)]);
+                    let size = fitted_size(&player, CARD_TEXT_WIDTH, 4.4);
+                    c.spawn((text(player, size, color), line));
+                    c.spawn((text("", 2.8, INK), line, CardLine(slot, 0)));
+                    c.spawn((text("", 2.4, DIM), line, CardLine(slot, 1)));
                 });
             }
         });
@@ -195,10 +220,11 @@ fn spawn(mut commands: Commands, session: Res<Session>, gfx: Res<Gfx>, net: Res<
     });
 }
 
-fn device_name(d: Device, net: &Net) -> String {
+fn device_name(d: Device, net: &Net, touch: bool) -> String {
     match d {
         Device::KeysLeft => t("KEYS WASD").into(),
         Device::KeysRight => t("KEYS ARROWS").into(),
+        Device::Pad(_) if touch => t("TOUCH").into(),
         Device::Pad(_) => t("CONTROLLER").into(),
         Device::Net(i) => net.names[i as usize].to_uppercase(),
         Device::Bot => t("CPU").into(),
@@ -310,7 +336,7 @@ fn refresh(
     net: Res<Net>,
     devices: Res<DeviceIntents>,
     platform: Res<crate::Platform>,
-    mut lines: Query<(&mut Text, &mut TextColor, Option<&MenuLine>, Option<&CardLine>, Has<PingLine>)>,
+    mut lines: Query<(&mut Text, &mut TextColor, &mut TextFont, Option<&MenuLine>, Option<&CardLine>, Has<PingLine>)>,
     mut cards: Query<(&Card, &mut ImageNode)>,
 ) {
     let items = items(net.linked(), &platform);
@@ -319,16 +345,22 @@ fn refresh(
     // Pads that are on but in no slot, handed to the empty cards in order (offline only: linked, pads are this
     // machine's alone and the cards show both machines).
     let mut free = devices.0.iter().filter(|(d, _)| matches!(d, Device::Pad(_)) && !joined.contains(d)).filter(|_| !net.linked());
+    // The phone's A button belongs to one slot. A second player needs a separate device.
+    let touch = !net.linked() && devices.0.iter().any(|(_, intent)| intent.assist);
     let card_text: Vec<(String, String)> = (0..2)
         .map(|i| match &session.slots[i] {
-            Some(s) => (device_name(s.device, &net), t("READY   B leave").into()),
+            Some(s) => (device_name(s.device, &net, devices.get(s.device).assist), t("READY   B leave").into()),
             None => {
-                let (a, b) = empty_card(free.next().is_some(), platform.keyboard && !net.linked());
+                let (a, b) = match free.next() {
+                    Some((_, intent)) if intent.assist => (t("TOUCH"), t("PRESS A TO JOIN")),
+                    None if touch && !platform.keyboard => (t("CONTROLLER"), t("PRESS A TO JOIN")),
+                    pad => empty_card(pad.is_some(), platform.keyboard && !net.linked()),
+                };
                 (a.into(), b.into())
             }
         })
         .collect();
-    for (mut txt, mut color, line, card, ping) in &mut lines {
+    for (mut txt, mut color, mut font, line, card, ping) in &mut lines {
         if ping {
             let s = match net.ping {
                 Some((rtt, delay)) => tf("LAN  round trip {} ms  -  input delay {} ({} ms)", &[&rtt, &delay, &(delay * 50).div_ceil(3)]),
@@ -337,27 +369,29 @@ fn refresh(
             set_text(&mut txt, s);
         }
         if let Some(MenuLine(i)) = line {
-            let label = match items.get(*i) {
-                Some(Item::Play) => t("PLAY"),
-                Some(Item::Lan) => t("LAN CO-OP"),
-                Some(Item::HiScores) => t("HI SCORES"),
-                Some(Item::Achievements) => t("ACHIEVEMENTS"),
-                Some(Item::Settings) => t("SETTINGS"),
-                Some(Item::Exit) => t("EXIT"),
-                Some(Item::Leave) => t("LEAVE LAN"),
-                None => "",
-            };
+            let label = items.get(*i).map_or("", |item| t(item.key()));
             set_text(&mut txt, menu_label(menu.sel == *i, label));
             // The modes wait for a player.
             let waiting = session.players() == 0 && items.get(*i) == Some(&Item::Play);
-            color.0 = if waiting { DIM } else { INK };
+            color.0 = if waiting {
+                DIM
+            } else if menu.sel == *i {
+                GOLD
+            } else {
+                INK
+            };
         }
         if let Some(&CardLine(i, row)) = card {
             let (a, b) = &card_text[i];
-            set_text(&mut txt, if row == 0 { a.clone() } else { b.clone() });
+            let value = if row == 0 { a } else { b };
+            if txt.0 != *value {
+                let size = fitted_size(value, CARD_TEXT_WIDTH, if row == 0 { 2.8 } else { 2.4 });
+                font.font_size = FontSize::Vh(size);
+                txt.0.clone_from(value);
+            }
             // The line that says to press A blinks.
             let base = if row == 0 { INK } else { DIM };
-            let press = session.slots[i].is_none() && (if row == 0 { a } else { b }) == t("PRESS A TO JOIN");
+            let press = session.slots[i].is_none() && value == t("PRESS A TO JOIN");
             color.0 = if press { SLOT_COLORS[i].with_alpha(blink) } else { base };
         }
     }
@@ -408,6 +442,52 @@ fn drive(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn first_press_joins_each_device_and_the_next_opens_play() {
+        for count in [1, 2] {
+            let pads = (1..=count)
+                .map(|id| (Device::Pad(Entity::from_raw_u32(id).unwrap()), Intent { confirm: true, assist: count == 1, ..default() }))
+                .collect();
+            let mut app = App::new();
+            app.init_resource::<Net>()
+                .init_resource::<Session>()
+                .init_resource::<TitleMenu>()
+                .init_resource::<NextState<Screen>>()
+                .insert_resource(crate::Platform { keyboard: false, ..default() })
+                .insert_resource(DeviceIntents(pads, None))
+                .add_message::<Sfx>()
+                .add_systems(Update, input);
+            app.update();
+            let world = app.world();
+            assert_eq!(world.resource::<Session>().players(), count as usize);
+            assert!(matches!(world.resource::<NextState<Screen>>(), NextState::Unchanged));
+            app.world_mut().resource_mut::<DeviceIntents>().0.truncate(1);
+            app.update();
+            assert!(matches!(app.world().resource::<NextState<Screen>>(), NextState::Pending(Screen::Play)));
+        }
+    }
+
+    #[test]
+    fn title_translations_leave_room_for_arrows_and_card_borders() {
+        use crate::lang::{ALL, lookup};
+        let platform = crate::Platform { achieve: Some(|_, _| {}), ..default() };
+        for lang in ALL {
+            for item in items(false, &platform).into_iter().chain(items(true, &platform)) {
+                let label = lookup(lang, item.key());
+                let size = menu_size(label);
+                assert!(size >= 3.8, "{lang:?} menu too small: {label}");
+                let selected = menu_label(true, label);
+                assert!(selected.chars().count() as f32 * 0.6 * size <= MENU_WIDTH, "{lang:?}: {selected}");
+            }
+            for key in ["PRESS A TO JOIN", "CONTROLLER FOUND", "READY   B leave", "or Space / Enter", "KEYS ARROWS", "TOUCH"] {
+                let label = lookup(lang, key);
+                let size = fitted_size(label, CARD_TEXT_WIDTH, 2.8);
+                assert!(size >= 2.0, "{lang:?} card too small: {label}");
+                assert!(label.chars().count() as f32 * 0.6 * size <= CARD_TEXT_WIDTH + 0.01, "{lang:?}: {label}");
+            }
+        }
+    }
 
     #[test]
     fn menu_fits_and_drops_what_a_link_cant_share() {
