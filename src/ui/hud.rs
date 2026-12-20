@@ -13,6 +13,8 @@ enum Hud {
     Level(usize),
     Stage,
     Hi,
+    Steel,
+    Boss,
 }
 
 #[derive(Component)]
@@ -42,7 +44,8 @@ fn player_block(p: &mut ChildSpawnerCommands, i: usize, gfx: &Gfx, session: &Ses
     let color = player_color(i);
     p.spawn(Node { flex_direction: FlexDirection::Column, row_gap: vh(0.8), align_items: AlignItems::Center, ..default() }).with_children(
         |b| {
-            b.spawn(text(format!("{}P", i + 1), 6.0, color));
+            let cpu = session.is_cpu(i);
+            b.spawn(text(if cpu { t("CPU").into() } else { format!("{}P", i + 1) }, 6.0, color));
             b.spawn(Node { align_items: AlignItems::Center, column_gap: vh(1), ..default() }).with_children(|row| {
                 row.spawn((
                     ImageNode::new(gfx.players[0][0].clone()).with_color(color),
@@ -140,7 +143,9 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, session: Res<Session>) {
         root.spawn(Node { width: vh(FIELD_VH + 2.0), height: percent(100), ..default() });
         root.spawn(panel(JustifyContent::SpaceBetween)).with_children(|right| {
             if session.mode == Mode::City {
-                district_track(right, &gfx);
+                district_track(right, &gfx, session.stage);
+            } else if session.mode == Mode::Versus {
+                right.spawn((text("", 3.6, GOLD), TextLayout::justify(Justify::Center), Hud::Steel));
             } else {
                 right
                     .spawn(Node { width: vh(8.4), flex_wrap: FlexWrap::Wrap, row_gap: vh(0.6), column_gap: vh(0.6), ..default() })
@@ -160,13 +165,17 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, session: Res<Session>) {
 }
 
 /// Boss icon over a thin bar: gold up to the top of the view, a dot per player tank at its height.
-fn district_track(p: &mut ChildSpawnerCommands, gfx: &Gfx) {
+#[derive(Component)]
+struct BossIcon;
+
+const CALLSIGNS: [&str; crate::rules::CITY_DISTRICTS] =
+    ["ANVIL", "JACKAL", "MANTA", "RAM", "TWIN FANG", "DREDGER", "LANCER", "VIPER", "GOLIATH", "OVERLORD"];
+
+fn district_track(p: &mut ChildSpawnerCommands, gfx: &Gfx, stage: usize) {
     p.spawn(Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: vh(1), ..default() }).with_children(
         |c| {
-            c.spawn((
-                ImageNode::new(gfx.boss[0].clone()).with_color(Color::srgb(0.62, 0.65, 0.72)),
-                Node { width: vh(5), height: vh(5), ..default() },
-            ));
+            c.spawn((ImageNode::new(gfx.bosses[stage - 1][0].clone()), BossIcon, Node { width: vh(5), height: vh(5), ..default() }));
+            c.spawn((text("", 3.2, GOLD), Hud::Boss));
             c.spawn((Node { width: vh(1), height: vh(TRACK_VH), ..default() }, BackgroundColor(DIM.with_alpha(0.35)))).with_children(
                 |bar| {
                     bar.spawn((
@@ -226,12 +235,26 @@ fn refresh(
     session: Res<Session>,
     run: Option<Res<StageRun>>,
     time: Res<Time<Real>>,
+    duel: Res<crate::game::versus::Match>,
+    enemies: Query<(&crate::game::Enemy, Has<crate::game::Spawning>)>,
+    mut portrait: Query<(&mut Node, &mut ImageNode), With<BossIcon>>,
     mut texts: Query<(&mut Text, &mut TextColor, &Hud)>,
     mut icons: Query<(&mut Visibility, &EnemyIcon)>,
 ) {
     let Some(run) = run else { return };
     let versus = session.mode == Mode::Versus;
     let blink = blink_on(time.elapsed_secs());
+    let boss = enemies.iter().find(|(e, _)| e.rank == crate::rules::Rank::Boss);
+    if let Ok((mut node, mut image)) = portrait.single_mut() {
+        let size = match boss {
+            Some((_, true)) => 13.,
+            Some(_) => 8.,
+            None => 5.,
+        };
+        node.width = vh(size);
+        node.height = vh(size);
+        image.color = if boss.is_some() { RED } else { DIM };
+    }
     for (mut t, mut color, hud) in &mut texts {
         let s = match *hud {
             // VERSUS: unlimited tanks, so the count is of those lost.
@@ -251,8 +274,15 @@ fn refresh(
                 color.set_if_neq(TextColor(c));
                 line
             }),
+            Hud::Stage if versus => Some(format!("{} - {}", duel.wins[0], duel.wins[1])),
             Hud::Stage => Some(session.stage.to_string()),
-            Hud::Hi => Some(if versus { String::new() } else { tf("HI {}", &[&session.hi_score]) }),
+            Hud::Hi if versus => Some(tf("ROUND {}", &[&duel.round])),
+            Hud::Hi => Some(tf("HI {}", &[&session.hi_score])),
+            Hud::Steel => {
+                let remaining = (crate::rules::VERSUS_BASE_GRACE - run.clock).ceil() as i32;
+                (remaining > 0).then(|| format!("{}\n{remaining}", super::t("STEEL")))
+            }
+            Hud::Boss => boss.map(|_| CALLSIGNS[session.stage - 1].to_string()),
         };
         set_text(&mut t, s.unwrap_or_default());
     }

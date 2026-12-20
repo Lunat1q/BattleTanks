@@ -36,10 +36,13 @@ pub fn plugin(app: &mut App) {
         .init_resource::<PauseSel>()
         .add_systems(OnEnter(Screen::Stage), spawn_overlays)
         .add_systems(Update, (banner, pause_menu.after(StageFlow).before(Sim)).run_if(in_state(Screen::Stage)))
-        .add_systems(OnEnter(Screen::Results), spawn_results)
-        .add_systems(OnEnter(Screen::GameOver), spawn_game_over)
-        .add_systems(Update, (super::tally::tally, results_input).chain().run_if(in_state(Screen::Results)))
-        .add_systems(Update, game_over_input.run_if(in_state(Screen::GameOver)));
+        .add_systems(OnEnter(Screen::Results), spawn_results.run_if(not(super::city_results::in_city)))
+        .add_systems(OnEnter(Screen::GameOver), spawn_game_over.run_if(not(super::city_results::in_city)))
+        .add_systems(
+            Update,
+            (super::tally::tally, results_input).chain().run_if(in_state(Screen::Results)).run_if(not(super::city_results::in_city)),
+        )
+        .add_systems(Update, game_over_input.run_if(in_state(Screen::GameOver)).run_if(not(super::city_results::in_city)));
 }
 
 fn overlay(bg: f32) -> impl Bundle {
@@ -57,7 +60,7 @@ fn banner_head(phase: Phase, session: &Session, duel: &Match) -> (String, Block)
         return match phase {
             Phase::Intro => (tf("ROUND {}", &[&duel.round]), Block::Steel),
             Phase::Play => (String::new(), Block::Steel),
-            Phase::Won | Phase::Lost => (super::versus::head(duel.last), Block::Gold),
+            Phase::Won | Phase::Lost => (super::versus::head(session, duel.last), Block::Gold),
         };
     }
     if session.mode == Mode::Drill {
@@ -76,6 +79,7 @@ fn banner_head(phase: Phase, session: &Session, duel: &Match) -> (String, Block)
         Phase::Play => String::new(),
         Phase::Won if city => t("DISTRICT CLEAR").into(),
         Phase::Won => t("STAGE CLEAR").into(),
+        Phase::Lost if city => t("MISSION FAILED").into(),
         Phase::Lost => t("GAME OVER").into(),
     };
     (s, if phase == Phase::Lost { Block::Brick } else { m })
@@ -102,7 +106,7 @@ fn spawn_overlays(mut commands: Commands, mut sel: ResMut<PauseSel>, session: Re
     // Painted now, so the stage's end doesn't stall a frame to paint its banner.
     if session.mode == Mode::Versus {
         for last in [Some(0), Some(1), None] {
-            heads.preload(&super::versus::head(last), Block::Gold);
+            heads.preload(&super::versus::head(&session, last), Block::Gold);
         }
     }
     for phase in [Phase::Won, Phase::Lost] {
@@ -231,8 +235,7 @@ fn pause_menu(
 fn spawn_results(mut commands: Commands, session: Res<Session>, mut time: ResMut<ScreenTime>, mut heads: Headings) {
     time.0 = 0.0;
     let (_, m) = banner_head(Phase::Won, &session, &Match::default());
-    let head =
-        if session.mode == Mode::City { tf("DISTRICT {} CLEAR", &[&session.stage]) } else { tf("STAGE {} CLEAR", &[&session.stage]) };
+    let head = tf("STAGE {} CLEAR", &[&session.stage]);
     commands.spawn((screen_root(), DespawnOnExit(Screen::Results))).with_children(|r| {
         r.spawn(heads.node(&head, m, 7.0));
         r.spawn((text(table(&session, Some(tally_view(0.0, kill_maxes(&session)))), 3.8, INK), Tally));
@@ -244,11 +247,7 @@ fn spawn_game_over(mut commands: Commands, session: Res<Session>, mut time: ResM
     time.0 = 0.0;
     commands.spawn((screen_root(), DespawnOnExit(Screen::GameOver))).with_children(|r| {
         r.spawn(heads.node(t("GAME OVER"), Block::Brick, 10.0));
-        let reached = if session.mode == Mode::City {
-            tf("reached district {}", &[&session.stage])
-        } else {
-            tf("reached stage {}", &[&session.stage])
-        };
+        let reached = tf("reached stage {}", &[&session.stage]);
         r.spawn(text(reached, 3.6, DIM));
         r.spawn(text(table(&session, None), 3.8, INK));
         r.spawn(text(tf("HI SCORE  {}", &[&session.hi_score]), 4.2, GOLD));
@@ -266,16 +265,7 @@ pub(super) fn advance_pressed(time: &mut ScreenTime, dt: f32, session: &Session,
         })
 }
 
-fn results_input(
-    time: Res<ScreenTime>,
-    mut session: ResMut<Session>,
-    devices: Res<DeviceIntents>,
-    platform: Res<crate::Platform>,
-    net: Res<crate::net::Net>,
-    rec: Res<Record>,
-    settings: Res<crate::settings::Settings>,
-    mut next: ResMut<NextState<Screen>>,
-) {
+fn results_input(time: Res<ScreenTime>, mut session: ResMut<Session>, devices: Res<DeviceIntents>, mut next: ResMut<NextState<Screen>>) {
     // After the count-up (or the press that skipped it): a 1 s guard against a held button, then A or the wait moves on.
     let done = time.0 - tally_len(kill_maxes(&session));
     let pressed = (0..2).any(|i| {
@@ -283,13 +273,8 @@ fn results_input(
         it.confirm || it.start
     });
     if (done > 1.0 && pressed) || done > RESULTS_WAIT {
-        if session.mode == Mode::City {
-            // The district's new achievements and world board, then the map (pick the next district or replay one).
-            next.set(super::unlocks::after_play(&rec, &platform, &session, net.linked(), !settings.ranked(session.players())));
-        } else {
-            session.stage += 1;
-            next.set(Screen::Stage);
-        }
+        session.stage += 1;
+        next.set(Screen::Stage);
     }
 }
 
@@ -305,7 +290,7 @@ fn game_over_input(
     mut next: ResMut<NextState<Screen>>,
 ) {
     if advance_pressed(&mut time, t.delta_secs(), &session, &devices) {
-        // The run's new achievements and world board, then the title; City Run: back to the district map to retry.
+        // The run's new achievements and world board, then the title.
         next.set(super::unlocks::after_play(&rec, &platform, &session, net.linked(), !settings.ranked(session.players())));
     }
 }

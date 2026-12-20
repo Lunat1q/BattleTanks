@@ -167,7 +167,7 @@ fn a_snapshot_off_the_stage_loads_nothing() {
 #[test]
 fn both_peers_keep_their_full_save_when_leaving_lan() {
     use super::{Conn, Hello, OwnProgress, Progress, Settings};
-    let host = Progress { unlocked: 2, classic: 3, easy_unlocked: 7, easy_classic: 10, drill: true };
+    let host = Progress { unlocked: 2, classic: 3, easy_unlocked: 7, easy_classic: 10, drill: true, ..default() };
     let graduate = Progress { drill: true, ..default() };
     for easy_mode in [false, true] {
         for (me, before) in [(0, host), (0, graduate), (1, graduate)] {
@@ -245,4 +245,86 @@ fn resync_preserves_timed_drops_and_permanent_stashes() {
     assert_eq!(snap::take(w), bytes);
     assert_eq!(w.query_filtered::<&Expires, Without<Stash>>().single(w).unwrap().0, 7.5);
     assert_eq!(w.query_filtered::<&PowerUp, (With<Stash>, Without<Expires>)>().single(w).unwrap().0, PowerKind::Tank);
+}
+
+#[test]
+fn defeat_freezes_the_report_and_peers_retry_the_attempted_district() {
+    use crate::game::{Enemy, Feat, Phase, StageRun, View, city::CityRun, progress::Progress};
+    use crate::rules::{EnemyKind, Rank};
+    let mut results = vec![];
+    for (role, players) in [(Some(0), 2), (Some(1), 2), (None, 1), (None, 2)] {
+        let mut app = world(Mode::City, 4);
+        app.init_resource::<Assets<Image>>().init_resource::<crate::ui::HeadingCache>().init_resource::<crate::gfx::Gfx>();
+        crate::scores::plugin(&mut app);
+        crate::ui::city_results::plugin(&mut app);
+        let w = app.world_mut();
+        w.resource_mut::<super::Net>().me = role;
+        w.resource_mut::<super::Settings>().easy_mode = true;
+        w.insert_resource(Progress { unlocked: 8, ..default() });
+        if players == 1 {
+            w.resource_mut::<Session>().slots[1] = None;
+        }
+        let mut time = Time::default();
+        step(w, &mut time, default(), default());
+        w.resource_mut::<StageRun>().phase = Phase::Play;
+        let boss = crate::game::stage::spawn_enemy(
+            &mut w.commands(),
+            EnemyKind::Armor,
+            Rank::Boss,
+            Vec2::splat(128.),
+            false,
+            4,
+            &mut Rng::new(42),
+        );
+        w.flush();
+        w.resource_mut::<CityRun>().boss = Some(boss);
+        let mut e = w.get_mut::<Enemy>(boss).unwrap();
+        (e.hp, e.max_hp) = (1, 17);
+        for s in w.resource_mut::<Session>().slots.iter_mut().flatten() {
+            s.out = true;
+            s.level = 3;
+            s.lives = 0;
+        }
+        w.write_message(Feat::Lost { slot: 0, stunned: false });
+        w.write_message(Feat::Kill { slot: 0, kind: EnemyKind::Basic, rank: Rank::Sentry });
+        w.write_message(Feat::Grenade { slot: 0, count: 3 });
+        step(w, &mut time, default(), default());
+        let report = w.resource::<Session>().report;
+        assert_eq!((report.boss_hp, report.lost, report.destroyed), (Some(6), 1, 4));
+        let bytes = snap::take(w);
+        w.resource_mut::<Session>().report = default();
+        snap::apply(w, &bytes).unwrap();
+        w.write_message(Feat::Grenade { slot: 0, count: 9 });
+        w.resource_mut::<StageRun>().timer = 0.;
+        step(w, &mut time, default(), default());
+        assert_eq!(w.resource::<Session>().report, report);
+        let confirm = Intent { confirm: true, ..default() };
+        step(w, &mut time, confirm, default());
+        for _ in 0..65 {
+            step(w, &mut time, Intent { fire: true, ..default() }, default());
+        }
+        assert_eq!(*w.resource::<State<Screen>>().get(), Screen::GameOver);
+        assert!(!w.resource::<Session>().log.last().unwrap().won);
+        assert_eq!(*w.resource::<Progress>(), Progress { unlocked: 8, ..default() });
+        if role.is_some() {
+            step(w, &mut time, default(), confirm);
+        } else {
+            step(w, &mut time, confirm, default());
+        }
+        step(w, &mut time, default(), default());
+        assert_eq!(*w.resource::<State<Screen>>().get(), Screen::Stage);
+        assert_eq!(w.resource::<View>().bottom, 0.);
+        let s = w.resource::<Session>();
+        assert_eq!((s.stage, s.players(), s.report, s.log.len()), (4, players, default(), 0));
+        assert!(
+            s.slots
+                .iter()
+                .flatten()
+                .all(|s| !s.out && s.level == 0 && s.lives == crate::rules::CITY_START_LIVES + crate::rules::EASY_EXTRA_LIVES)
+        );
+        if role.is_some() {
+            results.push(snap::hash(w));
+        }
+    }
+    assert_eq!(results[0], results[1]);
 }

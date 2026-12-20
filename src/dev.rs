@@ -85,8 +85,9 @@ fn run(
         next.set(Screen::Stage);
     }
     // `BT_BOT=1`: player 2 is the CPU (`game::bot`).
-    let two = if std::env::var("BT_BOT").is_ok() { Device::Bot } else { Device::KeysRight };
-    let keys = || [Some(Slot::new(Device::KeysLeft)), Some(Slot::new(two))];
+    let versus = shot.versus > 0 || matches!(std::env::var("BT_SCREEN").as_deref(), Ok("draft" | "versus" | "versussetup"));
+    let two = if versus && std::env::var("BT_BOT").is_ok() { Device::Bot } else { Device::KeysRight };
+    let keys = || [Some(Slot::new(Device::KeysLeft)), std::env::var("BT_SOLO").is_err().then(|| Slot::new(two))];
     if shot.city > 0 && *state.get() == Screen::Title && session.players() == 0 {
         session.slots = keys();
         session.mode = Mode::City;
@@ -202,20 +203,31 @@ fn run(
                 session.slots = keys();
                 next.set(Screen::CityMap);
             }
-            Ok(s @ ("results" | "gameover" | "cityresults" | "board")) if session.players() == 0 => {
+            Ok(s @ ("results" | "gameover" | "cityresults" | "citylost" | "board")) if session.players() == 0 => {
                 session.slots = keys();
                 for (i, slot) in session.slots.iter_mut().flatten().enumerate() {
                     slot.kills = [7 - 3 * i as u32, 4, 2, 1 + i as u32];
                     slot.score = 12_340 + 2_210 * i as u32;
                 }
-                let won = s != "gameover";
-                let city = s == "cityresults" || s == "board";
+                let won = !matches!(s, "gameover" | "citylost");
+                let city = matches!(s, "cityresults" | "board" | "citylost");
                 if city {
                     session.mode = Mode::City;
                 }
-                (session.stage, session.bonus) = (4, 1_610);
+                (session.stage, session.bonus) = (if s == "citylost" { 9 } else { 4 }, 1_610);
+                if city {
+                    session.report = crate::game::city::Report {
+                        frozen: true,
+                        destroyed: 94,
+                        progress: 99,
+                        secrets: 2,
+                        lost: 3,
+                        boss_hp: Some(if won { 0 } else { 6 }),
+                        big: [20, 3, u32::from(won)],
+                    };
+                }
                 session.log = vec![StageLog {
-                    stage: 4,
+                    stage: session.stage,
                     tenths: 1_017,
                     won,
                     kills: vec![[7, 4, 2, 1], [4, 4, 2, 2]],

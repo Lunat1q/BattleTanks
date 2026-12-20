@@ -127,6 +127,13 @@ mod tests {
         *CLOUD.lock().unwrap() = Some("unlocked=2\n".into());
         let (n, merged) = sync(load, save, at(1), &none).unwrap();
         assert_eq!((n.unlocked, n.classic, merged.done.len()), (2, 1, 0), "an older build's copy (no achievement lines) reads fine");
+        let mut first = at(2);
+        first.medals[0] = super::super::progress::EXPLORER;
+        sync(load, save, first, &none).unwrap();
+        let mut second = at(2);
+        second.medals[0] = super::super::progress::CONQUEROR;
+        sync(load, save, second, &none).unwrap();
+        assert_eq!(sync(load, save, at(1), &none).unwrap().0.medals[0], 3, "both devices contributed medals");
         *CLOUD.lock().unwrap() = None;
         assert!(sync(load, save, at(5), &rec).is_none());
         assert_eq!(cloud(), None, "unreadable cloud is left alone");

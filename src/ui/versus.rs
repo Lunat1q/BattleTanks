@@ -102,9 +102,10 @@ fn map_counts() -> [usize; 2] {
     [false, true].map(crate::versus_map::count)
 }
 
-fn spawn_setup(mut commands: Commands, gfx: Res<Gfx>, setup: Res<Setup>, mut heads: Headings) {
+fn spawn_setup(mut session: ResMut<Session>, mut commands: Commands, gfx: Res<Gfx>, setup: Res<Setup>, mut heads: Headings) {
+    crate::game::bot::release(&mut session);
     commands.spawn((screen_root(), DespawnOnExit(Screen::VersusSetup))).with_children(|root| {
-        root.spawn(heads.node(t("VERSUS"), Block::Steel, 7.0));
+        root.spawn(heads.node(if session.players() == 1 { t("VS CPU") } else { t("VERSUS") }, Block::Steel, 7.0));
         root.spawn(Node { height: vh(1), ..default() });
         for row in 0..2 {
             root.spawn((text(setup.line(row), 3.6, INK), MenuLine(row)));
@@ -160,6 +161,8 @@ fn spawn_setup(mut commands: Commands, gfx: Res<Gfx>, setup: Res<Setup>, mut hea
 }
 
 fn setup_input(
+    mut session: ResMut<Session>,
+    net: Res<crate::net::Net>,
     mut commands: Commands,
     devices: Res<DeviceIntents>,
     mut setup: ResMut<Setup>,
@@ -173,6 +176,10 @@ fn setup_input(
     if nav.back {
         next.set(Screen::Play);
     } else if nav.confirm || nav.start {
+        crate::game::bot::seat(&mut session, net.linked());
+        if session.players() != 2 {
+            return;
+        }
         let budget = ARMY_BUDGETS[setup.army];
         commands.insert_resource(Match { large: setup.large, ..Match::new(setup.map, budget, MATCH_ROUNDS[setup.rounds]) });
         sfx.write(Sfx::MenuPick);
@@ -205,9 +212,17 @@ fn setup_refresh(
     }
 }
 
+pub(super) fn player_label(session: &Session, p: usize) -> String {
+    if session.is_cpu(p) { t("CPU").to_owned() } else { tf("PLAYER {}", &[&(p + 1)]) }
+}
+
 /// The round's end banner and the results heading.
-pub fn head(last: Option<usize>) -> String {
-    last.map_or(t("DRAW").into(), |p| tf("PLAYER {} WINS", &[&(p + 1)]))
+pub fn head(session: &Session, last: Option<usize>) -> String {
+    match last {
+        Some(p) if session.is_cpu(p) => t("CPU WINS").into(),
+        Some(p) => tf("PLAYER {} WINS", &[&(p + 1)]),
+        None => t("DRAW").into(),
+    }
 }
 
 /// The results' line under the heading: the round, or the match once it is decided.
@@ -224,7 +239,7 @@ fn spawn(mut commands: Commands, session: Res<Session>, duel: Res<Match>, mut ti
     time.0 = 0.0;
     let over = duel.result();
     commands.spawn((screen_root(), DespawnOnExit(Screen::VersusResults))).with_children(|r| {
-        r.spawn(heads.node(&head(over.unwrap_or(duel.last)), Block::Gold, 8.0));
+        r.spawn(heads.node(&head(&session, over.unwrap_or(duel.last)), Block::Gold, 8.0));
         r.spawn(text(subhead(&duel), 3.4, DIM));
         r.spawn(Node { height: vh(3), ..default() });
         r.spawn(Node { column_gap: vh(8), align_items: AlignItems::Center, ..default() }).with_children(|row| {
@@ -234,7 +249,7 @@ fn spawn(mut commands: Commands, session: Res<Session>, duel: Res<Match>, mut ti
                 }
                 row.spawn(Node { flex_direction: FlexDirection::Column, align_items: AlignItems::Center, row_gap: vh(1), ..default() })
                     .with_children(|c| {
-                        c.spawn(text(tf("PLAYER {}", &[&(p + 1)]), 4.0, [GOLD, GREEN][p]));
+                        c.spawn(text(player_label(&session, p), 4.0, [GOLD, GREEN][p]));
                         c.spawn(text(duel.wins[p].to_string(), 9.0, INK));
                         let (frags, npcs) = session.slots[p].as_ref().map_or((0, 0), |s| (s.frags, s.kills.iter().sum::<u32>()));
                         c.spawn(text(tf("{} tanks destroyed", &[&frags]), 2.8, DIM));
@@ -278,9 +293,81 @@ mod tests {
     use super::*;
 
     #[test]
+    fn one_controller_can_skip_training_draft_rematch_and_leave() {
+        use crate::game::{Mode, Paused, Slot, progress::Progress};
+        use crate::input::{Device, Intent};
+        use bevy::state::app::StatesPlugin;
+        let mut app = App::new();
+        let gfx = Gfx {
+            players: vec![default(); 3],
+            enemies: vec![default(); 4],
+            stage_maps: vec![default()],
+            versus_maps: [false, true].map(|large| vec![default(); crate::versus_map::count(large)]),
+            ..default()
+        };
+        app.add_plugins((MinimalPlugins, StatesPlugin))
+            .add_message::<bevy::window::AppLifecycle>()
+            .insert_resource(gfx)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<HeadingCache>()
+            .init_resource::<crate::settings::Settings>()
+            .init_resource::<crate::Platform>()
+            .init_resource::<crate::net::Net>()
+            .init_resource::<DeviceIntents>()
+            .init_resource::<ScreenTime>()
+            .add_plugins((crate::game::plugin, super::super::play::plugin, plugin, super::super::draft::plugin))
+            .insert_resource(Progress::default())
+            .add_systems(OnEnter(Screen::Title), super::super::title::reset_session);
+        let frame = |app: &mut App, it| {
+            app.world_mut().resource_mut::<DeviceIntents>().0 = vec![(Device::KeysLeft, it)];
+            app.update();
+            *app.world().resource::<State<Screen>>().get()
+        };
+        let pick = Intent { confirm: true, ..default() };
+        let back = Intent { back: true, ..default() };
+        let right = Intent { nav: Some(Dir::Right), ..default() };
+        frame(&mut app, default());
+        app.world_mut().resource_mut::<Session>().slots[0] = Some(Slot::new(Device::KeysLeft));
+        app.world_mut().resource_mut::<NextState<Screen>>().set(Screen::Play);
+        for _ in 0..3 {
+            frame(&mut app, right);
+        }
+        frame(&mut app, pick);
+        assert_eq!(frame(&mut app, pick), Screen::VersusSetup);
+        assert_eq!(frame(&mut app, back), Screen::Draft);
+        assert_eq!(frame(&mut app, default()), Screen::VersusSetup);
+        assert_eq!(app.world().resource::<Session>().players(), 1);
+        frame(&mut app, pick);
+        assert_eq!(frame(&mut app, pick), Screen::Draft);
+        assert_eq!(frame(&mut app, default()), Screen::Stage);
+        assert!(!app.world().resource::<Paused>().0);
+        let session = app.world().resource::<Session>();
+        assert_eq!(session.mode, Mode::Versus);
+        assert_eq!(head(session, Some(1)), "CPU WINS");
+        assert_eq!(session.slots[1].as_ref().unwrap().device, Device::Bot);
+        assert!(!session.practice && !app.world().resource::<Progress>().drill);
+        assert!(app.world().resource::<crate::achieve::Record>().done.is_empty());
+        for intent in [pick, back] {
+            app.world_mut().resource_mut::<Match>().wins = [2, 0];
+            app.world_mut().resource_mut::<NextState<Screen>>().set(Screen::VersusResults);
+            frame(&mut app, default());
+            app.world_mut().resource_mut::<ScreenTime>().0 = 2.;
+            frame(&mut app, intent);
+            if intent.confirm {
+                assert_eq!(frame(&mut app, pick), Screen::Draft);
+                assert_eq!(frame(&mut app, default()), Screen::Stage);
+                assert_eq!(app.world().resource::<Match>().wins, [0, 0]);
+            }
+        }
+        assert_eq!(frame(&mut app, default()), Screen::Title);
+        assert!(app.world().resource::<Session>().slots[1].is_none());
+        assert_eq!(app.world().resource::<Session>().players(), 1);
+    }
+
+    #[test]
     fn heading_names_the_winner() {
-        assert_eq!(head(Some(1)), "PLAYER 2 WINS");
-        assert_eq!(head(None), "DRAW");
+        assert_eq!(head(&Session::default(), Some(1)), "PLAYER 2 WINS");
+        assert_eq!(head(&Session::default(), None), "DRAW");
         let mut m = Match { last: Some(0), wins: [1, 0], ..Match::new(0, 0, 3) };
         assert_eq!(subhead(&m), "takes round 1 (best of 3)");
         m.round = 2;

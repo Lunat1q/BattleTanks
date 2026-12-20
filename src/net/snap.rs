@@ -173,6 +173,8 @@ pub fn apply(world: &mut World, bytes: &[u8]) -> Option<()> {
         let device = session.slots[i].as_ref().map_or(Device::Net(i as u8), |s| s.device);
         session.slots[i] = new.map(|s| Slot { device, ..s });
     }
+    session.report = sess.report;
+    session.retry_city = sess.retry_city;
     (session.mode, session.stage, session.bonus, session.log) = (sess.mode, sess.stage, sess.bonus, sess.log);
     world.insert_resource(Rng(rng));
     world.resource_mut::<Paused>().0 = paused;
@@ -235,6 +237,13 @@ fn put_session(w: &mut W, s: &Session) {
         }
     }
     w.u8(index(&MODES, &s.mode)).usize(s.stage).u32(s.bonus).usize(s.log.len());
+    if s.mode == Mode::City {
+        let a = &s.report;
+        w.bool(s.retry_city).u32(a.destroyed).u32(a.lost).u32(a.secrets).u32(a.progress).u32(a.boss_hp.unwrap_or(u32::MAX)).bool(a.frozen);
+        for v in a.big {
+            w.u32(v);
+        }
+    }
     for l in &s.log {
         w.usize(l.stage).u32(l.tenths).bool(l.won).usize(l.kills.len());
         for ((k, p), b) in l.kills.iter().zip(&l.pickups).zip(l.big.iter().chain(std::iter::repeat(&[0; 3]))) {
@@ -252,6 +261,8 @@ struct SessionData {
     stage: usize,
     bonus: u32,
     log: Vec<StageLog>,
+    report: city::Report,
+    retry_city: bool,
 }
 
 fn get_session(r: &mut R) -> Option<SessionData> {
@@ -269,7 +280,26 @@ fn get_session(r: &mut R) -> Option<SessionData> {
     }
     let (mode, stage, bonus) = (r.pick(&MODES)?, r.usize()?, r.u32()?);
     let mut log = Vec::new();
-    for _ in 0..r.usize()? {
+    let n = r.usize()?;
+    let (retry_city, report) = if mode == Mode::City {
+        let retry = r.bool()?;
+        let (destroyed, lost, secrets, progress, hp) = (r.u32()?, r.u32()?, r.u32()?, r.u32()?, r.u32()?);
+        (
+            retry,
+            city::Report {
+                destroyed,
+                lost,
+                secrets,
+                progress,
+                boss_hp: (hp != u32::MAX).then_some(hp),
+                frozen: r.bool()?,
+                big: [r.u32()?, r.u32()?, r.u32()?],
+            },
+        )
+    } else {
+        (false, default())
+    };
+    for _ in 0..n {
         let (stage, tenths, won, players) = (r.usize()?, r.u32()?, r.bool()?, r.usize()?);
         let mut l = StageLog { stage, tenths, won, kills: vec![], pickups: vec![], big: vec![] };
         for _ in 0..players {
@@ -283,7 +313,7 @@ fn get_session(r: &mut R) -> Option<SessionData> {
         }
         log.push(l);
     }
-    Some(SessionData { slots, mode, stage, bonus, log })
+    Some(SessionData { slots, mode, stage, bonus, log, report, retry_city })
 }
 
 fn put_run(w: &mut W, s: &StageRun) {

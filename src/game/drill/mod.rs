@@ -269,7 +269,7 @@ fn run(
         run.phase = Phase::Won;
         run.timer = rules::END_DELAY;
         sfx.write(Sfx::ExtraLife);
-        // Finished: the other modes open (`Progress::drilled`), saved here and in the cloud copy.
+        // Graduation moves the course below the cards (`Progress::drilled`), saved here and in the cloud copy.
         if !progress.drill {
             progress.drill = true;
             progress.save_local();

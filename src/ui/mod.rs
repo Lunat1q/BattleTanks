@@ -5,6 +5,7 @@ mod badge_rows;
 mod board;
 mod bunker;
 mod city_map;
+pub(crate) mod city_results;
 mod controls;
 mod draft;
 mod drill;
@@ -36,7 +37,7 @@ pub const RED: Color = Color::srgb(1.0, 0.36, 0.30);
 pub fn plugin(app: &mut App) {
     app.init_resource::<HeadingCache>()
         .add_systems(PostUpdate, show_headings.before(bevy::ui::UiSystems::Prepare))
-        .add_plugins((controls::plugin, drill::plugin))
+        .add_plugins((controls::plugin, drill::plugin, city_results::plugin))
         .add_plugins((
             title::plugin,
             hud::plugin,

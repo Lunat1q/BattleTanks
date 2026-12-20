@@ -90,8 +90,8 @@ pub fn plugin(app: &mut App) {
         .add_systems(Update, (input, refresh).chain().run_if(in_state(Screen::Draft)));
 }
 
-fn spawn(mut commands: Commands, gfx: Res<Gfx>, duel: Res<Match>, mut drafts: ResMut<Drafts>, mut heads: Headings) {
-    drafts.0 = [0, 1].map(|p| Draft::of(&duel.armies[p]));
+fn spawn(session: Res<Session>, mut commands: Commands, gfx: Res<Gfx>, duel: Res<Match>, mut drafts: ResMut<Drafts>, mut heads: Headings) {
+    drafts.0 = [0, 1].map(|p| Draft { ready: session.is_cpu(p), ..Draft::of(&duel.armies[p]) });
     commands.spawn((screen_root(), DespawnOnExit(Screen::Draft))).with_children(|root| {
         root.spawn(heads.node(t("DRAFT"), Block::Steel, 7.0));
         root.spawn(text(tf("{} points each - NPCs join the fight one by one", &[&duel.budget]), 2.6, DIM));
@@ -113,7 +113,10 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, duel: Res<Match>, mut drafts: Re
                     BackgroundColor(Color::srgb(0.06, 0.065, 0.08)),
                 ))
                 .with_children(|card| {
-                    card.spawn((text(tf("PLAYER {}", &[&(p + 1)]), 4.4, color), Node { align_self: AlignSelf::Center, ..default() }));
+                    card.spawn((
+                        text(super::versus::player_label(&session, p), 4.4, color),
+                        Node { align_self: AlignSelf::Center, ..default() },
+                    ));
                     for r in 0..=AUTO {
                         card.spawn(Node { column_gap: vh(2), align_items: AlignItems::Center, height: vh(5), ..default() }).with_children(
                             |line| {
@@ -127,12 +130,19 @@ fn spawn(mut commands: Commands, gfx: Res<Gfx>, duel: Res<Match>, mut drafts: Re
                             },
                         );
                     }
-                    card.spawn((text("", 3.2, GOLD), Status(p), Node { align_self: AlignSelf::Center, ..default() }));
+                    if !session.is_cpu(p) {
+                        card.spawn((text("", 3.2, GOLD), Status(p), Node { align_self: AlignSelf::Center, ..default() }));
+                    }
                 });
             }
         });
         root.spawn(Node { height: vh(2), ..default() });
-        root.spawn(text(t("each on their own pad:   up/down choose   left/right count   A ready   B back"), 2.4, DIM));
+        let hint = if (0..2).any(|p| session.is_cpu(p)) {
+            t("up/down choose   left/right count   A ready   B back")
+        } else {
+            t("each on their own pad:   up/down choose   left/right count   A ready   B back")
+        };
+        root.spawn(text(hint, 2.4, DIM));
     });
 }
 

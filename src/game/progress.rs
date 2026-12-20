@@ -14,13 +14,15 @@ pub struct Progress {
     /// run may start anything either frontier opened, so turning it on locks nothing.
     pub easy_unlocked: usize,
     pub easy_classic: usize,
-    /// BOOT CAMP finished (`drill=1`): the other modes open, and BOOT CAMP moves to a line under the cards.
+    /// BOOT CAMP finished (`drill=1`): BOOT CAMP moves to a line under the cards.
     pub drill: bool,
+    /// Personal district medals earned across runs. LAN never imports the partner’s history.
+    pub medals: [u8; CITY_DISTRICTS],
 }
 
 impl Default for Progress {
     fn default() -> Self {
-        Progress { unlocked: 1, classic: 1, easy_unlocked: 1, easy_classic: 1, drill: false }
+        Progress { unlocked: 1, classic: 1, easy_unlocked: 1, easy_classic: 1, drill: false, medals: [0; CITY_DISTRICTS] }
     }
 }
 
@@ -33,13 +35,42 @@ fn cap(mode: Mode) -> usize {
     }
 }
 
+pub const CONQUEROR: u8 = 1;
+pub const EXPLORER: u8 = 2;
+pub const COMMANDER: u8 = 4;
+
+/// Provisional district targets in tenths. Tune with completed runs at both player counts.
+pub const TARGET: [u32; CITY_DISTRICTS] = [1800, 1950, 2100, 2550, 2850, 3300, 3000, 3300, 3600, 3900];
+
 impl Progress {
+    fn award(&mut self, district: usize, won: bool, tenths: u32, secrets: u32) -> bool {
+        let Some(i) = district.checked_sub(1).filter(|&i| i < CITY_DISTRICTS) else { return false };
+        let before = self.medals[i];
+        if secrets == 3 {
+            self.medals[i] |= EXPLORER;
+        }
+        if won {
+            self.medals[i] |= CONQUEROR;
+            if tenths > 0 && tenths < TARGET[i] {
+                self.medals[i] |= COMMANDER;
+            }
+        }
+        self.medals[i] != before
+    }
+
     pub fn parse(text: &str) -> Self {
         let get = |key: &str, mode| {
             let n = text.lines().find_map(|l| l.trim().strip_prefix(key)).and_then(|v| v.trim().parse().ok()).unwrap_or(1);
             usize::clamp(n, 1, cap(mode))
         };
+        let mut medals = [0; CITY_DISTRICTS];
+        if let Some(values) = text.lines().find_map(|l| l.trim().strip_prefix("medals=")) {
+            for (m, v) in medals.iter_mut().zip(values.split(',')) {
+                *m = v.parse::<u8>().unwrap_or(0) & 7;
+            }
+        }
         Progress {
+            medals,
             unlocked: get("unlocked=", Mode::City),
             classic: get("classic=", Mode::Classic),
             easy_unlocked: get("easy_unlocked=", Mode::City),
@@ -90,18 +121,25 @@ impl Progress {
         self.easy_unlocked = self.easy_unlocked.max(other.easy_unlocked);
         self.easy_classic = self.easy_classic.max(other.easy_classic);
         self.drill |= other.drill;
+        for (m, incoming) in self.medals.iter_mut().zip(other.medals) {
+            *m |= incoming;
+        }
         *self != before
     }
 
     pub fn text(&self) -> String {
-        format!(
+        let mut text = format!(
             "unlocked={}\nclassic={}\neasy_unlocked={}\neasy_classic={}\ndrill={}\n",
             self.unlocked,
             self.classic,
             self.easy_unlocked,
             self.easy_classic,
             u8::from(self.drill)
-        )
+        );
+        if self.medals != [0; CITY_DISTRICTS] {
+            text.push_str(&format!("medals={}\n", self.medals.iter().map(u8::to_string).collect::<Vec<_>>().join(",")));
+        }
+        text
     }
 
     /// Writes `city.txt` in the data folder.
@@ -127,11 +165,13 @@ pub fn plugin(app: &mut App) {
     app.insert_resource(progress)
         .init_resource::<OwnProgress>()
         .add_plugins(super::cloud::plugin)
-        .add_systems(OnEnter(Screen::Results), save_clear);
+        .add_systems(OnEnter(Screen::Results), save_clear)
+        .add_systems(OnEnter(Screen::GameOver), save_clear);
 }
 
-/// A LAN clear advances the shared menus on both machines. Only save clears at this player's own frontier.
+/// Keep personal medals and frontier changes separate from shared LAN menu progress.
 fn save_clear(
+    state: Res<State<Screen>>,
     session: Res<Session>,
     settings: Res<crate::settings::Settings>,
     mut progress: ResMut<Progress>,
@@ -139,9 +179,20 @@ fn save_clear(
     mut pull: ResMut<super::cloud::Pull>,
 ) {
     let (mode, n, easy) = (session.mode, session.stage, settings.easy_mode);
-    let news = progress.clear(mode, n, easy);
+    if session.practice {
+        return;
+    }
+    let won = *state.get() == Screen::Results;
+    let update = |p: &mut Progress| {
+        let opened = won && p.clear(mode, n, easy);
+        let medals = mode == Mode::City
+            && session.report.frozen
+            && p.award(n, won, session.log.last().map_or(0, |l| l.tenths), session.report.secrets);
+        opened || medals
+    };
+    let news = update(&mut progress);
     let mine = match own.0.as_mut() {
-        Some(own) => own.clear(mode, n, easy).then_some(*own),
+        Some(own) => update(own).then_some(*own),
         None => news.then_some(*progress),
     };
     if let Some(p) = mine {
@@ -156,6 +207,21 @@ mod tests {
 
     fn at(unlocked: usize, classic: usize) -> Progress {
         Progress { unlocked, classic, ..Progress::default() }
+    }
+
+    #[test]
+    fn mastery_accumulates_across_attempts_and_cloud_copies() {
+        let mut p = Progress::default();
+        assert!(p.award(1, false, 10, 3));
+        assert_eq!(p.medals[0], EXPLORER);
+        assert!(p.award(1, true, TARGET[0], 0));
+        assert_eq!(p.medals[0], EXPLORER | CONQUEROR);
+        let mut remote = Progress::default();
+        assert!(remote.award(1, true, TARGET[0] - 1, 2));
+        assert!(p.merge(Progress::parse(&remote.text())));
+        assert_eq!(p.medals[0], 7);
+        assert_eq!(Progress::parse(&p.text()), p);
+        assert!(!p.award(1, true, 1, 3));
     }
 
     #[test]

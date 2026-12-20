@@ -1069,9 +1069,6 @@ left/right choose   A play   B back
 NEW RECRUITS START HERE
 신병은 여기서 시작
 
-AFTER BOOT CAMP
-신병 훈련 이후
-
 NEEDS 2 PLAYERS
 2인 필요
 
@@ -1131,9 +1128,6 @@ STAGE {} CLEAR
 
 press A to continue
 A를 눌러 계속
-
-reached district {}
-구역 {} 도달
 
 reached stage {}
 스테이지 {} 도달
@@ -1260,3 +1254,84 @@ A 재대결   B 타이틀
 
 A next round   B title
 A 다음 라운드   B 타이틀
+
+CONQUEROR
+정복자
+
+EXPLORER
+탐험가
+
+COMMANDER
+지휘관
+
+MISSION FAILED
+임무 실패
+
+TURRETS
+포탑
+
+MINI-BOSSES
+중간 보스
+
+BOSS
+보스
+
+SECRETS
+비밀
+
+TANKS LOST
+잃은 전차
+
+BOSS REACHED
+보스 도달
+
+DISTRICT PROGRESS
+구역 진행도
+
+ENEMIES DESTROYED
+처치한 적
+
+BOSS HEALTH LEFT
+보스 남은 체력
+
+TRY AGAIN
+다시 도전
+
+DISTRICT MAP
+구역 지도
+
+VS CPU
+CPU 대전
+
+STEEL
+강철
+
+SO CLOSE, SOLDIER!
+아깝다, 병사!
+
+BACK IN THE TANK, SOLDIER!
+전차로 복귀하라, 병사!
+
+SO CLOSE, SERGEANT!
+아깝다, 중사!
+
+REGROUP, SERGEANT!
+재정비하라, 중사!
+
+SO CLOSE, COMMANDER!
+아깝습니다, 지휘관님!
+
+YOUR ORDERS, COMMANDER?
+명령을 내려 주십시오, 지휘관님!
+
+SO CLOSE, GENERAL!
+아깝습니다, 장군님!
+
+ONE LAST PUSH, GENERAL!
+마지막 돌격입니다, 장군님!
+
+up/down choose   left/right count   A ready   B back
+위아래 선택   좌우 수량   A 준비   B 뒤로
+
+CPU WINS
+CPU 승리

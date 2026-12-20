@@ -2,7 +2,7 @@
 //! the next one is open, the rest are locked. Left/right (or up/down) picks, A starts, B goes back.
 
 use super::*;
-use crate::game::progress::Progress;
+use crate::game::progress::{COMMANDER, CONQUEROR, EXPLORER, OwnProgress, Progress, TARGET};
 use crate::game::{Mode, Screen, Session, Sfx};
 use crate::geom::Dir;
 use crate::gfx::Gfx;
@@ -36,6 +36,10 @@ struct DotLabel(usize);
 struct RoadDot(usize);
 #[derive(Component)]
 struct Info;
+#[derive(Component)]
+struct Medal(u8);
+#[derive(Component)]
+struct Gem(usize, u8);
 
 pub fn plugin(app: &mut App) {
     app.init_resource::<Sel>()
@@ -67,7 +71,7 @@ fn spawn(
     commands.spawn((screen_root(), DespawnOnExit(Screen::CityMap))).with_children(|root| {
         root.spawn(heads.node(t("CITY RUN"), Block::Steel, 7.5));
         root.spawn((
-            Node { width: vh(130), height: vh(56), border_radius: BorderRadius::all(vh(3)), ..default() },
+            Node { width: vh(130), height: vh(51), border_radius: BorderRadius::all(vh(3)), ..default() },
             ImageNode::new(gfx.city_backdrop.clone()),
         ))
         .with_children(|map| {
@@ -92,10 +96,32 @@ fn spawn(
                     Outline::new(vh(0.5), vh(0.6), Color::NONE),
                     DistrictDot(n + 1),
                 ))
-                .with_child((text((n + 1).to_string(), 3.2, INK), DotLabel(n + 1)));
+                .with_children(|dot| {
+                    dot.spawn((text((n + 1).to_string(), 3.2, INK), DotLabel(n + 1)));
+                    for (i, bit) in [CONQUEROR, EXPLORER, COMMANDER].into_iter().enumerate() {
+                        dot.spawn((
+                            Node {
+                                position_type: PositionType::Absolute,
+                                top: vh(5.8),
+                                left: vh(2. * i as f32 - 0.2),
+                                width: vh(2.),
+                                height: vh(2.),
+                                ..default()
+                            },
+                            ImageNode::new(gfx.gem.clone()),
+                            Gem(n, bit),
+                            Visibility::Hidden,
+                        ));
+                    }
+                });
             }
         });
-        root.spawn((text("", 4.6, INK), Info));
+        root.spawn((text("", 3.9, INK), Info));
+        root.spawn(Node { column_gap: vh(5), ..default() }).with_children(|row| {
+            for medal in [CONQUEROR, EXPLORER, COMMANDER] {
+                row.spawn((text("", 2.9, DIM), Medal(medal)));
+            }
+        });
         root.spawn(text(t("left/right choose   A start   B back   -   power-ups reset every district"), 2.4, DIM));
     });
 }
@@ -141,6 +167,9 @@ fn refresh(
     mut roads: Query<(&RoadDot, &mut BackgroundColor), Without<DistrictDot>>,
     mut labels: Query<(&DotLabel, &mut TextColor)>,
     mut info: Query<&mut Text, With<Info>>,
+    own: Res<OwnProgress>,
+    mut gems: Query<(&Gem, &mut Visibility)>,
+    mut medals: Query<(&Medal, &mut Text, &mut TextColor), (Without<Info>, Without<DotLabel>)>,
 ) {
     let open = progress.open(Mode::City, settings.easy_mode);
     let locked = Color::srgb(0.20, 0.22, 0.27);
@@ -159,8 +188,23 @@ fn refresh(
     for (label, mut color) in &mut labels {
         color.0 = if label.0 <= open { Color::srgb(0.08, 0.08, 0.1) } else { DIM };
     }
+    let personal = own.0.as_ref().unwrap_or(&progress);
+    for (gem, mut vis) in &mut gems {
+        vis.set_if_neq(if personal.medals[gem.0] & gem.1 != 0 { Visibility::Inherited } else { Visibility::Hidden });
+    }
+    let earned = personal.medals[sel.0 - 1];
+    for (medal, mut label, mut color) in &mut medals {
+        let name = match medal.0 {
+            CONQUEROR => format!("{}  {}", t("CONQUEROR"), t("BOSS")),
+            EXPLORER => format!("{}  {} 3/3", t("EXPLORER"), t("SECRETS")),
+            _ => format!("{}  < {}", t("COMMANDER"), crate::scores::clock_text(TARGET[sel.0 - 1])),
+        };
+        let got = earned & medal.0 != 0;
+        color.0 = if got { GOLD } else { DIM };
+        set_text(&mut label, format!("{} {name}", if got { "[+]" } else { "[ ]" }));
+    }
     if let Ok(mut txt) = info.single_mut() {
-        let status = match best.city_time(session.players(), sel.0) {
+        let status = match best.city_time(settings.easy_mode, session.players(), sel.0) {
             Some(best) => format!("   {}", tf("BEST {}", &[&crate::scores::clock_text(best)])),
             None if sel.0 < open => format!("   {}", t("CLEARED")),
             None => String::new(),

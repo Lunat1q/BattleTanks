@@ -177,7 +177,7 @@ fn tank_looks(
                     Rank::Normal => &gfx.enemies[e.kind.index()][frame],
                     Rank::Turret | Rank::Sentry => &gfx.turret,
                     Rank::Mini => &gfx.mini[frame],
-                    Rank::Boss => &gfx.boss[frame],
+                    Rank::Boss => &gfx.bosses[session.stage - 1][frame],
                 };
                 (image.clone(), c)
             }
@@ -203,11 +203,17 @@ fn shield_rings(
     mut commands: Commands,
     gfx: Res<Gfx>,
     time: Res<Time>,
-    tanks: Query<(Entity, Has<Shield>, Option<&HasRing>), With<Tank>>,
+    session: Res<Session>,
+    tanks: Query<(Entity, &Tank, Has<Shield>, Option<&HasRing>)>,
     mut rings: Query<(&mut Transform, &mut Sprite), Without<Tank>>,
 ) {
     let t = time.elapsed_secs();
-    for (e, shielded, ring) in &tanks {
+    for (e, tank, shielded, ring) in &tanks {
+        let marker = if let Team::Player(p) = tank.team {
+            (session.mode == Mode::Versus && !session.is_cpu(p)).then(|| player_color(p))
+        } else {
+            None
+        };
         match (shielded, ring) {
             (true, None) => {
                 let child = commands
@@ -224,9 +230,13 @@ fn shield_rings(
             }
             (true, Some(r)) => {
                 if let Ok((mut tf, mut s)) = rings.get_mut(r.0) {
-                    tf.scale = Vec3::splat(1.0 + 0.06 * (t * 9.0).sin());
+                    let pulse = (t * 9.).sin();
+                    tf.scale = Vec3::splat(if marker.is_some() { 1.28 + 0.16 * pulse } else { 1.0 + 0.06 * pulse });
                     tf.rotation = Quat::from_rotation_z(t * 2.0);
-                    s.color = Color::linear_rgba(0.6, 1.6, 2.4, 0.55 + 0.25 * (t * 13.0).sin());
+                    s.color = marker.map_or_else(
+                        || Color::linear_rgba(0.6, 1.6, 2.4, 0.55 + 0.25 * (t * 13.0).sin()),
+                        |c| c.mix(&Color::WHITE, 0.3 + 0.25 * pulse),
+                    );
                 }
             }
             (false, None) => {}

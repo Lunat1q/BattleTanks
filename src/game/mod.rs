@@ -119,8 +119,10 @@ pub struct Session {
     /// Current stage (Classic) or district (City), 1-based.
     pub stage: usize,
     pub hi_score: u32,
-    /// Stages (classic run) or districts (City Run) played since the title; the score server checks it.
+    /// Stages in the classic run or the current City Run attempt, checked by the score server.
     pub log: Vec<StageLog>,
+    pub report: city::Report,
+    pub retry_city: bool,
     /// Time bonus of the stage just cleared (classic), shown in the results tally.
     pub bonus: u32,
     /// A practice run (BOOT CAMP, a bunker boss test): no hi score, log, achievements or unlocks. Off on the title.
@@ -141,6 +143,10 @@ pub struct StageLog {
 }
 
 impl Session {
+    pub fn is_cpu(&self, i: usize) -> bool {
+        self.slots[i].as_ref().is_some_and(|s| s.device == Device::Bot)
+    }
+
     pub fn players(&self) -> usize {
         self.slots.iter().flatten().count()
     }
@@ -482,6 +488,9 @@ pub enum Sfx {
     BossBoom,
     /// District boss starts charging a barrage.
     BossCharge,
+    BossPhase1,
+    BossPhase2,
+    BossPhase3,
     Barrage,
 }
 
@@ -530,6 +539,7 @@ pub fn plugin(app: &mut App) {
                 powerup::pickup,
                 powerup::expire,
                 stage::check_end,
+                city::report,
             )
                 .chain()
                 .in_set(Sim),

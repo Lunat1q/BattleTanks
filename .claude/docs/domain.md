@@ -85,12 +85,13 @@ brick heading reads over bricks.
 - Menu: PLAY, LAN CO-OP (hosts with `Platform::lan`), HI SCORES, ACHIEVEMENTS (hosts with `Platform::achieve`),
   SETTINGS, EXIT. PLAY is dimmed until someone has joined.
 - **PLAY** (`ui/play.rs`) shows a card per mode, left to right: CLASSIC (the highest open stage's mini-map), CITY RUN
-  (a slice of the district map's city), VERSUS (two tanks face to face; needs both players joined, "NEEDS 2 PLAYERS"
-  otherwise; also over LAN). Until BOOT CAMP is finished
+  (a slice of the district map's city), VERSUS (two tanks face to face; one player alone offline gets "VS CPU" and
+  plays the CPU opponent; over LAN it needs both players, "NEEDS 2 PLAYERS" otherwise). Until BOOT CAMP is finished
   (`Progress::drilled`: `drill=1` in `city.txt` and the cloud copy, or any stage / district already cleared, so players
-  from before it aren't sent back) a BOOT CAMP card (the general's portrait) comes first and is the only one open;
-  the others say "AFTER BOOT CAMP" (owner). Once it is done it leaves the cards, and a RERUN BOOT CAMP line sits under
-  them (down to reach it, up back). Over LAN there is no BOOT CAMP and the cards are open.
+  from before it aren't sent back) a BOOT CAMP card (the general's portrait) comes first, "NEW RECRUITS START HERE",
+  but every mode is open beside it (roadmap 2.6: optional onboarding; skipping it grants neither graduation nor its
+  achievements). Once drilled it leaves the cards, and a line sits under them (down to reach it, up back): RERUN BOOT
+  CAMP after graduating, BOOT CAMP for players who only cleared a stage. Over LAN there is no BOOT CAMP.
   Each card has its name, a one-line description and how far the players have got ("UP TO STAGE n" / "ALL CLEARED").
   Left/right picks (the cursor is kept between visits), A goes on to the stage tiles or the district map, B back to
   the title; B there comes back to PLAY.
@@ -147,7 +148,7 @@ shows DRILL n / 24, the OBJECTIVE and his TEMPER bar (full after 10 outbursts). 
   stuns the partner, or HQ falls; HQ falling (enemy or a recruit's own shell) rebuilds HQ and starts the step over.
   After 40 s on one step he grumbles once (no temper).
 - A practice run (`Session::practice`): no hi score, stage log, world board or unlocks, and the tracker counts nothing.
-  Finishing it sets `Progress::drill` (saved, synced), which opens the other modes, and (hosts with achievements, not in
+  Finishing it sets `Progress::drill` (saved, synced), which moves it to the line under the PLAY cards, and (hosts with achievements, not in
   EASY MODE) unlocks Basic Training, plus Teacher's Pet with the temper bar empty (owner).
 - Map rule (tested, `game/drill/tests.rs`): every target, power-up and enemy spot lies on its station's screen on open ground;
   plain targets are reachable with bricks shot through, the vault only by breaking steel and the island only by swimming
@@ -174,7 +175,9 @@ all 20 destroyed → 3 s → results tally → next stage. Base lost or every pl
   until the last kill. City Run has no time bonus; its clear time is what its world boards rank.
 - **Results tally** counts up like the classics: row by row, one blip per kill (0.07 s each, 0.35 s between rows), then
   the stage time with the bonus, then the score. A skips the count; then A (after 1 s) or 10 s moves on.
-- **Hi score** is kept in `%APPDATA%\BattleTanks\scores.txt` (`hi=`, `city1=` / `city2=`: fastest clear per district in tenths, 1P / 2P, 0 = none; plus `name1=` / `name2=`: the name last
+- **Hi score** is kept in `%APPDATA%\BattleTanks\scores.txt` (`hi=`; `normal1=` / `normal2=` and `easy1=` / `easy2=`: fastest clear per district in tenths per difficulty and
+  1P / 2P, 0 = none; `city1=` / `city2=` are the older times without a difficulty, kept in the file but no longer shown
+  or compared; plus `name1=` / `name2=`: the name last
   entered per slot, prefilled next time), saved on results, game over and the title.
 - **World board** (builds with a game key, host with `post_score`): its own screen after the game over screen (A).
   Each player sets a name of up to 7 letters with their own controller, prefilled with their last one (up/down letter,
@@ -183,7 +186,7 @@ all 20 destroyed → 3 s → results tally → next stage. Base lost or every pl
   the top 100 per board (1P, 2P co-op team total). The screen then shows the world rank, the top 3, the two rows above
   ours and the one below, or "offline - score not sent"; A moves on. Runs quit from the pause menu are not sent.
 - **City Run boards** (ADR 0010): the district results screen (it shows `TIME m:ss.t`) is followed by the same board
-  screen (B skips to the district map), which sends the clear: play time (to the boss kill) and kills per player, ordinary tanks by type plus turrets,
+  screen (B skips on to what the results picked: the district map, or the district again), which sends the clear: play time (to the boss kill) and kills per player, ordinary tanks by type plus turrets,
   mini-bosses and the boss. One board per district and player count, fastest first. The server refuses a time below
   the straight drive from the start to the boss at full speed, a clear that does not kill the boss, every turret
   and every mini-boss, or more kills than the district plus its reinforcements hold in that time. The district numbers
@@ -306,7 +309,24 @@ can't be read is never written.
   it blocks like brick, but enemy shells only pop on it (they still chip the bricks around it), so only a player can
   open a secret. Breaking into the core makes the power-up pop out (sound + debris); it then stays put like a stash.
   Each district also has 9 plain look-alike 4x4 brick blocks (3 per secret), so a lone brick block is no tell.
-  All players out → game over → back to the map to retry.
+- **End of a try** (`game/city.rs` `report`, `ui/city_results.rs`, roadmap 2.1-2.2): the team's report (enemies
+  destroyed incl. sentries and grenade kills, tanks lost, secrets found, how far up the district, boss HP left) is
+  counted in `Sim` and frozen the tick the try is won or lost, so the end animation can't change it; it rides in the
+  LAN snapshot. All players out: **MISSION FAILED** (DISTRICT n and its name, DISTRICT PROGRESS as a % or BOSS
+  REACHED, ENEMIES DESTROYED, BOSS HEALTH LEFT once the boss was there) and General Boomsworth by rank: SOLDIER in
+  districts 1-3, SERGEANT 4-6, COMMANDER 7-9, GENERAL 10 ("SO CLOSE" with the boss at 10 % or less). TRY AGAIN is the
+  default; DISTRICT MAP the other choice (left/right or up/down, B = map, a 1 s guard against held fire). Boss killed:
+  **DISTRICT n CLEAR**, the TIME and, when there is one, the comparison with this machine's best for the same
+  difficulty and player count (`BEST m:ss.t   -0:11.3`, green when faster), turrets, mini-bosses, boss, SECRETS n/3,
+  TANKS LOST; DISTRICT MAP is the default, TRY AGAIN replays it. Either choice goes on through NEW ACHIEVEMENTS and
+  the world board (clears only) first. TRY AGAIN restarts the same district from the bottom: fresh lives, star 0,
+  score and log cleared, the same players and difficulty.
+- **Medals** (`Progress::medals`, `medals=` in `city.txt` and the cloud copy, merged as a union; roadmap 2.3): three
+  per district, each earned on its own run. CONQUEROR: the boss killed. EXPLORER: all 3 secrets found (counts on a
+  lost try too). COMMANDER: cleared strictly under the district's target (`progress::TARGET`: 3:00, 3:15, 3:30,
+  4:15, 4:45, 5:30, 5:00, 5:30, 6:00, 6:30; provisional, tune from full runs). Any difficulty and player count;
+  practice runs earn none; over LAN each machine earns its own player's. Gems under each district dot, and the
+  picked district's three medals under the map (`[+]` gold when earned).
 - No base. Enemies hunt the nearest player. Placed enemies wake (sparkle) once fully in view, but one wholly above a
   fortress wall whose gate is still shut waits until it opens (owner); every 5th placed
   enemy carries a power-up. Reinforcements drop in at the top every 7 s − 0.35·district − 1 s in 2P (≥ 2.5 s),
@@ -335,9 +355,15 @@ can't be read is never written.
   down the same bands (they stay lit, the boss holds still). From 5, **rage** at 1/3 HP: it charges at once, then
   drives 1.5x faster and barrages 0.6x as often (d10: every 2.7 s, still more than twice the charge). From 7,
   **fortify** at 1/2 HP, once: a brick ring one cell out round itself (8 thick, skipping cells under tanks), so it
-  digs itself out with its own fire while players shoot in. From 9, **marked lines**: each charge also lights the
-  row and column of the nearest player at that moment; with the barrage three shells per line sweep in from the
-  view's left and top edges (cover blocks them). Phases (`rules::boss_phase`: 2/3, 1/2, 1/3 HP) act once each.
+  digs itself out with its own fire while players shoot in. From 9, **marked lines**: each charge also marks the
+  row and column of the nearest player at that moment with amber bands and chevrons moving in from the view's left
+  and top edges, where three shells per line then sweep in with the barrage (cover blocks them). Phases
+  (`rules::boss_phase`: 2/3, 1/2, 1/3 HP) act once each, each with its own short sting (`BossPhase1-3`).
+- **Boss identity and warnings** (roadmap 2.4): each district's boss has its own model (`art_tanks::bosses`, same
+  footprint and gun origin) and callsign (ANVIL, JACKAL, MANTA, RAM, TWIN FANG, DREDGER, LANCER, VIPER, GOLIATH,
+  OVERLORD; names, not translated). The HUD's district track shows that boss's portrait: grey until it appears, large
+  and red while it twinkles in, then red with its callsign. The boss's own row and column stay solid red bands; while
+  an echo is due they pulse twice.
 - **Respawns**: a lost (or borrowed) tank comes back at the bottom of the view near its start column, on the
   nearest open spot from which it can drive on to the top without going below the view (`city_map::climbable`,
   tested on every view of every district).
@@ -419,14 +445,19 @@ Built so far: the duel (V1), NPC armies (V2), setup, draft and rounds (V3), maps
   helmet and star as usual; the **clock** freezes the other side, player and NPCs, for 5 s (tinted icy); the
   **grenade** destroys the other side's NPCs on the field; the **shovel** turns your own base's ring to steel for 20 s;
   the **tank** makes your next respawn wait one step shorter.
-- No world board, no achievements, the local hi score untouched; the HUD hides the HI line. Music: its own pool, the fast
-  stage tracks and the mini-boss fights shuffled.
-- **CPU opponent** (test aid, `BT_BOT=1`, `game/bot.rs`): once player 1 joins on the title, player 2's card is the
-  CPU. It readies at once in the draft. In a round it shoots a hostile tank (or the other base once the bases are
+- No world board, no achievements, the local hi score untouched. HUD (roadmap 2.5): match wins (`2 - 1`) where the
+  stage number goes, ROUND n in place of the HI line, and on the right `STEEL` with the seconds left of the base
+  grace. A human player's respawn shield is a bigger ring in their own colour, so they find their tank among the
+  NPCs. Music: its own pool, the fast stage tracks and the mini-boss fights shuffled.
+- **CPU opponent** (`game/bot.rs`, roadmap 2.5): offline, one player alone picks VERSUS ("VS CPU" on the card, VS CPU
+  heading on the setup); A on the setup seats the CPU (`Device::Bot`) in the free slot for the match and its
+  rematches. Its draft card is ready with the AUTO army and shows CPU; the banner and results say CPU / CPU WINS.
+  The setup screen and the title release the seat, and menus never take the bot's input. `BT_BOT=1` seats it in smoke
+  runs (`BT_VERSUS`, `versussetup`, `draft`, `versus`). In a round it shoots a hostile tank (or the other base once the bases are
   open) that lines up with no steel between, after 0.25 s; otherwise it drives a tank-sized path (bricks shot away)
   to the other player when they come near its base or near it, else to the other base; while the rings are steel it
-  waits two thirds of the way there. Never shoots into its own base or ring. Does nothing in other modes; offline
-  only.
+  waits two thirds of the way there. Never shoots into its own base or ring. Never seated in another mode or over
+  LAN.
 - **Over LAN** (V5): same flow, each player on their own machine; the setup takes either player's pad, each draft
   card its own player's. Every menu runs in the lockstep, so both machines pick the same RANDOM map and armies; the
   snapshot carries the match and both armies. Menu cursors kept between visits start fresh in each LAN session.
@@ -508,13 +539,14 @@ same rules, each machine draws it and plays its own sound and rumble.
   results / board / HI SCORES columns are padded with spaces, so CJK rows don't line up exactly; no katakana in the
   block font.
 - VERSUS: no army count on the HUD (the classic reserve icons stay hidden).
-- VERSUS: the CPU opponent is an env switch (`BT_BOT=1`), not a menu choice; it ignores power-ups.
+- VERSUS: the CPU opponent has one difficulty and ignores power-ups.
 - LAN: two players only, same network, same version; a phone acting as a hotspot host may not be found (the beacon
   guesses a /24 broadcast); no reconnect after a drop.
 - The world board can't stop a careful cheat who extracts the key and fakes a plausible stage log (open source).
 - HI SCORES shows the top 10 only; the website shows the top 100 of every board.
-- City Run best times are local only (`scores.txt`), not in the cloud copy.
-- Grenade-killed spawning enemies leave their sparkle to finish (cosmetic).
+- City Run best times are local only (`scores.txt`), not in the cloud copy. Times from before the Easy / Normal split
+  stay in the file unshown, so a returning player's comparisons start fresh.
+- City Run medals don't depend on difficulty: COMMANDER on EASY MODE counts the same as on Normal.- Grenade-killed spawning enemies leave their sparkle to finish (cosmetic).
 - Keyboard layouts share Esc and Backspace; both act for whoever is joined on the keyboard.
 - Pad bindings are one set for every pad, not per player; the title's hints still name the default keys.
 - Variable timestep (dt clamped 0.05 s) rather than fixed; fine at 60 fps vsync, revisit if behaviour drifts

@@ -129,6 +129,11 @@ pub fn act(
                 // Each HP phase acts once.
                 while ai.phase < rules::boss_phase(ai.hp, ai.max_hp) {
                     ai.phase += 1;
+                    sfx.write(match ai.phase {
+                        1 => Sfx::BossPhase1,
+                        2 => Sfx::BossPhase2,
+                        _ => Sfx::BossPhase3,
+                    });
                     match ai.phase {
                         2 if kit.fortify => fortify = Some(pos),
                         3 if kit.rage => {

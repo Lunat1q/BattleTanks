@@ -1069,9 +1069,6 @@ left/right choose   A play   B back
 NEW RECRUITS START HERE
 新兵从这里开始
 
-AFTER BOOT CAMP
-新兵训练之后
-
 NEEDS 2 PLAYERS
 需要 2 名玩家
 
@@ -1131,9 +1128,6 @@ STAGE {} CLEAR
 
 press A to continue
 按 A 继续
-
-reached district {}
-到达城区 {}
 
 reached stage {}
 到达第 {} 关
@@ -1260,3 +1254,84 @@ A 再战   B 标题
 
 A next round   B title
 A 下一回合   B 标题
+
+CONQUEROR
+征服者
+
+EXPLORER
+探索者
+
+COMMANDER
+指挥官
+
+MISSION FAILED
+任务失败
+
+TURRETS
+炮塔
+
+MINI-BOSSES
+小头目
+
+BOSS
+头目
+
+SECRETS
+秘密
+
+TANKS LOST
+损失坦克
+
+BOSS REACHED
+已到达头目处
+
+DISTRICT PROGRESS
+区域进度
+
+ENEMIES DESTROYED
+消灭敌人
+
+BOSS HEALTH LEFT
+头目剩余生命
+
+TRY AGAIN
+再试一次
+
+DISTRICT MAP
+区域地图
+
+VS CPU
+对战电脑
+
+STEEL
+钢铁
+
+SO CLOSE, SOLDIER!
+就差一点，士兵！
+
+BACK IN THE TANK, SOLDIER!
+回到坦克里，士兵！
+
+SO CLOSE, SERGEANT!
+就差一点，中士！
+
+REGROUP, SERGEANT!
+重整队伍，中士！
+
+SO CLOSE, COMMANDER!
+就差一点，指挥官！
+
+YOUR ORDERS, COMMANDER?
+有何指示，指挥官？
+
+SO CLOSE, GENERAL!
+就差一点，将军！
+
+ONE LAST PUSH, GENERAL!
+最后一次冲锋，将军！
+
+up/down choose   left/right count   A ready   B back
+上下 选择   左右 数量   A 准备   B 返回
+
+CPU WINS
+电脑获胜

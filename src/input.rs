@@ -18,7 +18,7 @@ pub enum Device {
     Pad(Entity),
     /// Player slot 0/1 of a LAN session (`net`): the same on both machines, fed from the lockstep.
     Net(u8),
-    /// The CPU opponent (`game::bot`, `BT_BOT=1`): its input is made from the field each frame.
+    /// The CPU opponent (`game::bot`): its input is made from the field each frame.
     Bot,
 }
 
@@ -55,7 +55,7 @@ pub struct DeviceIntents(pub Vec<(Device, Intent)>, pub Option<Device>);
 /// side's menus are the lockstep's.
 pub fn menu_muted(slots: [Option<Device>; 2], p2_menus: bool) -> Option<Device> {
     match slots {
-        [Some(one), Some(two)] if !p2_menus && one != two && !matches!(two, Device::Net(_)) => Some(two),
+        [Some(one), Some(two)] if !p2_menus && one != Device::Bot && one != two && !matches!(two, Device::Net(_)) => Some(two),
         _ => None,
     }
 }
@@ -63,7 +63,7 @@ pub fn menu_muted(slots: [Option<Device>; 2], p2_menus: bool) -> Option<Device> 
 impl DeviceIntents {
     /// Devices that may drive menus.
     pub fn menu_devices(&self) -> impl Iterator<Item = &(Device, Intent)> {
-        self.0.iter().filter(|(d, _)| Some(*d) != self.1)
+        self.0.iter().filter(|(d, _)| *d != Device::Bot && Some(*d) != self.1)
     }
     /// Every menu device's intent, merged.
     pub fn menu(&self) -> Intent {
@@ -71,7 +71,7 @@ impl DeviceIntents {
     }
     /// Device `d`'s intent for a menu: nothing from a muted device.
     pub fn menu_get(&self, d: Device) -> Intent {
-        if Some(d) == self.1 { Intent::default() } else { self.get(d) }
+        if d == Device::Bot || Some(d) == self.1 { Intent::default() } else { self.get(d) }
     }
     pub fn get(&self, d: Device) -> Intent {
         self.0.iter().find(|(dev, _)| *dev == d).map(|(_, i)| *i).unwrap_or_default()

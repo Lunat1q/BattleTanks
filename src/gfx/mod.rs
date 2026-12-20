@@ -45,7 +45,7 @@ pub struct Gfx {
     pub players: Vec<[Handle<Image>; 2]>,
     pub enemies: Vec<[Handle<Image>; 2]>,
     pub mini: [Handle<Image>; 2],
-    pub boss: [Handle<Image>; 2],
+    pub bosses: Vec<[Handle<Image>; 2]>,
     pub turret: Handle<Image>,
     /// City Run district-map backdrop (pixel art).
     pub city_backdrop: Handle<Image>,
@@ -147,7 +147,7 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         players,
         enemies,
         mini: art_tanks::mini().map(&mut add),
-        boss: art_tanks::boss().map(&mut add),
+        bosses: pairs(art_tanks::bosses(), &mut add),
         turret: add(art_tanks::turret()),
         city_backdrop: add(art_map::city_backdrop()),
         title_logo: add(art_title::block_text(&art_title::LOGO, 4.0)),

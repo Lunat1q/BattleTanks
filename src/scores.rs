@@ -20,7 +20,9 @@ pub struct Best {
     pub hi: u32,
     pub names: [String; 2],
     /// Fastest City Run clear per player count (1P, 2P) and district, tenths of a second; 0 = none yet.
-    pub city: [[u32; CITY_DISTRICTS]; 2],
+    pub(crate) city: [[[u32; CITY_DISTRICTS]; 2]; 2],
+    /// Pre-split times have no difficulty metadata.
+    pub(crate) legacy: [[u32; CITY_DISTRICTS]; 2],
 }
 
 impl Best {
@@ -37,28 +39,34 @@ impl Best {
         Best {
             hi: get("hi=").and_then(|v| v.parse().ok()).unwrap_or(0),
             names: [name("name1=", "AAA"), name("name2=", "BBB")],
-            city: [times("city1="), times("city2=")],
+            legacy: [times("city1="), times("city2=")],
+            city: [[times("normal1="), times("normal2=")], [times("easy1="), times("easy2=")]],
         }
     }
     pub fn serialize(&self) -> String {
         let times = |t: &[u32]| t.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
-        let [one, two] = &self.city;
-        format!("hi={}\nname1={}\nname2={}\ncity1={}\ncity2={}\n", self.hi, self.names[0], self.names[1], times(one), times(two))
+        let [one, two] = &self.legacy;
+        let mut out =
+            format!("hi={}\nname1={}\nname2={}\ncity1={}\ncity2={}\n", self.hi, self.names[0], self.names[1], times(one), times(two));
+        for (key, [a, b]) in ["normal", "easy"].into_iter().zip(&self.city) {
+            out.push_str(&format!("{key}1={}\n{key}2={}\n", times(a), times(b)));
+        }
+        out
     }
 
-    fn city_slot(&mut self, players: usize, district: usize) -> Option<&mut u32> {
-        self.city.get_mut(players.clamp(1, 2) - 1)?.get_mut(district.checked_sub(1)?)
+    fn city_slot(&mut self, easy: bool, players: usize, district: usize) -> Option<&mut u32> {
+        self.city[easy as usize].get_mut(players.clamp(1, 2) - 1)?.get_mut(district.checked_sub(1)?)
     }
 
     /// The fastest clear of `district` (1-based) with `players`, if any.
-    pub fn city_time(&self, players: usize, district: usize) -> Option<u32> {
-        let t = *self.city.get(players.clamp(1, 2) - 1)?.get(district.checked_sub(1)?)?;
+    pub fn city_time(&self, easy: bool, players: usize, district: usize) -> Option<u32> {
+        let t = *self.city[easy as usize].get(players.clamp(1, 2) - 1)?.get(district.checked_sub(1)?)?;
         (t > 0).then_some(t)
     }
 
     /// A clear in `tenths`: kept if it is the first or the fastest. True if it is a new best.
-    pub fn clear_city(&mut self, players: usize, district: usize, tenths: u32) -> bool {
-        let Some(t) = self.city_slot(players, district) else { return false };
+    pub fn clear_city(&mut self, easy: bool, players: usize, district: usize, tenths: u32) -> bool {
+        let Some(t) = self.city_slot(easy, players, district) else { return false };
         let new = tenths > 0 && (*t == 0 || tenths < *t);
         if new {
             *t = tenths;
@@ -260,14 +268,19 @@ pub fn save(best: &Best) {
 }
 
 /// A screen change after play: keep a new local best (and a district's fastest clear on its results).
-fn keep_best(session: Res<Session>, mut best: ResMut<Best>) {
+pub(crate) fn keep_best(
+    settings: Res<crate::settings::Settings>,
+    state: Res<State<Screen>>,
+    session: Res<Session>,
+    mut best: ResMut<Best>,
+) {
     let mut news = false;
     if session.hi_score > best.hi {
         best.hi = session.hi_score;
         news = true;
     }
-    if let Some(l) = session.log.last().filter(|l| session.mode == Mode::City && l.won) {
-        news |= best.clear_city(l.kills.len(), l.stage, l.tenths);
+    if let Some(l) = session.log.last().filter(|l| *state.get() == Screen::Results && session.mode == Mode::City && l.won) {
+        news |= best.clear_city(settings.easy_mode, l.kills.len(), l.stage, l.tenths);
     }
     if news {
         save(&best);
@@ -301,15 +314,20 @@ mod tests {
     #[test]
     fn city_best_times_keep_the_fastest_per_player_count() {
         let mut b = Best::parse("");
-        assert_eq!(b.city_time(1, 3), None);
-        assert!(b.clear_city(1, 3, 1500));
-        assert!(!b.clear_city(1, 3, 1600), "slower: kept the old one");
-        assert!(b.clear_city(1, 3, 1400));
-        assert!(b.clear_city(2, 3, 2000), "2P has its own");
-        assert!(!b.clear_city(1, 0, 100) && !b.clear_city(1, CITY_DISTRICTS + 1, 100), "no such district");
-        assert_eq!((b.city_time(1, 3), b.city_time(2, 3), b.city_time(1, 4)), (Some(1400), Some(2000), None));
+        assert_eq!(b.city_time(false, 1, 3), None);
+        assert!(b.clear_city(false, 1, 3, 1500));
+        assert!(!b.clear_city(false, 1, 3, 1600), "slower: kept the old one");
+        assert!(b.clear_city(false, 1, 3, 1400));
+        assert!(b.clear_city(false, 2, 3, 2000), "2P has its own");
+        assert!(!b.clear_city(false, 1, 0, 100) && !b.clear_city(false, 1, CITY_DISTRICTS + 1, 100), "no such district");
+        assert_eq!((b.city_time(false, 1, 3), b.city_time(false, 2, 3), b.city_time(false, 1, 4)), (Some(1400), Some(2000), None));
         assert_eq!(Best::parse(&b.serialize()), b);
-        assert_eq!(Best::parse("city1=5,x\n").city_time(1, 1), Some(5), "a damaged line keeps what it can");
+        assert!(b.clear_city(true, 1, 3, 1200));
+        assert_eq!(b.city_time(false, 1, 3), Some(1400));
+        assert_eq!(Best::parse(&b.serialize()), b);
+        let old = Best::parse("city1=5,x\n");
+        assert_eq!(old.city_time(false, 1, 1), None);
+        assert_eq!(Best::parse(&old.serialize()).legacy[0][0], 5);
     }
 
     #[test]

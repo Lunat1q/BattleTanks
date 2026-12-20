@@ -1069,9 +1069,6 @@ left/right choose   A play   B back
 NEW RECRUITS START HERE
 新兵はここから
 
-AFTER BOOT CAMP
-新兵訓練の後で
-
 NEEDS 2 PLAYERS
 2人必要
 
@@ -1131,9 +1128,6 @@ STAGE {} CLEAR
 
 press A to continue
 Aで続ける
-
-reached district {}
-地区{}に到達
 
 reached stage {}
 ステージ{}に到達
@@ -1260,3 +1254,84 @@ A 再戦   B タイトル
 
 A next round   B title
 A 次のラウンド   B タイトル
+
+CONQUEROR
+征服者
+
+EXPLORER
+探検家
+
+COMMANDER
+司令官
+
+MISSION FAILED
+任務失敗
+
+TURRETS
+砲台
+
+MINI-BOSSES
+中ボス
+
+BOSS
+ボス
+
+SECRETS
+隠しアイテム
+
+TANKS LOST
+失った戦車
+
+BOSS REACHED
+ボス到達
+
+DISTRICT PROGRESS
+地区の進行度
+
+ENEMIES DESTROYED
+撃破した敵
+
+BOSS HEALTH LEFT
+ボスの残り体力
+
+TRY AGAIN
+再挑戦
+
+DISTRICT MAP
+地区マップ
+
+VS CPU
+CPU対戦
+
+STEEL
+鉄壁
+
+SO CLOSE, SOLDIER!
+惜しかったぞ、兵士！
+
+BACK IN THE TANK, SOLDIER!
+戦車に戻れ、兵士！
+
+SO CLOSE, SERGEANT!
+惜しかったぞ、軍曹！
+
+REGROUP, SERGEANT!
+態勢を立て直せ、軍曹！
+
+SO CLOSE, COMMANDER!
+あと少しでした、司令官！
+
+YOUR ORDERS, COMMANDER?
+ご命令を、司令官！
+
+SO CLOSE, GENERAL!
+あと少しでした、将軍！
+
+ONE LAST PUSH, GENERAL!
+最後のひと押しです、将軍！
+
+up/down choose   left/right count   A ready   B back
+上下 選択   左右 数   A 準備完了   B 戻る
+
+CPU WINS
+CPUの勝ち

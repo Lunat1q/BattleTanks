@@ -95,11 +95,14 @@ pub fn plugin(app: &mut App) {
 }
 
 /// Back on the title: keep who joined (if still connected), reset their game stats.
-fn reset_session(mut session: ResMut<Session>, devices: Res<DeviceIntents>) {
+pub(super) fn reset_session(mut session: ResMut<Session>, devices: Res<DeviceIntents>) {
+    crate::game::bot::release(&mut session);
     for slot in session.slots.iter_mut() {
         *slot = slot.take().filter(|s| devices.connected(s.device)).map(|s| Slot::new(s.device));
     }
     session.log.clear();
+    session.retry_city = false;
+    session.report = default();
     session.practice = false;
 }
 

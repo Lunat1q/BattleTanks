@@ -36,13 +36,16 @@ pub fn plugin(app: &mut App) {
 
 /// The run just finished can go to the world board: a classic run at game over, a City Run district clear.
 pub fn wants_board(session: &Session, platform: &crate::Platform) -> bool {
-    Online::available(platform)
-        && match session.mode {
-            Mode::Classic => session.team_score() > 0 && !session.log.is_empty(),
-            Mode::City => session.log.last().is_some_and(|l| l.won),
-            // No fair score to rank (ADR 0019); BOOT CAMP is practice.
-            Mode::Versus | Mode::Drill => false,
-        }
+    Online::available(platform) && can_submit(session)
+}
+
+pub(super) fn can_submit(session: &Session) -> bool {
+    match session.mode {
+        Mode::Classic => session.team_score() > 0 && !session.log.is_empty(),
+        Mode::City => session.log.last().is_some_and(|l| l.won),
+        // No fair score to rank (ADR 0019); BOOT CAMP is practice.
+        Mode::Versus | Mode::Drill => false,
+    }
 }
 
 /// After a run (and its NEW ACHIEVEMENTS): the world board if it is on for this run, else onward. `skip` for LAN runs
@@ -52,9 +55,13 @@ pub fn after_run(session: &Session, platform: &crate::Platform, skip: bool) -> S
     if wants_board(session, platform) && !skip { Screen::Board } else { onward(session) }
 }
 
-/// Where the game goes after the board (or instead of it): the district map, or the title.
+/// Preserve the chosen retry or map destination through unlocks and name entry.
 pub fn onward(session: &Session) -> Screen {
-    if session.mode == Mode::City { Screen::CityMap } else { Screen::Title }
+    match session.mode {
+        Mode::City if session.retry_city => Screen::Stage,
+        Mode::City => Screen::CityMap,
+        _ => Screen::Title,
+    }
 }
 
 /// One cell step up or down: A-Z, blank, wrapping.

@@ -1069,9 +1069,6 @@ left/right choose   A play   B back
 NEW RECRUITS START HERE
 НОВОБРАНЦЫ НАЧИНАЮТ ЗДЕСЬ
 
-AFTER BOOT CAMP
-ПОСЛЕ УЧЕБКИ
-
 NEEDS 2 PLAYERS
 НУЖНО 2 ИГРОКА
 
@@ -1131,9 +1128,6 @@ STAGE {} CLEAR
 
 press A to continue
 нажми A, чтобы продолжить
-
-reached district {}
-достигнут район {}
 
 reached stage {}
 достигнут уровень {}
@@ -1260,3 +1254,84 @@ A реванш   B меню
 
 A next round   B title
 A следующий раунд   B меню
+
+CONQUEROR
+ЗАВОЕВАТЕЛЬ
+
+EXPLORER
+ИССЛЕДОВАТЕЛЬ
+
+COMMANDER
+КОМАНДИР
+
+MISSION FAILED
+МИССИЯ ПРОВАЛЕНА
+
+TURRETS
+ТУРЕЛИ
+
+MINI-BOSSES
+МИНИ-БОССЫ
+
+BOSS
+БОСС
+
+SECRETS
+СЕКРЕТЫ
+
+TANKS LOST
+ПОТЕРЯНО ТАНКОВ
+
+BOSS REACHED
+ДОШЛИ ДО БОССА
+
+DISTRICT PROGRESS
+ПРОЙДЕНО
+
+ENEMIES DESTROYED
+ВРАГОВ УНИЧТОЖЕНО
+
+BOSS HEALTH LEFT
+ЗДОРОВЬЕ БОССА
+
+TRY AGAIN
+ЕЩЁ РАЗ
+
+DISTRICT MAP
+КАРТА РАЙОНОВ
+
+VS CPU
+ПРОТИВ ИИ
+
+STEEL
+СТАЛЬ
+
+SO CLOSE, SOLDIER!
+ЕЩЁ ЧУТЬ-ЧУТЬ, БОЕЦ!
+
+BACK IN THE TANK, SOLDIER!
+СНОВА В ТАНК, БОЕЦ!
+
+SO CLOSE, SERGEANT!
+ЕЩЁ ЧУТЬ-ЧУТЬ, СЕРЖАНТ!
+
+REGROUP, SERGEANT!
+ПЕРЕГРУППИРУЙСЯ, СЕРЖАНТ!
+
+SO CLOSE, COMMANDER!
+ЕЩЁ ЧУТЬ-ЧУТЬ, КОМАНДИР!
+
+YOUR ORDERS, COMMANDER?
+КАКИЕ ПРИКАЗАНИЯ, КОМАНДИР?
+
+SO CLOSE, GENERAL!
+ЕЩЁ ЧУТЬ-ЧУТЬ, ГЕНЕРАЛ!
+
+ONE LAST PUSH, GENERAL!
+ПОСЛЕДНИЙ РЫВОК, ГЕНЕРАЛ!
+
+up/down choose   left/right count   A ready   B back
+вверх/вниз выбор   влево/вправо число   A готов   B назад
+
+CPU WINS
+ПОБЕДИЛ ИИ

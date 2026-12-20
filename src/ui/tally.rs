@@ -3,7 +3,7 @@
 
 use super::screens::ScreenTime;
 use super::*;
-use crate::game::{Mode, Session, Sfx};
+use crate::game::{Session, Sfx};
 use crate::input::DeviceIntents;
 use crate::rules::EnemyKind;
 
@@ -74,18 +74,13 @@ pub fn table(session: &Session, view: Option<TallyView>) -> String {
             out += &format!("{cell:>16}");
         }
     }
-    // A classic clear carries a time bonus (each player gets it; it is already in the score); a City Run clear
-    // shows its time (what the world board ranks).
+    // The bonus is already in each player’s score.
     let cleared = session.log.last().filter(|l| l.won && view.is_some());
     out += "\n";
     if let Some(l) = cleared.filter(|_| view.is_some_and(|v| v.bonus)) {
-        if session.mode == Mode::City {
-            out += &format!("\n{:8}{:>16}", t("TIME"), crate::scores::clock_text(l.tenths));
-        } else {
-            out += &format!("\n{:8}", format!("{}:{:02}", l.tenths / 600, l.tenths / 10 % 60));
-            for _ in &present {
-                out += &format!("{:>16}", tf("+{} TIME", &[&session.bonus]));
-            }
+        out += &format!("\n{:8}", format!("{}:{:02}", l.tenths / 600, l.tenths / 10 % 60));
+        for _ in &present {
+            out += &format!("{:>16}", tf("+{} TIME", &[&session.bonus]));
         }
     } else if cleared.is_some() {
         out += "\n";

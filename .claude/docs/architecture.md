@@ -38,7 +38,7 @@ src/
     tests.rs          # tables hold exactly the code's keys (holes, line breaks), fonts cover every table, descriptions fit
   geom.rs             # units (SUB 4, CELL 8, TILE 16, FIELD 208), Dir, rect overlap, grid snap  [pure]
   rng.rs              # xorshift64* Resource: below/range/chance/pick/shuffle                     [pure]
-  scores.rs           # Best (hi score, last initials, City Run best times) <-> scores.txt; world board: payload (stage log JSON), city_payload
+  scores.rs           # Best (hi score, last initials, City Run best times per difficulty + player count) <-> scores.txt; world board: payload (stage log JSON), city_payload
                       # (district clear time + kills), curl_post, Online (worker thread -> poll), parse_board (plain-text
                       # answer), curl_get (HI SCORES); log_stage on leaving a stage or district; CITY_FACTS test = server table  [ADR 0009, 0010]
   settings.rs         # Settings (fps, vsync, fullscreen, volume, music, shake, show_fps, friendly_fire, vibration, easy_mode, p2_menus, lang) <-> %APPDATA%\BattleTanks\settings.txt;
@@ -77,14 +77,15 @@ src/
   game/
     mod.rs            # Screen state, Mode, Session/Slot, StageRun, View (bottom + size: a LARGE VERSUS field shows whole),
                       # components, Fx/Sfx messages, Sim schedule
-    bot.rs            # BT_BOT=1: CPU opponent in player 2's slot (Device::Bot): seats on the title, readies in the draft,
+    bot.rs            # CPU opponent (Device::Bot) for offline VERSUS alone: seat / release (VERSUS SETUP seats it, setup + title free it),
                       # makes VERSUS input in PreUpdate (in_line / clear_shot / next_step pure; path = levels::steps) (ADR 0023);
                       # steer (shoot what lines up, else path to a goal) shared with director
     director.rs       # trailer staging (dev only): BT_PILOT autopilot for the keyboard players (pilot_goal, guard, duel pure),
                       # fair_fire (no point-blank enemy shots at a pilot), BT_BOSS_MID, BT_NO_CLEAR,
                       # BT_LEVEL, BT_BOSS_HP, BT_GRENADE, BT_VIEW_START
     stage.rs          # OnEnter build (classic or city), spawn_enemy, respawn point, timers, borrow a tank, win/lose, pause (+ app in background), pad loss
-    city.rs           # City Run: scroll the View, wake placed enemies, reinforcements (only on Reach cells), turret->gate, reveal secrets, cull
+    city.rs           # City Run: scroll the View, wake placed enemies, reinforcements (only on Reach cells), turret->gate, reveal secrets, cull;
+                      # Report (a try's team totals, frozen at the win / loss; Session.report, in the LAN snapshot)
     drill/            # BOOT CAMP (Mode::Drill)
       mod.rs          # Drill (step, anger, yells), scroll (the view climbs to the step's station, no further), run: begins a
                       # step once the view is there, targets / guns / power-ups / enemies, star top-ups, HQ on the last screen;
@@ -92,8 +93,9 @@ src/
       steps.rs        # STATIONS (one screen each: item + enemy spots) and STEPS (line, task, station, goal: A / target / run
                       # past guns / clear power-ups + enemies, stars kept up or taken), the general's other lines   [pure]
       tests.rs        # the road: targets on their screens, reachable only with what the step teaches
-    progress.rs       # Progress (open district + classic stage, BOOT CAMP done) <-> city.txt; frontier rule; save on Results; OwnProgress
-                      # (a LAN joiner's own copy while linked)   [ADR 0018]
+    progress.rs       # Progress (open district + classic stage, BOOT CAMP done, City Run medals + TARGET times) <-> city.txt; frontier rule;
+                      # save_clear on Results / GameOver (unlocks, medals); OwnProgress
+                      # (each LAN player's own save while linked)   [ADR 0018]
     cloud.rs          # Progress + achievements Record <-> the host's cloud copy (Platform::cloud_load / cloud_save): one sync at a
                       # time (Pull.want), at start, per City Run unlock and after new achievements; max / union merge
     tank.rs           # player_control (intent -> want/trigger), drive (collisions, snap, ice; corner_slide for touch),
@@ -134,8 +136,8 @@ src/
                       # locomotive, gatehouse, burning citadel) + the City Run extras
     art_promo.rs      # title banner (pub: paint_banner, used by the Android wrapper); Steam capsules/hero/logo (test-only writer);
                       # write_promo_cards: trailer text lines in block letters (BT_CARDS)
-    boss.rs           # warnings for the boss's attacks: lit row + column while it charges (and until the echo), marked
-                      # player lines, red square under an arriving sentry; boss / mini-boss HP bars (bar_width pure)
+    boss.rs           # warnings for the boss's attacks: lit row + column while it charges (double pulse until the echo), amber
+                      # bands + chevrons for marked lines, red square under an arriving sentry; boss / mini-boss HP bars (bar_width pure)
     fx.rs             # Fx messages -> particles, score pop-ups (Text2d), camera framing (zoomed out by View.size) + shake; achievement stars (Record.news grows
                       # on a stage -> star flies onto the margin, bursts into pixel cubes)
   ui/
@@ -145,12 +147,15 @@ src/
                       # player cards (join/leave, controller found) left and right of PLAY / LAN CO-OP /
                       # HI SCORES / ACHIEVEMENTS / SETTINGS / EXIT (linked: PLAY / LEAVE LAN); host's hints;
                       # COMBO (secret bunker, offline only; combo() pure)
-    play.rs           # Screen::Play: a card per mode (BOOT CAMP first and alone until done, then CLASSIC / CITY RUN / VERSUS + a RERUN line) with a picture and progress (step pure)
+    play.rs           # Screen::Play: a card per mode (BOOT CAMP first until done, every mode open; then CLASSIC / CITY RUN / VERSUS + a BOOT CAMP line) with a picture and progress (step pure)
     stages.rs         # Screen::StageSelect: 6x5 classic stage tiles with mini-maps, open ones only (step pure)
-    city_map.rs       # district map: 10 dots + dotted roads, pick an unlocked district
+    city_map.rs       # district map: 10 dots + dotted roads + medal gems, pick an unlocked district; the picked one's medals
+    city_results.rs   # City Run's own Results / GameOver: MISSION FAILED or DISTRICT n CLEAR from Session.report, best-time comparison,
+                      # TRY AGAIN / DISTRICT MAP (Session.retry_city, kept through unlocks and the board: board::onward)
     settings.rs       # rows from settings::ITEMS + CONTROLS + BACK; saves on every change
     controls.rs       # Screen::Controls: tabs per device, a card of actions with key caps (+ to add), A captures, X / Delete removes, RESET
-    hud.rs            # side panels: lives, score, power, enemy reserve icons (City Run: district track), stage flag
+    hud.rs            # side panels: lives, score, power, enemy reserve icons (City Run: district track with the boss portrait +
+                      # callsign; VERSUS: match wins, ROUND, STEEL countdown), stage flag
     screens.rs        # stage banner, pause menu (+ pad-lost note), results and game over screens
     tally.rs          # results / game over table; classic count-up (tally_view pure: rows, blips, time bonus, score)
     board.rs          # Screen::Board after game over (classic) / district results (City): 7-letter name entry per player
@@ -185,7 +190,7 @@ Update          ├─ title / pause / results / game-over menus read DeviceInte
                 │
                 └─ Sim (only: Screen::Stage, !Paused, phase != Intro), chained:
                    spawn_enemies ─▶ versus::spawn_npcs ─▶ tick_timers ─▶ [city: scroll ─▶ wake ─▶ reinforce ─▶ watch ─▶ cull | drill: scroll] ─▶ borrow_life ─▶ versus::respawn ─▶ player_control ─▶ enemy::think ─▶ boss::act ─▶ drive ─▶ rescue ─▶ fire
-                   ─▶ fly_bullets ──Hit──▶ resolve_hits ─▶ powerup::pickup ─▶ powerup::expire ─▶ check_end ─▶ [drill::run]      (all write Feat ──▶ achieve::track, drill::run)
+                   ─▶ fly_bullets ──Hit──▶ resolve_hits ─▶ powerup::pickup ─▶ powerup::expire ─▶ check_end ─▶ city::report ─▶ [drill::run]      (all write Feat ──▶ achieve::track, drill::run)
                          │  │                    │
                          │  └── Terrain.dirty ───┼──────────────▶ gfx::world::sync_terrain (spawn/despawn chips)
                          └──── Fx / Sfx / Rumble ┘──────────────▶ gfx::fx (particles, shake)   audio::play, music::switch/mix, input::rumble (PostUpdate)
@@ -220,8 +225,8 @@ BOOT CAMP: Title ──PLAY──▶ Play ──BOOT CAMP (offline)──▶ Sta
 Boss test: Bunker ──BOSSES (BOSS_COMBO, Platform::boss_test), A──▶ Stage (City, practice, boss arena) ──won / lost──▶ Bunker.
 Practice runs (`Session::practice`, cleared on the title) skip the hi score, the stage log, achievements and unlocks.
 
-City Run: Title ──PLAY──▶ Play ──CITY RUN──▶ CityMap ──A──▶ Stage (mode City) ──boss killed──▶ Results ──▶ [Board ──▶] CityMap;
-game over ──▶ CityMap (retry). B on the map or the stage tiles ──▶ Play ──B──▶ Title.
+City Run: Title ──PLAY──▶ Play ──CITY RUN──▶ CityMap ──A──▶ Stage (mode City) ──boss killed──▶ Results ──▶ [Unlocks ──▶] [Board ──▶] CityMap / Stage (TRY AGAIN);
+all out ──▶ GameOver (MISSION FAILED) ──▶ [Unlocks ──▶] Stage (TRY AGAIN, default) / CityMap. B on the map or the stage tiles ──▶ Play ──B──▶ Title.
 
 `StageRun.phase` inside `Screen::Stage`: `Intro` (banner, frozen) → `Play` → `Won` | `Lost` (3 s, world keeps
 running) → next screen. `Paused` is a separate resource; the pause overlay is part of the stage UI.

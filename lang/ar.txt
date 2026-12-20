@@ -1069,9 +1069,6 @@ left/right choose   A play   B back
 NEW RECRUITS START HERE
 المجنّدون الجدد يبدؤون هنا
 
-AFTER BOOT CAMP
-بعد التدريب الأساسي
-
 NEEDS 2 PLAYERS
 يتطلب لاعبَين
 
@@ -1131,9 +1128,6 @@ STAGE {} CLEAR
 
 press A to continue
 اضغط A للمتابعة
-
-reached district {}
-وصلت إلى الحي {}
 
 reached stage {}
 وصلت إلى المرحلة {}
@@ -1260,3 +1254,84 @@ A مباراة ثأرية   B البداية
 
 A next round   B title
 A الجولة التالية   B البداية
+
+CONQUEROR
+الفاتح
+
+EXPLORER
+المستكشف
+
+COMMANDER
+القائد
+
+MISSION FAILED
+فشلت المهمة
+
+TURRETS
+الأبراج
+
+MINI-BOSSES
+الزعماء الصغار
+
+BOSS
+الزعيم
+
+SECRETS
+الأسرار
+
+TANKS LOST
+الدبابات المفقودة
+
+BOSS REACHED
+وصلت إلى الزعيم
+
+DISTRICT PROGRESS
+التقدم في المنطقة
+
+ENEMIES DESTROYED
+الأعداء المدمرون
+
+BOSS HEALTH LEFT
+صحة الزعيم المتبقية
+
+TRY AGAIN
+حاول مجددا
+
+DISTRICT MAP
+خريطة المناطق
+
+VS CPU
+ضد الحاسوب
+
+STEEL
+فولاذ
+
+SO CLOSE, SOLDIER!
+كدت تنجح أيها الجندي!
+
+BACK IN THE TANK, SOLDIER!
+عد إلى الدبابة أيها الجندي!
+
+SO CLOSE, SERGEANT!
+كدت تنجح يا رقيب!
+
+REGROUP, SERGEANT!
+أعد تجميع الصفوف يا رقيب!
+
+SO CLOSE, COMMANDER!
+كدت تنجح أيها القائد!
+
+YOUR ORDERS, COMMANDER?
+ما أوامرك أيها القائد؟
+
+SO CLOSE, GENERAL!
+كدت تنجح يا جنرال!
+
+ONE LAST PUSH, GENERAL!
+هجوم أخير يا جنرال!
+
+up/down choose   left/right count   A ready   B back
+أعلى/أسفل اختيار   يسار/يمين العدد   A جاهز   B رجوع
+
+CPU WINS
+فاز الحاسوب

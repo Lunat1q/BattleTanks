@@ -1,7 +1,6 @@
 //! PLAY from the title: one card per mode (CLASSIC, CITY RUN, VERSUS) with a picture, left/right picks, A goes on to
 //! the mode's own picker (stage tiles, district map, VERSUS SETUP), B back to the title. Until BOOT CAMP is finished
-//! (`Progress::drilled`) its card comes first and is the only one open (owner); after that it leaves the cards and a
-//! RERUN BOOT CAMP line under them (down) starts it again. BOOT CAMP is offline only: over LAN the cards are open.
+//! it comes first, with every mode available. After that it moves to a line below the cards.
 
 use super::*;
 use crate::game::progress::Progress;
@@ -46,13 +45,11 @@ impl Pick {
             Pick::Versus => t("1 on 1 - destroy the other base"),
         }
     }
-    /// Can it be started with `players` joined? The modes wait for BOOT CAMP (`drilled`; not over LAN, `linked`);
-    /// VERSUS also needs both players (on one couch or over LAN).
-    fn ready(self, players: usize, linked: bool, drilled: bool) -> bool {
+    fn ready(self, players: usize, linked: bool) -> bool {
         match self {
             Pick::Drill => !linked,
-            Pick::Versus => players == 2 && (drilled || linked),
-            _ => drilled || linked,
+            Pick::Versus if linked => players == 2,
+            _ => players > 0,
         }
     }
 }
@@ -248,7 +245,7 @@ fn input(
     let pick = if sel.line { Pick::Drill } else { cards[sel.card] };
     if nav.back {
         next.set(Screen::Title);
-    } else if (nav.confirm || nav.start) && session.players() > 0 && pick.ready(session.players(), linked, drilled) {
+    } else if (nav.confirm || nav.start) && session.players() > 0 && pick.ready(session.players(), linked) {
         let (mode, screen) = match pick {
             Pick::Drill => (Mode::Drill, Screen::Stage),
             Pick::Classic => (Mode::Classic, Screen::StageSelect),
@@ -279,13 +276,13 @@ fn refresh(
     let pulse = 0.75 + 0.25 * (time.elapsed_secs() * 5.0).sin();
     for (card, mut border, mut outline) in &mut cards {
         let pick = picks[card.0];
-        *border = BorderColor::all(if pick.ready(session.players(), linked, drilled) { INK } else { LOCKED });
+        *border = BorderColor::all(if pick.ready(session.players(), linked) { INK } else { LOCKED });
         outline.color = if card.0 == sel.card && !sel.line { Color::WHITE.with_alpha(pulse) } else { Color::NONE };
     }
     for (note, mut txt, mut color) in &mut notes {
         let (s, c) = match picks[note.0] {
             Pick::Drill => (t("NEW RECRUITS START HERE").into(), GOLD),
-            _ if !drilled && !linked => (t("AFTER BOOT CAMP").into(), DIM),
+            Pick::Versus if session.players() == 1 && !linked => (t("VS CPU").into(), GOLD),
             Pick::Classic => (opened(false, progress.open(Mode::Classic, settings.easy_mode), crate::levels::stage_count()), GOLD),
             Pick::City => (opened(true, progress.open(Mode::City, settings.easy_mode), CITY_DISTRICTS), GOLD),
             Pick::Versus if session.players() < 2 => (t("NEEDS 2 PLAYERS").into(), DIM),
@@ -295,7 +292,7 @@ fn refresh(
         color.0 = c;
     }
     if let Ok((mut txt, mut color)) = line.single_mut() {
-        set_text(&mut txt, menu_label(sel.line, t("RERUN BOOT CAMP")));
+        set_text(&mut txt, menu_label(sel.line, if progress.drill { t("RERUN BOOT CAMP") } else { t("BOOT CAMP") }));
         color.0 = if sel.line { GOLD } else { DIM };
     }
 }
@@ -378,16 +375,14 @@ mod tests {
     }
 
     #[test]
-    fn boot_camp_comes_first_and_alone_until_it_is_done() {
+    fn fresh_players_can_choose_any_mode_without_graduating() {
         assert_eq!(picks(false, false), [Pick::Drill, Pick::Classic, Pick::City, Pick::Versus]);
         assert!(!rerun(false, false));
-        assert!(Pick::Drill.ready(1, false, false));
-        assert!(!Pick::Classic.ready(1, false, false) && !Pick::Versus.ready(2, false, false), "the rest wait for it");
-        assert_eq!(picks(true, false), [Pick::Classic, Pick::City, Pick::Versus], "done: it leaves the cards");
-        assert!(rerun(true, false), "... for the RERUN line");
-        assert!(Pick::Classic.ready(1, false, true) && Pick::City.ready(1, false, true));
-        assert!(Pick::Versus.ready(2, false, true) && !Pick::Versus.ready(1, false, true));
-        assert_eq!(picks(false, true).len(), 3, "over LAN: no BOOT CAMP, the modes open");
-        assert!(!rerun(true, true) && Pick::City.ready(1, true, false) && !Pick::Drill.ready(1, true, true));
+        assert!(picks(false, false).iter().all(|p| p.ready(1, false)));
+        assert_eq!(picks(true, false), [Pick::Classic, Pick::City, Pick::Versus]);
+        assert!(rerun(true, false));
+        assert!(Pick::Versus.ready(2, true) && !Pick::Versus.ready(1, true));
+        assert_eq!(picks(false, true).len(), 3);
+        assert!(!rerun(true, true) && !Pick::Drill.ready(1, true));
     }
 }

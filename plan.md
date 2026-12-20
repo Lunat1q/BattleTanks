@@ -316,6 +316,20 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [ ] Later: mirrored layout for Arabic, translated CHANGELOG / OST / sound test names, CJK column alignment, katakana
   block glyphs
 
+### M32 — Gameplay improvements (roadmap Step 2, toward 0.9.0; the Android repo's `ROADMAP.md`)
+- [x] City Run MISSION FAILED report (progress or BOSS REACHED, enemies destroyed, boss HP left, the general by rank)
+  and TRY AGAIN (default) / DISTRICT MAP; the report freezes at the win / loss and rides in the LAN snapshot (PROTO 6)
+- [x] District clear results: time vs this machine's best for the same difficulty and player count (best times split
+  Easy / Normal; older times kept unshown), turrets, minis, boss, secrets, tanks lost; replay or map
+- [x] District medals CONQUEROR / EXPLORER / COMMANDER (`medals=` in `city.txt` + cloud, union), gems on the map
+- [x] Boss models + callsigns per district, HUD portrait, amber chevrons for edge fire, double pulse before an echo,
+  phase stings
+- [x] VERSUS vs CPU from the menu (one player offline), CPU labels, HUD match wins / ROUND / STEEL countdown, player
+  respawn ring in their colour
+- [x] BOOT CAMP optional: first card on a fresh save, every mode open beside it
+- [ ] Owner: Commander target times from full runs (1P and 2P); Easy counting for medals?
+- [ ] Owner: boss warnings readable on the couch; CPU match with one pad on the TV; LAN retry on two devices
+
 ## Current state
 
 City Run added, released as v0.3.0 on GitHub: 10 districts, district map, smoke screenshots checked for the map, a district start, a

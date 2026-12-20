@@ -1,12 +1,11 @@
-//! CPU opponent for trying VERSUS alone (`BT_BOT=1`, ADR 0023): once player 1 joins on the title, player 2's slot
-//! is `Device::Bot`, and each frame this module makes that device's input from the field, as a player's pad would.
-//! - Draft: A at once (ready with the AUTO army).
+//! Offline VERSUS fills the empty seat with a CPU opponent at match start.
+//! - Draft: the AUTO army starts ready.
 //! - Stage: shoots a hostile tank (or the other base, once the bases are open) when it lines up with no steel
 //!   between, after a short reaction; otherwise drives a tank-sized path (bricks count as open, shot away when it
 //!   runs into them) to its goal: the other player when they come near its base or near it, else the other base
 //!   (the middle of the field while the bases can't be hurt). Never shoots into its own base or ring.
 //!
-//! Offline only and a test aid: nothing in it touches the gameplay `Rng` or sim state.
+//! Offline only: nothing in it touches the gameplay `Rng` or sim state.
 
 use super::*;
 use crate::geom::{CELL, rect_at};
@@ -26,18 +25,22 @@ const REPLAN: f32 = 0.5;
 const HOLD: f32 = 0.2;
 
 pub fn plugin(app: &mut App) {
-    if std::env::var("BT_BOT").is_ok() {
-        app.add_systems(PreUpdate, think.after(crate::input::gather)).add_systems(Update, seat.run_if(in_state(Screen::Title)));
+    app.add_systems(PreUpdate, think.after(crate::input::gather));
+}
+
+/// The CPU belongs to a match, including rematches. Never add one to LAN or to another game mode.
+pub fn seat(session: &mut Session, linked: bool) {
+    if session.mode == Mode::Versus && session.players() == 1 && !linked {
+        let free = usize::from(session.slots[0].is_some());
+        session.slots[free] = Some(Slot::new(Device::Bot));
     }
 }
 
-/// Player 1 joined, player 2's card free: the bot takes it; it leaves with player 1.
-fn seat(mut session: ResMut<Session>, net: Res<crate::net::Net>) {
-    let bot = session.slots[1].as_ref().is_some_and(|s| s.device == Device::Bot);
-    match (session.slots[0].is_some(), session.slots[1].is_some()) {
-        (true, false) if !net.linked() => session.slots[1] = Some(Slot::new(Device::Bot)),
-        (false, true) if bot => session.slots[1] = None,
-        _ => {}
+pub fn release(session: &mut Session) {
+    for slot in &mut session.slots {
+        if slot.as_ref().is_some_and(|s| s.device == Device::Bot) {
+            *slot = None;
+        }
     }
 }
 
@@ -160,10 +163,11 @@ fn think(
     mut brain: Local<Brain>,
 ) {
     let mut it = Intent::default();
-    let me = session.slots.iter().position(|s| s.as_ref().is_some_and(|s| s.device == Device::Bot));
-    match (screen.get(), me, run, terrain) {
-        (Screen::Draft, Some(_), _, _) => it.confirm = true,
-        (Screen::Stage, Some(p), Some(run), Some(ter)) if session.mode == Mode::Versus && run.phase == Phase::Play && !paused.0 => {
+    let Some(p) = (0..2).find(|&i| session.is_cpu(i)) else {
+        return;
+    };
+    match (screen.get(), run, terrain) {
+        (Screen::Stage, Some(run), Some(ter)) if session.mode == Mode::Versus && run.phase == Phase::Play && !paused.0 => {
             it = drive(&mut brain, time.delta_secs(), p, &run, &ter, &tanks);
         }
         _ => *brain = Brain::default(),

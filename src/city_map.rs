@@ -527,7 +527,8 @@ mod tests {
     fn no_stash_on_the_first_screen_and_secrets_are_buried() {
         for n in 1..=CITY_DISTRICTS {
             let d = load(n);
-            assert!(!d.secrets.is_empty(), "district {n} has no secret");
+            // city::Report counts found secrets as 3 minus those left, and EXPLORER needs all 3.
+            assert_eq!(d.secrets.len(), 3, "district {n} must have 3 secrets");
             for &(pos, _) in d.stashes.iter().chain(&d.secrets) {
                 assert!(pos.y - 8.0 >= crate::geom::FIELD, "district {n}: stash at {pos} shows on the first screen");
             }

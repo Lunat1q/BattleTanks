@@ -1,5 +1,5 @@
 //! Warnings for the district boss's attacks (`game::boss`): its row and column glow red while it charges a
-//! barrage (and until its echo), so do the row and column it marked through a player, and a red square pulses where
+//! barrage. Amber chevrons track incoming edge fire, and a red square pulses where
 //! a sentry is arriving. Bosses and mini-bosses carry an HP bar under them.
 
 use super::z;
@@ -30,10 +30,10 @@ fn warn(
         commands.entity(e).despawn();
     }
     let pulse = 0.5 + 0.5 * (time.elapsed_secs() * 14.0).sin();
-    let mut sprite = |pos: Vec2, size: Vec2, color: Color, z: f32| {
+    let mut sprite = |pos: Vec2, size: Vec2, color: Color, z: f32, angle: f32| {
         commands.spawn((
             Sprite { color, custom_size: Some(size), ..default() },
-            Transform::from_translation(pos.extend(z)),
+            Transform::from_translation(pos.extend(z)).with_rotation(Quat::from_rotation_z(angle)),
             Warn,
             DespawnOnExit(Screen::Stage),
         ));
@@ -43,22 +43,45 @@ fn warn(
         if matches!(enemy.rank, Rank::Boss | Rank::Mini) && !spawning {
             // Over the trees so it reads in a forest; under the tank, where the map's top edge can't hide it.
             let (w, y) = (tank.size, p.y - tank.size / 2.0 - SUB);
-            sprite(Vec2::new(p.x, y), Vec2::new(w + 2.0, SUB), Color::srgba(0.0, 0.0, 0.0, 0.75), z::TREES + 0.5);
+            sprite(Vec2::new(p.x, y), Vec2::new(w + 2.0, SUB), Color::srgba(0.0, 0.0, 0.0, 0.75), z::TREES + 0.5, 0.);
             let fill = bar_width(enemy.hp, enemy.max_hp, w);
             let red = Color::srgb(1.0, 0.25, 0.2);
-            sprite(Vec2::new(p.x - (w - fill) / 2.0, y), Vec2::new(fill, SUB - 2.0), red, z::TREES + 0.6);
+            sprite(Vec2::new(p.x - (w - fill) / 2.0, y), Vec2::new(fill, SUB - 2.0), red, z::TREES + 0.6, 0.);
         }
-        let mut put = |pos: Vec2, size: Vec2, alpha: f32| sprite(pos, size, Color::srgba(1.0, 0.18, 0.12, alpha), z::TANK - 0.5);
+        let mut put = |pos: Vec2, size: Vec2, alpha: f32| sprite(pos, size, Color::srgba(1.0, 0.18, 0.12, alpha), z::TANK - 0.5, 0.);
         match enemy.rank {
             Rank::Boss => {
                 let kit = rules::boss_kit(session.stage);
                 let gap = rules::boss_barrage_gap(session.stage, kit.rage && enemy.phase >= 3);
                 let Some(g) = glow(enemy.skill, gap, kit.echo) else { continue };
                 // Brighter as the barrage nears.
-                let a = (0.18 + 0.24 * g) * (0.7 + 0.3 * pulse);
-                for m in [Some(p), enemy.mark].into_iter().flatten() {
-                    put(Vec2::new(FIELD / 2.0, m.y), Vec2::new(FIELD, BAND), a);
-                    put(Vec2::new(m.x, view.bottom + FIELD / 2.0), Vec2::new(BAND, FIELD), a);
+                let a = if enemy.skill > gap {
+                    let remaining = (enemy.skill - gap) / rules::BOSS_ECHO;
+                    0.38 - 0.23 * (remaining * 2. * std::f32::consts::TAU).cos()
+                } else {
+                    (0.18 + 0.24 * g) * (0.7 + 0.3 * pulse)
+                };
+                put(Vec2::new(FIELD / 2.0, p.y), Vec2::new(FIELD, BAND), a);
+                put(Vec2::new(p.x, view.bottom + FIELD / 2.0), Vec2::new(BAND, FIELD), a);
+                if let Some(m) = enemy.mark {
+                    // Same entry edges as game::boss::marked. Arrow tips advance towards the field.
+                    for (origin, dir) in [(Vec2::new(0., m.y), Vec2::X), (Vec2::new(m.x, view.bottom + FIELD), Vec2::NEG_Y)] {
+                        let size = if dir.x == 0. { Vec2::new(BAND, FIELD) } else { Vec2::new(FIELD, BAND) };
+                        sprite(origin + dir * (FIELD / 2.), size, Color::srgba(1., 0.57, 0., 0.14 + 0.15 * g), z::TANK - 0.45, 0.);
+                        for i in 0..8 {
+                            let tip = origin + dir * (9. + 25. * i as f32 + (g * 3.).fract() * 14.);
+                            for sign in [-1., 1.] {
+                                let offset = (dir.perp() * sign - dir) * 3.;
+                                sprite(
+                                    tip + offset,
+                                    Vec2::new(9., 1.8),
+                                    Color::srgba(1., 0.8, 0.16, 0.85),
+                                    z::TANK - 0.2,
+                                    offset.to_angle(),
+                                );
+                            }
+                        }
+                    }
                 }
             }
             Rank::Sentry if spawning => put(p, Vec2::splat(18.0), 0.25 + 0.4 * pulse),

@@ -10,6 +10,61 @@ use crate::rng::Rng;
 use crate::rules::Rank;
 use crate::terrain::{Terrain, Tile};
 
+/// Team totals include sentries and grenade kills, which the score server excludes.
+#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Report {
+    pub destroyed: u32,
+    pub lost: u32,
+    pub secrets: u32,
+    pub progress: u32,
+    pub boss_hp: Option<u32>,
+    pub big: [u32; 3],
+    pub frozen: bool,
+}
+
+impl Report {
+    fn count(&mut self, feat: &Feat) {
+        match feat {
+            Feat::Kill { rank, .. } => {
+                self.destroyed += 1;
+                if matches!(rank, Rank::Turret | Rank::Mini | Rank::Boss) {
+                    self.big[*rank as usize - 1] += 1;
+                }
+            }
+            Feat::Grenade { count, .. } => self.destroyed += count,
+            Feat::Lost { .. } => self.lost += 1,
+            _ => {}
+        }
+    }
+}
+
+/// Runs immediately after check_end. The end animation still simulates bullets and pickups.
+pub fn report(
+    mut feats: MessageReader<Feat>,
+    mut session: ResMut<Session>,
+    run: Res<StageRun>,
+    city: Option<Res<CityRun>>,
+    terrain: Res<Terrain>,
+    view: Res<View>,
+    enemies: Query<&Enemy>,
+) {
+    let events = feats.read();
+    let Some(city) = city.filter(|_| session.mode == Mode::City && !session.report.frozen) else {
+        events.for_each(drop);
+        return;
+    };
+    let report = &mut session.report;
+    for feat in events {
+        report.count(feat);
+    }
+    if matches!(run.phase, Phase::Lost | Phase::Won) {
+        report.frozen = true;
+        report.secrets = 3u32.saturating_sub(city.secrets.len() as u32);
+        report.progress = ((view.bottom * 100.0 / (terrain.height() - FIELD)) as u32).min(99);
+        report.boss_hp = city.boss.map(|boss| enemies.get(boss).map_or(0, |e| (e.hp * 100).div_ceil(e.max_hp.max(1))));
+    }
+}
+
 #[derive(Resource)]
 pub struct CityRun {
     pub(crate) mix: [usize; 4],
@@ -87,6 +142,9 @@ pub fn plugin(app: &mut App) {
 /// Builds district `session.stage`: resets lives and power (every district starts fresh), fills the stashes,
 /// returns its terrain and the view's bottom (0, or the boss arena's for a bunker boss test: `session.practice`).
 pub fn setup(commands: &mut Commands, session: &mut Session) -> (Terrain, f32) {
+    session.report = Report::default();
+    session.retry_city = false;
+    session.log.clear();
     let mut d = city_map::load(session.stage);
     let bottom = if session.practice { city_map::arena(&mut d) } else { 0.0 };
     commands.insert_resource(Reach::new(&d));
@@ -110,10 +168,8 @@ pub fn setup(commands: &mut Commands, session: &mut Session) -> (Terrain, f32) {
     }
     for slot in session.slots.iter_mut().flatten() {
         // Score is per try: a retry starts from 0, like the clear time the board ranks.
-        slot.score = 0;
+        *slot = Slot::new(slot.device);
         slot.lives = rules::CITY_START_LIVES;
-        slot.level = 0;
-        slot.out = false;
     }
     (d.terrain, bottom)
 }
