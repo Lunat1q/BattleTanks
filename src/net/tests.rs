@@ -163,3 +163,86 @@ fn a_snapshot_off_the_stage_loads_nothing() {
     assert!(snap::apply(a.world_mut(), &bytes).is_none());
     assert!(snap::apply(a.world_mut(), b"\x01garbage").is_none());
 }
+
+#[test]
+fn both_peers_keep_their_full_save_when_leaving_lan() {
+    use super::{Conn, Hello, OwnProgress, Progress, Settings};
+    let host = Progress { unlocked: 2, classic: 3, easy_unlocked: 7, easy_classic: 10, drill: true };
+    let graduate = Progress { drill: true, ..default() };
+    for easy_mode in [false, true] {
+        for (me, before) in [(0, host), (0, graduate), (1, graduate)] {
+            let mut app = world(Mode::Classic, 1);
+            let w = app.world_mut();
+            w.insert_resource(before);
+            let local_easy = if me == 0 { easy_mode } else { !easy_mode };
+            w.resource_mut::<Settings>().easy_mode = local_easy;
+            let shared = if me == 0 { before } else { host };
+            let hello = Hello {
+                easy_mode,
+                unlocked: shared.open(Mode::City, easy_mode) as u8,
+                classic: shared.open(Mode::Classic, easy_mode) as u8,
+                seed: 42,
+                ..default()
+            };
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let conn = Conn::connect(listener.local_addr().unwrap()).unwrap();
+            let (_peer, _) = listener.accept().unwrap();
+            let (theirs, ours) = if me == 0 { (default(), hello) } else { (hello, default()) };
+            super::start(w, (conn, theirs, me, ours));
+            assert_eq!(w.resource::<OwnProgress>().0, Some(before));
+            assert_eq!(w.resource::<Progress>().open(Mode::Classic, easy_mode), shared.open(Mode::Classic, easy_mode));
+            super::finish(w, String::new());
+            assert_eq!(*w.resource::<Progress>(), before);
+            assert_eq!(w.resource::<OwnProgress>().0, None);
+            assert_eq!(w.resource::<Settings>().easy_mode, local_easy);
+        }
+    }
+}
+
+#[test]
+fn distinct_screens_have_distinct_snapshots() {
+    use Screen::*;
+    let screens = [
+        Title,
+        Play,
+        Stage,
+        Results,
+        GameOver,
+        Settings,
+        Controls,
+        CityMap,
+        StageSelect,
+        Board,
+        HiScores,
+        Lan,
+        Achievements,
+        Unlocks,
+        Bunker,
+        VersusSetup,
+        Draft,
+        VersusResults,
+    ];
+    let mut app = world(Mode::Classic, 1);
+    let w = app.world_mut();
+    let mut seen = std::collections::HashSet::new();
+    for screen in screens {
+        w.insert_resource(State::new(screen));
+        assert!(seen.insert(snap::take(w)), "duplicate screen ID for {screen:?}");
+    }
+}
+
+#[test]
+fn resync_preserves_timed_drops_and_permanent_stashes() {
+    use crate::game::{Expires, PowerUp, Stash};
+    use crate::rules::PowerKind;
+    let mut app = world(Mode::Classic, 1);
+    let w = app.world_mut();
+    step(w, &mut Time::default(), default(), default());
+    w.spawn((PowerUp(PowerKind::Star), Expires(7.5), Transform::from_xyz(112., 80., 0.)));
+    w.spawn((PowerUp(PowerKind::Tank), Stash, Transform::from_xyz(48., 80., 0.)));
+    let bytes = snap::take(w);
+    snap::apply(w, &bytes).unwrap();
+    assert_eq!(snap::take(w), bytes);
+    assert_eq!(w.query_filtered::<&Expires, Without<Stash>>().single(w).unwrap().0, 7.5);
+    assert_eq!(w.query_filtered::<&PowerUp, (With<Stash>, Without<Expires>)>().single(w).unwrap().0, PowerKind::Tank);
+}

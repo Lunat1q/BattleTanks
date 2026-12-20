@@ -113,8 +113,8 @@ impl Progress {
     }
 }
 
-/// A LAN joiner's own progress while linked (`Progress` then holds the host's, which both maps and grids show).
-/// `None` offline and on the host.
+/// Each LAN player's full save while linked. Both menus use the same temporary `Progress` from the host's Hello.
+/// Offline, `Progress` itself is the player's save and this is `None`.
 #[derive(Resource, Default)]
 pub struct OwnProgress(pub Option<Progress>);
 
@@ -130,8 +130,7 @@ pub fn plugin(app: &mut App) {
         .add_systems(OnEnter(Screen::Results), save_clear);
 }
 
-/// Results = a stage or district cleared. Offline and on the host that moves `Progress` along and saves it. A LAN
-/// joiner moves the host's copy along unsaved (both machines must agree on it) and their own by the same frontier rule.
+/// A LAN clear advances the shared menus on both machines. Only save clears at this player's own frontier.
 fn save_clear(
     session: Res<Session>,
     settings: Res<crate::settings::Settings>,

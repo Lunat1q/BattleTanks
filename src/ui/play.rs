@@ -75,12 +75,18 @@ struct CardNote(usize);
 #[derive(Component)]
 struct RerunLine;
 
+/// Input and refresh use the layout that was actually drawn, even if a cloud restore lands between systems.
+#[derive(Component, PartialEq)]
+struct PlayLayout {
+    drilled: bool,
+    linked: bool,
+    stage: usize,
+}
+
 const LOCKED: Color = Color::srgb(0.20, 0.22, 0.27);
 
 pub fn plugin(app: &mut App) {
-    app.init_resource::<Sel>()
-        .add_systems(OnEnter(Screen::Play), spawn)
-        .add_systems(Update, (input, refresh).chain().run_if(in_state(Screen::Play)));
+    app.init_resource::<Sel>().add_systems(Update, (sync_layout, input, refresh).chain().run_if(in_state(Screen::Play)));
 }
 
 /// The cursor after a press: left/right over `cards` cards, down to the RERUN line (if there is one), up back.
@@ -94,8 +100,15 @@ fn step(card: usize, line: bool, dir: Dir, cards: usize, has_line: bool) -> (usi
     }
 }
 
-fn spawn(
+/// Fira Mono advances 0.6 em per glyph. Reserve both borders and the card's horizontal padding.
+fn title_size(name: &str, width: f32) -> f32 {
+    let em: f32 = name.chars().map(|c| if c as u32 >= 0x1100 { 1.0 } else { 0.6 }).sum();
+    ((width - 5.0) / em.max(1.0)).min(4.4)
+}
+
+fn sync_layout(
     mut commands: Commands,
+    previous: Query<(Entity, &PlayLayout)>,
     gfx: Res<Gfx>,
     progress: Res<Progress>,
     net: Res<crate::net::Net>,
@@ -104,12 +117,22 @@ fn spawn(
     mut heads: Headings,
 ) {
     let stage = progress.open(Mode::Classic, settings.easy_mode).min(crate::levels::stage_count());
-    let (cards, has_line) = (picks(progress.drilled(), net.linked()), rerun(progress.drilled(), net.linked()));
+    let (drilled, linked) = (progress.drilled(), net.linked());
+    let layout = PlayLayout { drilled, linked, stage };
+    let (cards, has_line) = (picks(drilled, linked), rerun(drilled, linked));
+    if let Ok((root, old)) = previous.single() {
+        if *old == layout {
+            return;
+        }
+        let selected = picks(old.drilled, old.linked)[sel.card];
+        sel.card = cards.iter().position(|&p| p == selected).unwrap_or(0);
+        commands.entity(root).despawn();
+    }
     sel.card = sel.card.min(cards.len() - 1);
     sel.line &= has_line;
     // Four cards need narrower ones to fit a 16:9 screen; picture box 3:2.
     let (width, pic) = if cards.len() > 3 { (38.0, (30.0, 20.0)) } else { (50.0, (36.0, 24.0)) };
-    commands.spawn((screen_root(), DespawnOnExit(Screen::Play))).with_children(|root| {
+    commands.spawn((screen_root(), layout, DespawnOnExit(Screen::Play))).with_children(|root| {
         root.spawn(heads.node(t("PLAY"), Block::Brick, 7.5));
         root.spawn(Node { height: vh(2), ..default() });
         root.spawn(Node { column_gap: vh(3), ..default() }).with_children(|row| {
@@ -146,7 +169,8 @@ fn spawn(
                         BackgroundColor(Color::srgb(0.03, 0.03, 0.04)),
                     ))
                     .with_children(|p| picture(p, pick, &gfx, stage, pic.1));
-                    card.spawn(text(pick.name(), 4.4, INK));
+                    let name = pick.name();
+                    card.spawn(text(name, title_size(name, width), INK));
                     let centred = TextLayout::justify(Justify::Center);
                     card.spawn((text(pick.about(), 2.4, DIM), centred));
                     card.spawn((text("", 2.6, GOLD), CardNote(i), centred));
@@ -205,14 +229,13 @@ fn picture(pic: &mut ChildSpawnerCommands, pick: Pick, gfx: &Gfx, stage: usize, 
 
 fn input(
     devices: Res<DeviceIntents>,
-    net: Res<crate::net::Net>,
-    progress: Res<Progress>,
+    layout: Single<&PlayLayout>,
     mut session: ResMut<Session>,
     mut sel: ResMut<Sel>,
     mut next: ResMut<NextState<Screen>>,
     mut sfx: MessageWriter<Sfx>,
 ) {
-    let (drilled, linked) = (progress.drilled(), net.linked());
+    let (drilled, linked) = (layout.drilled, layout.linked);
     let cards = picks(drilled, linked);
     let nav = devices.menu();
     if let Some(dir) = nav.nav {
@@ -243,7 +266,7 @@ fn input(
 fn refresh(
     time: Res<Time>,
     sel: Res<Sel>,
-    net: Res<crate::net::Net>,
+    layout: Single<&PlayLayout>,
     session: Res<Session>,
     progress: Res<Progress>,
     settings: Res<crate::settings::Settings>,
@@ -251,7 +274,7 @@ fn refresh(
     mut notes: Query<(&CardNote, &mut Text, &mut TextColor), Without<RerunLine>>,
     mut line: Query<(&mut Text, &mut TextColor), With<RerunLine>>,
 ) {
-    let (drilled, linked) = (progress.drilled(), net.linked());
+    let (drilled, linked) = (layout.drilled, layout.linked);
     let picks = picks(drilled, linked);
     let pulse = 0.75 + 0.25 * (time.elapsed_secs() * 5.0).sin();
     for (card, mut border, mut outline) in &mut cards {
@@ -289,6 +312,57 @@ fn opened(city: bool, open: usize, count: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn long_titles_fit_the_narrow_cards() {
+        let name = crate::lang::lookup(crate::lang::Lang::De, "BOOT CAMP");
+        assert!(title_size(name, 38.0) * 0.6 * name.chars().count() as f32 <= 33.01);
+        assert_eq!(title_size("CLASSIC", 38.0), 4.4);
+        assert_eq!(title_size(name, 50.0), 4.4);
+    }
+
+    #[test]
+    fn restored_progress_rebuilds_cards_and_keeps_the_selected_mode() {
+        use crate::game::Slot;
+        use crate::input::{Device, Intent};
+        for (card, expected) in [(0, Pick::Classic), (1, Pick::Classic), (2, Pick::City), (3, Pick::Versus)] {
+            let mut app = App::new();
+            app.init_resource::<Time>()
+                .init_resource::<Assets<Image>>()
+                .init_resource::<HeadingCache>()
+                .insert_resource(Gfx { players: vec![default(); 3], stage_maps: vec![default(); 2], ..default() })
+                .insert_resource(Sel { card, line: false })
+                .init_resource::<crate::net::Net>()
+                .init_resource::<Progress>()
+                .init_resource::<crate::settings::Settings>()
+                .init_resource::<DeviceIntents>()
+                .init_resource::<NextState<Screen>>()
+                .init_resource::<Session>()
+                .add_message::<Sfx>()
+                .add_systems(Update, (sync_layout, input, refresh).chain());
+            app.world_mut().resource_mut::<Session>().slots = [Some(Slot::new(Device::KeysLeft)), Some(Slot::new(Device::KeysRight))];
+            app.update();
+            let w = app.world_mut();
+            assert_eq!(w.query::<&ModeCard>().iter(w).count(), 4);
+            w.resource_mut::<Progress>().merge(Progress { drill: true, classic: 2, ..default() });
+            app.update();
+            let w = app.world_mut();
+            assert_eq!(w.query::<&ModeCard>().iter(w).count(), 3);
+            assert_eq!(w.query::<&CardNote>().iter(w).count(), 3);
+            assert_eq!(w.query::<&RerunLine>().iter(w).count(), 1);
+            assert_eq!(w.query::<&PlayLayout>().single(w).unwrap().stage, 2);
+            assert_eq!(picks(true, false)[w.resource::<Sel>().card], expected);
+            w.resource_mut::<DeviceIntents>().0.push((Device::KeysLeft, Intent { confirm: true, ..default() }));
+            app.update();
+            let mode = match expected {
+                Pick::Classic => Mode::Classic,
+                Pick::City => Mode::City,
+                Pick::Versus => Mode::Versus,
+                Pick::Drill => unreachable!(),
+            };
+            assert_eq!(app.world().resource::<Session>().mode, mode);
+        }
+    }
 
     #[test]
     fn cursor_stays_on_the_cards_and_notes_read_right() {

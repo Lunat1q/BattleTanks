@@ -249,7 +249,8 @@ fn start(world: &mut World, (conn, theirs, me, ours): (Conn, Hello, u8, Hello)) 
     let restore = (settings.friendly_fire, settings.easy_mode);
     (settings.friendly_fire, settings.easy_mode) = (ff, keep);
     let own = std::mem::replace(&mut *world.resource_mut::<Progress>(), hosts);
-    world.resource_mut::<OwnProgress>().0 = (me == 1).then_some(own);
+    // Even the host's Hello only describes the currently playable maps. Keep both personal saves intact.
+    world.resource_mut::<OwnProgress>().0 = Some(own);
     world.insert_resource(crate::rng::Rng::new(seed));
     let mut s = world.resource_mut::<Session>();
     (s.slots, s.mode, s.stage, s.bonus) = ([None, None], crate::game::Mode::Classic, 1, 0);

@@ -48,7 +48,7 @@ pub fn plugin(app: &mut App) {
     app.init_resource::<Record>().init_resource::<Pull>().add_systems(Update, (kick, apply).chain());
 }
 
-/// A LAN joiner syncs their own progress, not the host's they play on.
+/// Both LAN players sync their personal saves independently of the shared menus.
 fn kick(mut pull: ResMut<Pull>, platform: Res<crate::Platform>, progress: Res<Progress>, own: Res<OwnProgress>, rec: Res<Record>) {
     if !pull.want || pull.busy.is_some() {
         return;
@@ -67,7 +67,7 @@ fn kick(mut pull: ResMut<Pull>, platform: Res<crate::Platform>, progress: Res<Pr
     pull.busy = Some(slot);
 }
 
-/// Unlocks from another device land here; on a LAN joiner in their own copy (the host's stays as both machines know it).
+/// While linked, keep restored unlocks in the personal save so the peers' menus stay in step.
 fn apply(mut pull: ResMut<Pull>, mut progress: ResMut<Progress>, mut own: ResMut<OwnProgress>, mut rec: ResMut<Record>) {
     let Some(busy) = &pull.busy else { return };
     if Arc::strong_count(busy) > 1 {

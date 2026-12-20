@@ -15,22 +15,30 @@ use crate::rules::{EnemyKind, GunStats, PowerKind, Rank};
 use crate::terrain::{Terrain, Tile};
 use bevy::prelude::*;
 
-const SCREENS: [Screen; 14] = [
-    Screen::Title,
-    Screen::Stage,
-    Screen::Results,
-    Screen::GameOver,
-    Screen::Settings,
-    Screen::CityMap,
-    Screen::Board,
-    Screen::HiScores,
-    Screen::Lan,
-    Screen::Achievements,
-    Screen::Unlocks,
-    Screen::VersusResults,
-    Screen::VersusSetup,
-    Screen::Draft,
-];
+/// Keep existing wire IDs stable. A new menu needs its own ID even though only stages can be restored.
+fn screen_id(screen: Screen) -> u8 {
+    match screen {
+        Screen::Title => 0,
+        Screen::Stage => 1,
+        Screen::Results => 2,
+        Screen::GameOver => 3,
+        Screen::Settings => 4,
+        Screen::CityMap => 5,
+        Screen::Board => 6,
+        Screen::HiScores => 7,
+        Screen::Lan => 8,
+        Screen::Achievements => 9,
+        Screen::Unlocks => 10,
+        Screen::VersusResults => 11,
+        Screen::VersusSetup => 12,
+        Screen::Draft => 13,
+        Screen::Play => 14,
+        Screen::StageSelect => 15,
+        Screen::Controls => 16,
+        Screen::Bunker => 17,
+    }
+}
+
 const RANKS: [Rank; 5] = [Rank::Normal, Rank::Turret, Rank::Mini, Rank::Boss, Rank::Sentry];
 const PHASES: [Phase; 4] = [Phase::Intro, Phase::Play, Phase::Won, Phase::Lost];
 const MODES: [Mode; 4] = [Mode::Classic, Mode::City, Mode::Versus, Mode::Drill];
@@ -45,7 +53,7 @@ pub fn hash(world: &mut World) -> u64 {
 pub fn take(world: &mut World) -> Vec<u8> {
     let mut w = W::default();
     let screen = *world.resource::<State<Screen>>().get();
-    w.u8(index(&SCREENS, &screen));
+    w.u8(screen_id(screen));
     put_session(&mut w, world.resource::<Session>());
     if screen != Screen::Stage || !world.contains_resource::<StageRun>() || !world.contains_resource::<Terrain>() {
         return w.0;
@@ -101,8 +109,7 @@ pub fn take(world: &mut World) -> Vec<u8> {
 /// Loads `bytes` from `take` on a live stage. `None` (nothing changed) if it isn't one, or the bytes don't parse.
 pub fn apply(world: &mut World, bytes: &[u8]) -> Option<()> {
     let mut r = R(bytes);
-    let screen = r.pick(&SCREENS)?;
-    (screen == Screen::Stage && *world.resource::<State<Screen>>().get() == Screen::Stage).then_some(())?;
+    (r.u8()? == screen_id(Screen::Stage) && *world.resource::<State<Screen>>().get() == Screen::Stage).then_some(())?;
     let sess = get_session(&mut r)?;
     let (rng, paused, bottom) = (r.u64()?, r.bool()?, r.f32()?);
     let run = get_run(&mut r)?;

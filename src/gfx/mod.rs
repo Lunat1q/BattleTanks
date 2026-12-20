@@ -40,6 +40,7 @@ pub mod z {
 pub const VIEW_HEIGHT: f32 = 224.0;
 
 #[derive(Resource)]
+#[cfg_attr(test, derive(Default))]
 pub struct Gfx {
     pub players: Vec<[Handle<Image>; 2]>,
     pub enemies: Vec<[Handle<Image>; 2]>,
