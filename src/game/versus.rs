@@ -160,7 +160,7 @@ pub fn spawn_npcs(
             continue; // occupied: the other corner next frame
         }
         let kind = army.roster[army.next];
-        let e = super::stage::spawn_enemy(&mut commands, kind, rules::Rank::Normal, pos, carrier(army.next), 0, &mut rng);
+        let e = super::stage::spawn_enemy(&mut commands, kind, rules::Rank::Normal, pos, carrier(army.next), (0, 2), &mut rng);
         commands.entity(e).insert(Tank::new(Team::Npc(side), spawns(terrain.width())[side].1, rules::Rank::Normal.speed(kind)));
         army.next += 1;
         army.timer = rules::NPC_SPAWN_GAP;

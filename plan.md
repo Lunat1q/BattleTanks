@@ -338,6 +338,10 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   rage, freeze and LAN resync (protocol 7). The bunker lists each cycle.
 - [x] 3.3: a signature move per boss between barrages (`boss/special.rs`, Goliath's rotating plates), shootable parts,
   heavy rounds; LAN protocol 8
+- [x] Owner's boss reports: more HP (28 + 4d, x1.5 for two), own driving per boss (`boss/drive.rs`), no free shots at any
+  turret, district 9's last fortress redrawn; LAN protocol 9
+- [ ] Owner: boss fights again with two players (aim: 20-35 s early, 40-60 s late bosses), then review the COMMANDER
+  targets; players hear of it in the changelog of the next version
 - [ ] Owner: phone / TV playtests in the Android repo's `ROADMAP.md` 3.1 / 3.2 (new players, boss recognition while
   turning, Anvil vs Ram)
 

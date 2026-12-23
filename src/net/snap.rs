@@ -447,6 +447,11 @@ fn put_tank(w: &mut W, t: &Tank, g: &Gun, e: Option<&Enemy>) {
                     w.u8(hp);
                 }
                 w.f32(s.turn);
+                let t = e.route;
+                w.bool(t.goal.is_some()).f32(t.keep).f32(t.stand).f32(t.leg).u32(t.hp).u8(t.picks);
+                if let Some((x, y)) = t.goal {
+                    w.usize(x).usize(y);
+                }
             }
         }
     }
@@ -470,6 +475,12 @@ fn get_special(r: &mut R) -> Option<Box<boss::special::Special>> {
     s.plates = [r.u8()?, r.u8()?, r.u8()?];
     s.turn = r.f32()?;
     Some(Box::new(s))
+}
+
+fn get_route(r: &mut R) -> Option<boss::drive::Route> {
+    let goal = r.bool()?;
+    let (keep, stand, leg, hp, picks) = (r.f32()?, r.f32()?, r.f32()?, r.u32()?, r.u8()?);
+    Some(boss::drive::Route { goal: if goal { Some((r.usize()?, r.usize()?)) } else { None }, keep, stand, leg, hp, picks })
 }
 
 enum Kind {
@@ -516,6 +527,7 @@ fn get_thing(r: &mut R) -> Option<Thing> {
                         default()
                     },
                     special: if rank == Rank::Boss { Some(get_special(r)?) } else { None },
+                    route: if rank == Rank::Boss { get_route(r)? } else { default() },
                 })
             } else {
                 None

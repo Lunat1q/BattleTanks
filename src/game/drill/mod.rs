@@ -220,7 +220,7 @@ fn run(
             Goal::Run(at, spots) => {
                 mark(&mut commands, at);
                 for &p in spots {
-                    let e = spawn_enemy(&mut commands, EnemyKind::Basic, Rank::Turret, p, false, 1, &mut rng);
+                    let e = spawn_enemy(&mut commands, EnemyKind::Basic, Rank::Turret, p, false, (1, 1), &mut rng);
                     commands.entity(e).insert(Foe);
                 }
             }
@@ -245,7 +245,7 @@ fn run(
             let spot = foe_spot(station, d.sent).filter(|&at| free(at));
             if let Some(at) = spot.filter(|_| d.sent < list.len() && d.spawn_in <= 0.0 && foes.iter().count() < MAX_FOES) {
                 let bonus = list == &steps::EXAM[..] && d.sent == 2;
-                let e = spawn_enemy(&mut commands, list[d.sent], Rank::Normal, at, bonus, 1, &mut rng);
+                let e = spawn_enemy(&mut commands, list[d.sent], Rank::Normal, at, bonus, (1, 1), &mut rng);
                 commands.entity(e).insert(Foe);
                 d.sent += 1;
                 d.spawn_in = foe_gap(powers.is_empty(), d.sent == list.len());

@@ -7,7 +7,7 @@ use bevy::math::Vec2;
 
 /// Bumped on any change to these formats or to what the simulation does per tick.
 /// Protocol 8 adds signature attacks, destructible parts and heavy rounds.
-pub const PROTO: u32 = 8;
+pub const PROTO: u32 = 9;
 /// UDP port the host's beacon goes to; joiners listen here.
 pub const BEACON_PORT: u16 = 47474;
 /// Set on the host's input for a tick after which both sides load the host's snapshot.

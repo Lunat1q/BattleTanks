@@ -260,6 +260,68 @@ pub fn boss_kit(d: usize) -> BossKit {
     BossKit { cycle, echo: d >= 3, rage: d >= 5, fortify: d >= 7 }
 }
 
+/// How a district boss drives between its attacks: weights for the spots it can shoot from (`boss::drive`), in units
+/// of distance.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub struct BossStyle {
+    /// Distance it likes to keep to its target.
+    pub range: f32,
+    /// Weight of the way there: low roams, high takes the nearest spot.
+    pub travel: f32,
+    /// Pull to the middle of the arena, and against changing its height (it strafes).
+    pub home: f32,
+    pub lateral: f32,
+    /// Shies away from spots a player already aims at.
+    pub flank: f32,
+    /// Dice on every spot.
+    pub noise: f32,
+    /// Seconds it sticks to a spot in all, and how long of that it may stand still to shoot.
+    pub keep: f32,
+    pub hold: f32,
+    /// Leaves the line of fire after `BOSS_EVADE_HITS`.
+    pub evade: bool,
+    /// Takes the players in turn instead of the nearest one.
+    pub switch: bool,
+    /// Cost of a cell with brick under it (open ground 3; the crushing itself makes it 4).
+    pub crush: u32,
+}
+
+/// Hits a boss takes on one spot before it evades.
+pub const BOSS_EVADE_HITS: u32 = 5;
+/// A boss driving through brick crushes it at this share of its speed.
+pub const CRUSH_SPEED: f32 = 0.75;
+
+/// `picks`: spots it has picked so far (Overlord goes through three tempers).
+pub fn boss_style(d: usize, picks: u8) -> BossStyle {
+    let pursue = BossStyle {
+        range: 56.0,
+        travel: 0.5,
+        home: 0.0,
+        lateral: 0.0,
+        flank: 0.0,
+        noise: 12.0,
+        keep: 5.0,
+        hold: 1.2,
+        evade: false,
+        switch: false,
+        crush: 6,
+    };
+    let flank = BossStyle { range: 72.0, travel: 0.3, flank: 90.0, keep: 3.5, hold: 1.0, evade: true, ..pursue };
+    let strafe = BossStyle { range: 120.0, lateral: 0.8, evade: true, hold: 1.0, ..pursue };
+    match d {
+        2 => flank,                                                                                // Jackal
+        3 => strafe,                                                                               // Manta
+        4 => BossStyle { range: 40.0, crush: 4, hold: 0.9, ..pursue },                             // Ram
+        5 => BossStyle { range: 80.0, switch: true, keep: 3.5, hold: 1.0, ..pursue },              // Twin Fang
+        6 => BossStyle { range: 88.0, home: 1.2, ..pursue },                                       // Dredger
+        7 => BossStyle { range: 150.0, evade: true, ..pursue },                                    // Lancer
+        8 => BossStyle { range: 80.0, noise: 110.0, keep: 3.0, hold: 0.9, evade: true, ..pursue }, // Viper
+        9 => BossStyle { range: 48.0, travel: 0.8, keep: 6.0, hold: 1.6, ..pursue },               // Goliath
+        10 => [pursue, flank, strafe][picks as usize % 3],                                         // Overlord
+        _ => pursue,                                                                               // Anvil
+    }
+}
+
 /// Seconds from a boss barrage to its echo.
 pub const BOSS_ECHO: f32 = 0.5;
 /// A raging boss: barrage gap and speed factors.
@@ -290,14 +352,15 @@ impl Rank {
             Rank::Boss => 32.0,
         }
     }
-    /// Hit points in district `d` (1-based); `Normal` uses the kind's own HP.
-    pub fn hp(self, kind: EnemyKind, d: usize) -> u32 {
+    /// Hit points in district `d` (1-based) against `players`; `Normal` uses the kind's own HP. Only the boss is
+    /// tougher against two.
+    pub fn hp(self, kind: EnemyKind, d: usize, players: usize) -> u32 {
         let d = d as u32;
         match self {
             Rank::Normal => kind.hp(),
             Rank::Turret => 2 + d / 3,
             Rank::Mini => 8 + d,
-            Rank::Boss => 20 + 3 * d,
+            Rank::Boss => (28 + 4 * d) * if players > 1 { 3 } else { 2 } / 2,
             Rank::Sentry => 2 + d / 4,
         }
     }
@@ -443,9 +506,11 @@ mod tests {
 
     #[test]
     fn bosses_grow_with_the_district() {
-        assert!(Rank::Boss.hp(EnemyKind::Power, 10) > Rank::Boss.hp(EnemyKind::Power, 1));
-        assert!(Rank::Mini.hp(EnemyKind::Armor, 1) > EnemyKind::Armor.hp());
-        assert_eq!(Rank::Normal.hp(EnemyKind::Armor, 9), 3);
+        let boss = |d, players| Rank::Boss.hp(EnemyKind::Power, d, players);
+        assert_eq!([boss(1, 1), boss(1, 2), boss(10, 1), boss(10, 2)], [32, 48, 68, 102]);
+        assert_eq!(Rank::Mini.hp(EnemyKind::Armor, 3, 1), Rank::Mini.hp(EnemyKind::Armor, 3, 2));
+        assert!(Rank::Mini.hp(EnemyKind::Armor, 1, 1) > EnemyKind::Armor.hp());
+        assert_eq!(Rank::Normal.hp(EnemyKind::Armor, 9, 2), 3);
         assert_eq!(Rank::Turret.speed(EnemyKind::Power), 0.0);
         assert!(Rank::Boss.fire_gap(10).1 < Rank::Boss.fire_gap(1).1);
         assert!(reinforce_interval(1, 1) > reinforce_interval(10, 2));

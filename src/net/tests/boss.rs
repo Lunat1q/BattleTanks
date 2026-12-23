@@ -58,13 +58,13 @@ fn overlord_finishes_the_echo_when_rage_starts() {
     let (mut app, mut time) = arena(10);
     let w = app.world_mut();
     let boss = w.resource::<CityRun>().boss.unwrap();
-    w.get_mut::<Enemy>(boss).unwrap().hp = 17;
+    w.get_mut::<Enemy>(boss).unwrap().hp = 35;
     let mut tick = |w: &mut World| {
         step(w, &mut time, default(), default());
         w.resource_mut::<Messages<Sfx>>().drain().any(|s| s == Sfx::Barrage)
     };
     assert!((0..420).any(|_| tick(w)), "first volley");
-    w.get_mut::<Enemy>(boss).unwrap().hp = 16;
+    w.get_mut::<Enemy>(boss).unwrap().hp = 34;
     let pending = w.get::<Enemy>(boss).unwrap().attack;
     assert_eq!(pending.beat, Beat::Echo);
     w.resource_mut::<StageRun>().freeze = 1.0;
@@ -96,7 +96,7 @@ fn artillery_lock_survives_resync_and_defers_the_ring_and_sentry_fire() {
         Rank::Sentry,
         pos - Vec2::Y * 64.,
         false,
-        10,
+        (10, 2),
         &mut Rng::new(42),
     );
     w.flush();
@@ -106,11 +106,11 @@ fn artillery_lock_survives_resync_and_defers_the_ring_and_sentry_fire() {
     let mut ai = w.get_mut::<Enemy>(boss).unwrap();
     ai.attack.index = 1;
     ai.attack.remaining = 0.;
-    ai.hp = 26;
+    ai.hp = 52;
     step(w, &mut time, default(), default());
     let lock = w.get::<Enemy>(boss).unwrap().attack;
     assert!(lock.warning(crate::rules::boss_kit(10), pos).unwrap().artillery);
-    w.get_mut::<Enemy>(boss).unwrap().hp = 25;
+    w.get_mut::<Enemy>(boss).unwrap().hp = 51;
     let bytes = snap::take(w);
     let (mut peer, mut peer_time) = arena(10);
     let other = peer.world_mut();

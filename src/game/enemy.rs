@@ -84,7 +84,9 @@ pub fn think(
     mut rng: ResMut<Rng>,
     terrain: Res<crate::terrain::Terrain>,
     players: Query<(&Transform, &Tank), (Without<Enemy>, Without<Spawning>)>,
-    mut enemies: Query<(&Transform, &mut Tank, &mut Gun, &mut Enemy), Without<Spawning>>,
+    mut enemies: Query<(Entity, &Transform, &mut Tank, &mut Gun, &mut Enemy), Without<Spawning>>,
+    arriving: Query<(&Transform, &Tank), With<Spawning>>,
+    view: Res<View>,
     ids: Ids,
 ) {
     let dt = time.delta_secs();
@@ -99,11 +101,21 @@ pub fn think(
         .collect();
     // VERSUS NPCs hunt the other side: its player and its NPCs (spawn order again, for ties).
     let npcs: Vec<(Team, Vec2)> =
-        enemies.iter().sort_by_key::<Entity, _>(|e| order(&ids, *e)).map(|(tf, t, _, _)| (t.team, tf.translation.xy())).collect();
+        enemies.iter().sort_by_key::<Entity, _>(|e| order(&ids, *e)).map(|(_, tf, t, ..)| (t.team, tf.translation.xy())).collect();
     let tanks: Vec<(Team, Vec2)> =
         players.iter().sort_by_key::<Entity, _>(|e| order(&ids, *e)).map(|(tf, t)| (t.team, tf.translation.xy())).chain(npcs).collect();
+    // What a boss has to drive round, and whom it hunts (spawn order, for ties).
+    let boss = enemies.iter().find(|e| e.4.rank == Rank::Boss).map(|e| e.0);
+    let (mut hulls, mut prey) = (Vec::new(), Vec::new());
+    if boss.is_some() {
+        let hull = |tf: &Transform, t: &Tank| crate::geom::rect_at(tf.translation.xy(), t.size);
+        hulls.extend(players.iter().chain(&arriving).map(|(tf, t)| hull(tf, t)));
+        hulls.extend(enemies.iter().filter(|e| Some(e.0) != boss).map(|(_, tf, t, ..)| hull(tf, t)));
+        let sorted = players.iter().sort_by_key::<Entity, _>(|e| order(&ids, *e));
+        prey.extend(sorted.map(|(tf, t)| (tf.translation.xy(), t.dir)));
+    }
     // Spawn order: each enemy draws from the shared dice, so the order decides who gets which roll.
-    for (tf, mut tank, mut gun, mut ai) in enemies.iter_mut().sort_by_key::<Entity, _>(|e| order(&ids, *e)) {
+    for (_, tf, mut tank, mut gun, mut ai) in enemies.iter_mut().sort_by_key::<Entity, _>(|e| order(&ids, *e)) {
         let frozen = match tank.team {
             Team::Npc(side) => run.frozen[side] > 0.0,
             _ => run.freeze > 0.0,
@@ -130,6 +142,37 @@ pub fn think(
             gun.trigger = nearest.is_some() && ai.fire_in <= 0.0;
             if gun.trigger {
                 ai.fire_in = rng.range(lo, hi);
+            }
+            continue;
+        }
+        if ai.rank == Rank::Boss {
+            if ai.attack.beat != boss::Beat::Cooldown {
+                // The warning: it stands (`boss::act`) and looks for its way afresh afterwards.
+                tank.want = None;
+                gun.trigger = false;
+                ai.turn_in = 0.0;
+                continue;
+            }
+            let Enemy { route, turn_in, fire_in, hp, .. } = &mut *ai;
+            *turn_in -= dt;
+            route.keep -= dt;
+            if *turn_in <= 0.0 || tank.blocked || (tank.want.is_some() && tank.odometer >= route.leg) {
+                let me = boss::drive::Hull { pos, dir: tank.dir, blocked: tank.blocked, odometer: tank.odometer, hp: *hp };
+                let style = crate::rules::boss_style(session.stage, route.picks);
+                let (want, face, look) = boss::drive::decide(route, &style, &me, &terrain, view.bottom, &prey, &hulls, &mut rng);
+                *turn_in = look;
+                *fire_in = aim_hold(*fire_in, tank.dir, face);
+                tank.want = want;
+                if want.is_none() {
+                    tank.dir = face;
+                }
+            }
+            // A rush can leave it off the grid: slide round the corner it catches on.
+            tank.assist = true;
+            *fire_in -= dt;
+            gun.trigger = *fire_in <= 0.0;
+            if gun.trigger {
+                *fire_in = rng.range(lo, hi);
             }
             continue;
         }

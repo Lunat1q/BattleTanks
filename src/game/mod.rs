@@ -350,6 +350,8 @@ pub struct Enemy {
     pub fire_in: f32,
     pub attack: boss::Attack,
     pub special: Option<Box<boss::special::Special>>,
+    /// District boss: where it is driving (`boss::drive`).
+    pub route: boss::drive::Route,
     /// District boss: HP phases already acted on (`rules::boss_phase`).
     pub phase: u8,
 }

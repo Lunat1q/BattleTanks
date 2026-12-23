@@ -433,6 +433,7 @@ mod tests {
             fire_in: 1.0,
             attack: default(),
             special: None,
+            route: default(),
             phase: 0,
         };
         let heavy = world.spawn((Tank::new(Team::Enemy, Dir::Down, 32.0), enemy, Transform::default())).id();
@@ -476,6 +477,7 @@ mod tests {
             fire_in: 1.0,
             attack: default(),
             special: None,
+            route: default(),
             phase: 0,
         };
         let mine = world.spawn((Tank::new(Team::Npc(0), Dir::Up, 30.0), npc(EnemyKind::Basic), Transform::default())).id();

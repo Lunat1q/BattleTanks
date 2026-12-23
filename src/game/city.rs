@@ -205,7 +205,7 @@ fn wake(mut commands: Commands, mut city: ResMut<CityRun>, view: Res<View>, sess
     // Bottom first, so once one waits behind a wall, so does everything above it.
     while city.pending.first().is_some_and(|s| s.pos.y + s.rank.size() / 2.0 <= view.top() && !city.behind(s)) {
         let s = city.pending.remove(0);
-        let e = spawn_enemy(&mut commands, s.kind, s.rank, s.pos, s.bonus, session.stage, &mut rng);
+        let e = spawn_enemy(&mut commands, s.kind, s.rank, s.pos, s.bonus, (session.stage, session.players()), &mut rng);
         match s.rank {
             Rank::Turret => city.turrets.push((e, s.bastion, s.pos)),
             Rank::Boss => city.boss = Some(e),
@@ -254,7 +254,7 @@ fn reinforce(
     });
     if let Some(p) = free {
         let kind = city_map::weighted(&city.mix, &mut rng);
-        spawn_enemy(&mut commands, kind, Rank::Normal, p, false, session.stage, &mut rng);
+        spawn_enemy(&mut commands, kind, Rank::Normal, p, false, (session.stage, session.players()), &mut rng);
         city.reinforce_in = rules::reinforce_interval(session.stage, session.players());
     }
 }

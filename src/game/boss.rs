@@ -2,6 +2,7 @@
 //! Sentries arrive after a boss barrage and fall with the boss.
 
 mod attack;
+pub mod drive;
 pub mod special;
 pub use attack::{Attack, Beat, entry};
 
@@ -17,6 +18,8 @@ use bevy::math::Rect;
 pub const BAND: f32 = 24.0;
 /// A sentry lands at least this far from every tank.
 const SENTRY_ROOM: f32 = 24.0;
+/// Random spots tried per sentry before the boss does without.
+const SENTRY_TRIES: usize = 8;
 
 /// Sentry spots in the view starting at `bottom`, in a fixed order (LAN: both machines pick the same one): cell
 /// centres where `open` holds and no tank in `tanks` is within `SENTRY_ROOM`.
@@ -221,14 +224,24 @@ pub fn act(
         return;
     }
     let mut taken = rects;
+    let mut guns = obstacles;
+    let at = city.boss.and_then(|b| tanks.get(b).ok()).map_or(Vec2::ZERO, |t| t.1.translation.xy());
+    let room = |guns: &[Rect]| drive::Ground::new(&terrain, view.bottom, guns, 1).room(at);
     for _ in 0..call {
-        let spots = sentry_spots(view.bottom, |p| reach.ok(p) && !terrain.blocks_tank(rect_at(p, 16.0)), &taken);
-        if spots.is_empty() {
+        let mut spots = sentry_spots(view.bottom, |p| reach.ok(p) && !terrain.blocks_tank(rect_at(p, 16.0)), &taken);
+        let before = room(&guns);
+        // Never where it would pen the boss in: sentries don't move.
+        for _ in 0..SENTRY_TRIES.min(spots.len()) {
+            let p = spots.swap_remove(rng.below(spots.len() as u32) as usize);
+            guns.push(rect_at(p, 16.0));
+            if room(&guns) * 4 < before * 3 {
+                guns.pop();
+                continue;
+            }
+            spawn_enemy(&mut commands, EnemyKind::Basic, Rank::Sentry, p, false, (session.stage, 1), &mut rng);
+            taken.push(rect_at(p, 16.0));
             break;
         }
-        let p = spots[rng.below(spots.len() as u32) as usize];
-        spawn_enemy(&mut commands, EnemyKind::Basic, Rank::Sentry, p, false, session.stage, &mut rng);
-        taken.push(rect_at(p, 16.0));
     }
 }
 

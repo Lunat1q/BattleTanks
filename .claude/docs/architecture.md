@@ -53,7 +53,8 @@ src/
                       # climbable (respawn spots that never need going down); arena (boss test: the boss's screen only) [pure]
   city_gen.rs         # test-only: write_city_districts draws levels/city/*.txt from each district's plan (height, turrets,
                       # minis, enemies) in bands bottom-up, redrawing any band that fails `sound` (way up, no pocket that
-                      # needs backing down past the view's room, turrets free of steel in front and shootable)
+                      # needs backing down past the view's room, turrets free of steel in front and shootable);
+                      # last, steel that gives a free shot at a turret becomes brick; district 9's last wall is hand-drawn
   city_brushes/       # test-only street brushes per district theme (picked by name): mod.rs helpers, outer.rs 1-5, inner.rs 6-10
   input.rs            # Device (pads, two keyboard layouts) -> Intent per frame (DeviceIntents) by Controls; Rumble -> pad;
                       # menu_muted: player 2's device off the menus unless P2 MENUS (DeviceIntents::menu / menu_get);
@@ -74,6 +75,7 @@ src/
     wire.rs           # byte reader/writer, packed Intent, datagram, beacon, FNV       [pure]
     link.rs           # std sockets: beacon + TCP listener, beacon finder, linked TCP/UDP pair
     tests.rs          # two headless worlds stay in step (classic, City Run, VERSUS across rounds); a desync heals
+    tests/boss_drive.rs # 60 s of every boss fight (still / moving / one player): never stuck, breaks only brick
     tests/boss.rs     # final arena snapshots during artillery, freeze and the echo across the rage threshold
   game/
     mod.rs            # Screen state, Mode, Session/Slot, StageRun, View (bottom + size: a LARGE VERSUS field shows whole),
@@ -107,6 +109,8 @@ src/
     boss.rs           # City Run boss and sentry firing, HP phases, brick ring and sentry placement
     boss/attack.rs    # Attack steps through rules::boss_kit. Volley supplies lanes to gfx and the pilot
                       # and shell origins to the simulation. Protocol 7 stores the cycle step, timer and target.
+    boss/drive.rs     # where a boss drives between attacks: Ground (what its hull fits on), Ways (cheapest routes), decide
+                      # (spot by rules::BossStyle, next heading), called from enemy::think; tank::drive crushes the brick   [pure]
     boss/special.rs   # signature moves (Special, one per district boss): 60 Hz step clock, shootable parts, Goliath's
                       # plates, heavy rounds; gfx/boss.rs draws their warnings from the same stage. Protocol 8
     combat.rs         # fly_bullets (sub-steps: tanks, bases, terrain; bullet-vs-bullet) -> Hit; resolve_hits;

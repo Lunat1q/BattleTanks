@@ -13,6 +13,7 @@ use bevy::state::app::StatesPlugin;
 use bevy::window::AppLifecycle;
 
 mod boss;
+mod boss_drive;
 
 /// What gfx does to a sim entity: a component the simulation never reads.
 #[derive(Component)]
@@ -275,7 +276,7 @@ fn defeat_freezes_the_report_and_peers_retry_the_attempted_district() {
             Rank::Boss,
             Vec2::splat(128.),
             false,
-            4,
+            (4, players),
             &mut Rng::new(42),
         );
         w.flush();

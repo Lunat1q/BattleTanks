@@ -347,7 +347,8 @@ can't be read is never written.
   enemy shells (they pass through other enemies), so nothing behind the wall shoots through its notch.
 - **Turrets** never move, aim up or down at the nearest player (never sideways into their own wall),
   HP 2 + d/3, 500 pts. **Mini-bosses** 24×24, HP 8 + d, 2 bullets,
-  1000 pts, drop a power-up; **boss** 32×32 at the map top, HP 20 + 3d, 3 bullets, 5000 pts. While a mini-boss or
+  1000 pts, drop a power-up; **boss** 32×32 at the map top, HP 28 + 4d against one player, half as much again against two (32 / 48 in district 1,
+  68 / 102 in 10; owner: they died too fast), 3 bullets, 5000 pts. While a mini-boss or
   the boss is alive the camera holds still. Killing the boss clears the district.
 - **HP bars**: the boss and each mini-boss carry a red bar under them (over trees) that shrinks with their HP; they
   also fade to grey as they take damage.
@@ -376,9 +377,18 @@ can't be read is never written.
   fight. Overlord: two towers firing artillery, then Ram's charge, Lancer's rail, Twin Fang's guns and a double
   cross; its crown is exposed at the end and takes double damage. LAN protocol 8 carries the move's state and heavy
   rounds. The bunker's BOSSES rows name each move.
+- **Boss driving** (`game/boss/drive.rs`, `rules::boss_style`; owner: bosses kept getting stuck). Between attacks a boss
+  picks a spot it can shoot a player from and takes the quickest way there for its whole hull, round steel, water,
+  sentries and players. It drives through brick, crushing it at 75 % speed, but prefers open ground. On the way it stops
+  to shoot whoever comes into its sights, about 1 s per spot, then moves on; it follows a player who leaves the line.
+  Tastes: Anvil and Goliath close in (Goliath slowly, longest stands), Ram closest and through brick, Jackal goes for
+  spots nobody aims at, Manta keeps far and strafes, Twin Fang takes the players in turn, Dredger holds the middle,
+  Lancer wants long lanes, Viper picks at random, Overlord goes from pursuing to flanking to strafing. Jackal, Manta,
+  Lancer, Viper and two of Overlord's three tempers leave the players' lines for 1.5 s after 5 hits on one spot. It
+  never moves during a warning. LAN protocol 9 carries the route.
 - **HP phases** act once each with a short sting. At 2/3 HP the boss begins replenishing **sentries** after
   the last shot of each red barrage, up to 1 + d/5. They appear with a red square and twinkle on reachable
-  ground at least 24 units from every tank. They fire four ways between warnings, turn a quarter turn per
+  ground at least 24 units from every tank, never where they would cut the boss off from over a quarter of its room. They fire four ways between warnings, turn a quarter turn per
   volley, have 2 + d/4 HP and give 200 pts but no board kill. Grenades destroy them. They fall with the boss.
   From District 7, at half HP a breakable brick ring rises one cell from the boss, 8 units thick, skipping
   occupied cells. This phase waits through an active warning. From District 5, **rage** at 1/3 HP multiplies
@@ -400,7 +410,10 @@ can't be read is never written.
 - Map validator (`city_gen::sound`, tested on the committed files, and the generator redraws any band that fails it):
   no reachable spot whose only way up means backing down more than 2 cells (the view's room), and every turret has
   no steel or wall in the 6 rows in front of it across its columns and one either side (bricks and water are fine)
-  plus a reachable straight shot from below within one screen.
+  plus a reachable straight shot from below within one screen. No free shots either (`city_gen::free_shot`, owner): a
+  spot up to 22 rows below that can hit a turret must lie in that turret's lane, or a neighbour's, with no steel
+  between; where the drawn street has steel there, the generator makes it brick, which the turret shoots away.
+  District 9's last wall is drawn by hand (`LAST_WALL`): turrets in pairs, brick cover, three guards in front.
 - **Looks follow the name.** Maps are drawn by `city_gen` (test-only, `cargo test write_city_districts -- --ignored`)
   from per-theme brushes: Outskirts fields, hedgerows, farms and ponds; Market Row stalls, arcades and fountain squares;
   Canal Ward canals with bridges, terraces and locks; Old Town crooked house blocks, squares, a church and the old wall;
@@ -634,6 +647,8 @@ same rules, each machine draws it and plays its own sound and rumble.
 | Trailer pilot tanks spun on the spot (owner) | the goal and the shot line flipped as a boss drifted along the 6-unit slack; dodges stepped out of a shell lane and steering pulled straight back in | slack by target size + hysteresis on the facing way, goals kept 0.6 s, no steering into a shell's lane, about-turns held 0.6 s; `BT_PILOT_LOG` counts turns |
 | Trailer boss fights: boss hiding in a corner body-blocked by the pilots, pilots hugging it, then a pilot shuttling up and down under it (owner) | the boss was told to stop near a pilot; pilots went for its face; player 2 slid into the boss's row from right under it and the back-off drove it straight back | `BT_BOSS_MID` boss patrols the middle, pilots duel from `STANDOFF` on whichever line is nearer, back off with hysteresis (`CLOSE` / `CLEAR`) |
 | A translation table test reported the EASY MODE popup's text as "not in the code" | `cargo fmt` moved the long literal onto the line after `en(`, and the key scanner wanted `en("` | the scanner skips whitespace after the parenthesis |
+| City Run bosses got stuck, up to 35 % of their driving time (owner) | they drove like ordinary enemies: random turns, a 4-unit look ahead that saw no tanks or sentries, and shells that dig a lane half as wide as the hull | `boss/drive.rs`; `net::tests::boss_drive` simulates every boss: under 5 % stopped, never over 1.5 s |
+| District 9's last fortress fell without any risk (owner; 56 of 208 turrets in all) | steel just past the 6 checked rows stopped the turret's shell, while a tank half a step aside still hit the turret | `city_gen::free_shot` over all districts |
 | Overlord lost the second volley when hit from 17 to 16 HP | Rage reset the timer used to infer a pending echo | Track the echo explicitly and apply the shorter cooldown after it fires |
 | BOOT CAMP's GRUNDAUSBILDUNG / ENTRAÎNEMENT heading ran off the screen's right edge | a block heading is as wide as its text; the side panel grew with it (a flex item's minimum width is its content) | `Heading.wide` caps the width and the heading scales down; panels `min_width: 0` |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

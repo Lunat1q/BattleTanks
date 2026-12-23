@@ -94,10 +94,10 @@ fn lines(tab: usize) -> Vec<String> {
     }
 }
 
-/// A BOSSES row: the district, its boss's HP and the tricks it has (`rules::boss_kit`).
+/// A BOSSES row: the district, its boss's HP (one player / two) and the tricks it has (`rules::boss_kit`).
 fn boss_line(d: usize) -> String {
     let kit = crate::rules::boss_kit(d);
-    let hp = crate::rules::Rank::Boss.hp(crate::rules::EnemyKind::Basic, d);
+    let [hp, duo] = [1, 2].map(|n| crate::rules::Rank::Boss.hp(crate::rules::EnemyKind::Basic, d, n));
     use crate::rules::Strike::*;
     let cycle = kit
         .cycle
@@ -116,7 +116,7 @@ fn boss_line(d: usize) -> String {
         .join(">");
     let name = crate::city_map::title(d);
     let special = ["SLAM", "HUNTERS", "MORTAR", "CHARGE", "GUNS", "PLOUGH", "RAIL", "VENOM", "PLATES", "COMMAND"][d - 1];
-    let mut line = format!("{d:>2} {name:<14} HP {hp:>2} {special} {cycle} SENTRIES");
+    let mut line = format!("{d:>2} {name:<14} HP {hp}/{duo:<3} {special} {cycle}");
     for (on, label) in [(kit.echo, " ECHO"), (kit.rage, " RAGE"), (kit.fortify, " RING")] {
         if on {
             line.push_str(label);

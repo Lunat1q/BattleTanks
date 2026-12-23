@@ -185,6 +185,82 @@ fn hittable(rows: &Band, reach: &[bool], tx: usize, ty: usize) -> bool {
     apron && (ty.saturating_sub(20)..ty.saturating_sub(1)).any(|y| reach[y * W + tx] && (y + 2..ty).all(clear))
 }
 
+/// Rows below a turret where a tank may stand and still share the view with it.
+const RANGE: usize = 22;
+
+/// Steel that stops a turret's shells above a tank square which itself has a clear shot at that turret, no other turret
+/// of the wall covering it: the tank kills the turret and can never be hit (owner: all six of district 9's last wall).
+/// The first such spot's steel, nearest the wall; empty when every shot at a turret can be answered. A tank and its
+/// shell reach half a cell past the turret's edge, so squares one cell to either side count too.
+fn free_shot(rows: &Band) -> Vec<(usize, usize)> {
+    let all = turrets(rows);
+    let clear =
+        |x: usize, y: usize, wall: usize| (y + 2..wall).all(|r| !rows[r][x..x + 2].iter().any(|c| matches!(c, b'@' | b'=' | b'T' | b'G')));
+    for &(tx, ty) in &all {
+        for y in (ty.saturating_sub(RANGE)..ty.saturating_sub(1)).rev() {
+            for x in tx.saturating_sub(1)..=tx + 1 {
+                let answered = || all.iter().any(|&(t, wall)| wall == ty && t.abs_diff(x) <= 1 && clear(t, y, ty));
+                if fits(rows, x, y) && clear(x, y, ty) && !answered() {
+                    let lane = (y + 2..ty).flat_map(|r| [(tx, r), (tx + 1, r)]);
+                    return lane.filter(|&(c, r)| rows[r][c] == b'@').collect();
+                }
+            }
+        }
+    }
+    Vec::new()
+}
+
+/// Cover in a turret's lane becomes brick: it still shelters a tank until the turret has shot it away.
+fn soften_cover(rows: &mut Band) {
+    loop {
+        let steel = free_shot(rows);
+        if steel.is_empty() {
+            return;
+        }
+        for (x, y) in steel {
+            rows[y][x] = b'#';
+        }
+    }
+}
+
+/// District 9's last wall and the ground in front of it, top row first, drawn by hand (owner: it fell without any risk).
+/// Turrets in pairs, so one covers its neighbour's edge; brick cover that wears away; the only steel stands where no
+/// turret looks; the guards wait in front of the wall, one of them moved out from behind it.
+#[rustfmt::skip]
+const LAST_WALL: [&[u8; W]; 14] = [
+    b"==TTTT==TT=GGGG=TT==TTTT==",
+    b"==TTTT==TT=GGGG=TT==TTTT==",
+    b"..........................",
+    b"..........................",
+    b"..........................",
+    b"............@@............",
+    b"............@@............",
+    b"..##....##......##....##..",
+    b"..##....##..EE..##....##..",
+    b"............EE............",
+    b"EE......................EE",
+    b"EE...##............##...EE",
+    b".....##...##..##...##.....",
+    b"..........##..##..........",
+];
+
+/// Puts `LAST_WALL` over the topmost bastion. The placed-enemy count stays (the server's district table).
+fn stamp_last_wall(rows: &mut Band) {
+    let count = |rows: &Band| rows.iter().flatten().filter(|&&c| c == b'E').count();
+    let before = count(rows);
+    let wall = turrets(rows).iter().map(|t| t.1).max().expect("a bastion") + 1;
+    for (i, row) in LAST_WALL.iter().enumerate() {
+        rows[wall - i] = **row;
+    }
+    // The guard too many comes from the yard right behind the wall.
+    while count(rows) > before {
+        let (x, y) =
+            (wall + 1..rows.len()).flat_map(|y| (0..W).map(move |x| (x, y))).find(|&(x, y)| rows[y][x] == b'E').expect("a yard guard");
+        rect(rows, x, y, 2, 2, b'.');
+    }
+    assert_eq!(count(rows), before, "placed enemies");
+}
+
 /// A few 2x2 cover blocks at random spots outside `keep` (x0, y0, x1, y1).
 fn cover(b: &mut Band, rng: &mut Rng, th: &Theme, n: usize, keep: (usize, usize, usize, usize)) {
     for _ in 0..n {
@@ -306,6 +382,11 @@ fn district(p: &Plan, rng: &mut Rng) -> Band {
     place_enemies(&mut map, rng, p.enemies);
     // After the enemies, so their squares (and the server's district table) stay as they were.
     stamp_decoys(&mut map, rng);
+    // Last, without dice: the rest of the map stays as drawn.
+    if p.name == "Citadel Gate" {
+        stamp_last_wall(&mut map.rows);
+    }
+    soften_cover(&mut map.rows);
     map.rows
 }
 
@@ -400,8 +481,27 @@ fn rows_of(text: &str) -> Band {
 fn committed_districts_are_sound() {
     for n in 1..=PLANS.len() {
         let text = std::fs::read_to_string(format!("levels/city/{n:02}.txt")).unwrap();
-        sound(&rows_of(&text)).unwrap_or_else(|e| panic!("district {n}: {e}"));
+        let rows = rows_of(&text);
+        sound(&rows).unwrap_or_else(|e| panic!("district {n}: {e}"));
+        assert_eq!(free_shot(&rows), [], "district {n}: steel hides a tank that can shoot a turret");
     }
+}
+
+#[test]
+fn a_post_in_a_turrets_lane_is_a_free_shot_until_it_is_brick() {
+    let mut rows = band(12);
+    rect(&mut rows, 0, 9, W, 2, b'=');
+    rect(&mut rows, 4, 9, 2, 2, b'T');
+    assert_eq!(free_shot(&rows), [], "in the open every shot can be answered");
+    rows[2][4] = b'@';
+    assert!(sound(&rows[..9].to_vec()).is_ok() && hittable(&rows, &reach(&rows), 4, 9), "the older rules let it pass");
+    assert_eq!(free_shot(&rows), [(4, 2)]);
+    // A second turret looking down the tank's own column answers for the first.
+    let mut pair = rows.clone();
+    rect(&mut pair, 6, 9, 2, 2, b'T');
+    assert_eq!(free_shot(&pair), []);
+    soften_cover(&mut rows);
+    assert_eq!((rows[2][4], free_shot(&rows)), (b'#', vec![]));
 }
 
 #[test]

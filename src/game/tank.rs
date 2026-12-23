@@ -72,24 +72,28 @@ pub fn leaves_view(r: Rect, now: Rect, bottom: f32, top: f32) -> bool {
 pub fn drive(
     time: Res<Time>,
     session: Res<Session>,
-    terrain: Res<Terrain>,
+    mut terrain: ResMut<Terrain>,
     view: Res<View>,
     bases: Query<&Transform, (With<Base>, Without<Tank>)>,
-    mut tanks: Query<(Entity, &mut Tank, &mut Transform, Has<Spawning>)>,
+    mut tanks: Query<(Entity, &mut Tank, &mut Transform, Has<Spawning>, Option<&Enemy>)>,
     ids: Ids,
+    mut fx: MessageWriter<Fx>,
+    mut sfx: MessageWriter<Sfx>,
 ) {
     let dt = time.delta_secs().min(0.05);
-    let mut rects: Vec<(Entity, Rect)> = tanks.iter().map(|(e, t, tf, _)| (e, rect_at(tf.translation.xy(), t.size))).collect();
+    let mut rects: Vec<(Entity, Rect)> = tanks.iter().map(|(e, t, tf, ..)| (e, rect_at(tf.translation.xy(), t.size))).collect();
     let bases: Vec<Rect> = bases.iter().map(|tf| rect_at(tf.translation.xy(), TILE)).collect();
 
     // Spawn order: a tank that moves first takes the spot the next one wanted.
-    for (e, mut tank, mut tf, spawning) in tanks.iter_mut().sort_by_key::<Entity, _>(|e| order(&ids, *e)) {
+    for (e, mut tank, mut tf, spawning, enemy) in tanks.iter_mut().sort_by_key::<Entity, _>(|e| order(&ids, *e)) {
         if spawning {
             continue;
         }
         let mut pos = tf.translation.xy();
         let size = tank.size;
         let swimmer = matches!(tank.team, Team::Player(p) if session.slots[p].as_ref().is_some_and(|s| s.level >= rules::SWIM_LEVEL));
+        // A district boss drives through brick: its shells cut a lane half as wide as its hull, so it never dug itself out.
+        let crusher = enemy.is_some_and(|e| e.rank == Rank::Boss);
         let others: Vec<Rect> = rects
             .iter()
             .filter(|(o, r)| *o != e && !overlaps(*r, rect_at(pos, size))) // already overlapping: let them separate
@@ -99,7 +103,8 @@ pub fn drive(
         let now = rect_at(pos, size);
         let blocked = |p: Vec2| {
             let r = rect_at(p, size);
-            terrain.blocks(r, swimmer) || leaves_view(r, now, view.bottom, view.top()) || others.iter().any(|o| overlaps(*o, r))
+            let shut = terrain.blocks(r, swimmer) && !(crusher && terrain.only(r, Tile::Brick));
+            shut || leaves_view(r, now, view.bottom, view.top()) || others.iter().any(|o| overlaps(*o, r))
         };
 
         let on_ice = terrain.at(pos.x, pos.y) == Tile::Ice;
@@ -123,7 +128,9 @@ pub fn drive(
             None => false,
         };
         tank.moving = go;
-        let dist = if go { tank.speed * dt } else { 0.0 };
+        let crushing = |at: Vec2| crusher && terrain.blocks_tank(rect_at(at, size));
+        let slow = if crushing(pos + tank.dir.vec() * 2.0) { rules::CRUSH_SPEED } else { 1.0 };
+        let dist = if go { tank.speed * slow * dt } else { 0.0 };
         let mut new = advance(pos, tank.dir, dist, blocked);
         if tank.assist && tank.want.is_some() && new.distance(pos) < dist * 0.5 {
             new = corner_slide(new, tank.dir, dist, blocked).unwrap_or(new);
@@ -132,6 +139,11 @@ pub fn drive(
         tank.odometer += new.distance(pos);
         tf.translation.x = new.x;
         tf.translation.y = new.y;
+        if crushing(new) && terrain.only(rect_at(new, size), Tile::Brick) {
+            terrain.replace_in(rect_at(new, size), Tile::Brick, Tile::Empty);
+            fx.write(Fx { kind: FxKind::Bricks, pos: new + tank.dir.vec() * size / 2.0 });
+            sfx.write(Sfx::Brick);
+        }
         if let Some(r) = rects.iter_mut().find(|(o, _)| *o == e) {
             r.1 = rect_at(new, size);
         }

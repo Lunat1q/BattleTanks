@@ -177,9 +177,17 @@ pub fn respawn_point(start: Vec2, bottom: f32, terrain: &Terrain, reach: Option<
         .unwrap_or(Vec2::new(x0, y0))
 }
 
-/// One enemy tank; `district` scales City Run ranks (ignored for `Normal`).
-pub fn spawn_enemy(commands: &mut Commands, kind: EnemyKind, rank: Rank, pos: Vec2, bonus: bool, district: usize, rng: &mut Rng) -> Entity {
-    let hp = rank.hp(kind, district);
+/// One enemy tank; `district` scales City Run ranks (ignored for `Normal`), `players` the boss.
+pub fn spawn_enemy(
+    commands: &mut Commands,
+    kind: EnemyKind,
+    rank: Rank,
+    pos: Vec2,
+    bonus: bool,
+    (district, players): (usize, usize),
+    rng: &mut Rng,
+) -> Entity {
+    let hp = rank.hp(kind, district, players);
     commands
         .spawn((
             Tank { size: rank.size(), ..Tank::new(Team::Enemy, Dir::Down, rank.speed(kind)) },
@@ -198,6 +206,7 @@ pub fn spawn_enemy(commands: &mut Commands, kind: EnemyKind, rank: Rank, pos: Ve
                 fire_in: rng.range(0.5, 1.5),
                 attack: default(),
                 special: (rank == Rank::Boss).then(|| Box::new(boss::special::Special::new())),
+                route: default(),
                 phase: 0,
             },
             Spawning(rules::SPAWN_TIME),
@@ -232,7 +241,7 @@ pub fn spawn_enemies(
         return;
     }
     let kind = run.roster[run.next_enemy];
-    spawn_enemy(&mut commands, kind, Rank::Normal, pos, BONUS_CARRIERS.contains(&run.next_enemy), session.stage, &mut rng);
+    spawn_enemy(&mut commands, kind, Rank::Normal, pos, BONUS_CARRIERS.contains(&run.next_enemy), (session.stage, players), &mut rng);
     run.next_enemy += 1;
     run.spawn_point += 1;
     run.spawn_timer = rules::spawn_interval(session.stage, players);
