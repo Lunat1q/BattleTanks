@@ -2,6 +2,13 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.9.1 (2026-12-23)
+- City Run bosses have more health, and more again against two players
+- Bosses find their way, each in its own style, and crush brick instead of getting stuck
+- Turrets can't be destroyed from a safe spot behind steel any more
+- Citadel Gate: the last fortress is redrawn
+- LAN: both devices need this version
+
 ## 0.9.0 (2026-12-19)
 - 13 languages: SETTINGS > LANGUAGE, or AUTO follows your device
 - City Run: MISSION FAILED report with TRY AGAIN; clear results show your best time
