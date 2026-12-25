@@ -340,6 +340,8 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   heavy rounds; LAN protocol 8
 - [x] Owner's boss reports: more HP (28 + 4d, x1.5 for two), own driving per boss (`boss/drive.rs`), no free shots at any
   turret, district 9's last fortress redrawn; LAN protocol 9
+- [x] 0.9.2, owner's boss reports: Goliath keeps one sentry on a 50 % slower clock and strikes with artillery 30 % further
+  apart; four-barrel sentries; models for every signature-move part instead of coloured squares; LAN protocol 10; Overlord's HP + 30 % (88 / 132)
 - [ ] Owner: boss fights again with two players (aim: 20-35 s early, 40-60 s late bosses), then review the COMMANDER
   targets; in 0.9.1's changelog
 - [ ] Owner: phone / TV playtests in the Android repo's `ROADMAP.md` 3.1 / 3.2 (new players, boss recognition while

@@ -434,7 +434,7 @@ fn put_tank(w: &mut W, t: &Tank, g: &Gun, e: Option<&Enemy>) {
             w.u32(e.hp).u32(e.max_hp).bool(e.bonus).f32(e.turn_in).f32(e.fire_in).u8(e.phase);
             if e.rank == Rank::Boss {
                 let a = e.attack;
-                w.u8(index(&BEATS, &a.beat)).f32(a.remaining).u8(a.index).bool(a.target.is_some());
+                w.u8(index(&BEATS, &a.beat)).f32(a.remaining).u8(a.index).f32(a.sentry_in).bool(a.target.is_some());
                 if let Some(p) = a.target {
                     w.vec2(p);
                 }
@@ -521,6 +521,7 @@ fn get_thing(r: &mut R) -> Option<Thing> {
                             beat: r.pick(&BEATS)?,
                             remaining: r.f32()?,
                             index: r.u8()?,
+                            sentry_in: r.f32()?,
                             target: if r.bool()? { Some(r.vec2()?) } else { None },
                         }
                     } else {

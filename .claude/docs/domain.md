@@ -348,7 +348,7 @@ can't be read is never written.
 - **Turrets** never move, aim up or down at the nearest player (never sideways into their own wall),
   HP 2 + d/3, 500 pts. **Mini-bosses** 24×24, HP 8 + d, 2 bullets,
   1000 pts, drop a power-up; **boss** 32×32 at the map top, HP 28 + 4d against one player, half as much again against two (32 / 48 in district 1,
-  68 / 102 in 10; owner: they died too fast), 3 bullets, 5000 pts. While a mini-boss or
+  88 / 132 in 10, where Overlord has 30 % on top; owner: they died too fast), 3 bullets, 5000 pts. While a mini-boss or
   the boss is alive the camera holds still. Killing the boss clears the district.
 - **HP bars**: the boss and each mini-boss carry a red bar under them (over trees) that shrinks with their HP; they
   also fade to grey as they take damage.
@@ -358,7 +358,8 @@ can't be read is never written.
   Red bands fire both ways from the boss. From District 3 they **echo** once on the same lanes after 0.5 s.
   Amber chevrons point along incoming artillery from the field edges. This attack fires once at the position
   of the nearest active player when the warning began. Spawn order breaks ties. With no eligible player the
-  boss signals and fires a red cross instead. LAN protocol 7 saves the target, cycle index, attack state and timer.
+  boss signals and fires a red cross instead. Goliath rests longer before its artillery, so its strikes come 30 % further
+  apart (every 16.4 s instead of 12.6 s; owner; `BossKit::artillery_rest`). LAN protocol 7 saves the target, cycle index, attack state and timer.
 - **Attack cycles** (`rules::boss_kit`). Anvil fires a cross. Jackal alternates the axis closest to its target
   with a cross. Manta opens with a row and Ram with a column, then each fires a cross. Twin Fang doubles
   every cross. Dredger cycles through row, column and cross. Lancer uses the top edge and Viper alternates
@@ -375,7 +376,9 @@ can't be read is never written.
   locks for 0.65 s, then a rail shot through brick until steel. Viper: a turning trail of six venom patches with
   shootable cores. Goliath has no move: armour plates (front 5 hits, sides 2 each, open rear) rotate every 3 s, all
   fight. Overlord: two towers firing artillery, then Ram's charge, Lancer's rail, Twin Fang's guns and a double
-  cross; its crown is exposed at the end and takes double damage. LAN protocol 8 carries the move's state and heavy
+  cross; its reactor lies open at the end and takes double damage. Every part has its own model (`gfx/art_moves.rs`,
+  owner: they were bare coloured squares), amber lamps show the hits left on it, and a boss whose charge hits a wall
+  sees stars. LAN protocol 8 carries the move's state and heavy
   rounds. The bunker's BOSSES rows name each move.
 - **Boss driving** (`game/boss/drive.rs`, `rules::boss_style`; owner: bosses kept getting stuck). Between attacks a boss
   picks a spot it can shoot a player from and takes the quickest way there for its whole hull, round steel, water,
@@ -387,9 +390,10 @@ can't be read is never written.
   Lancer, Viper and two of Overlord's three tempers leave the players' lines for 1.5 s after 5 hits on one spot. It
   never moves during a warning. LAN protocol 9 carries the route.
 - **HP phases** act once each with a short sting. At 2/3 HP the boss begins replenishing **sentries** after
-  the last shot of each red barrage, up to 1 + d/5. They appear with a red square and twinkle on reachable
+  the last shot of each red barrage, up to 1 + d/5. Goliath (owner) keeps up only one, called on its own clock every
+  18.9 s (`rules::sentry_wait`, half as long again as before; 13.1 s in a rage; LAN protocol 10). They appear with a red square and twinkle on reachable
   ground at least 24 units from every tank, never where they would cut the boss off from over a quarter of its room. They fire four ways between warnings, turn a quarter turn per
-  volley, have 2 + d/4 HP and give 200 pts but no board kill. Grenades destroy them. They fall with the boss.
+  volley, show a barrel each way, have 2 + d/4 HP and give 200 pts but no board kill. Grenades destroy them. They fall with the boss.
   From District 7, at half HP a breakable brick ring rises one cell from the boss, 8 units thick, skipping
   occupied cells. This phase waits through an active warning. From District 5, **rage** at 1/3 HP multiplies
   speed by 1.5 and caps the remaining and future cooldowns at 60% of normal (2.7 s in District 10).
@@ -649,6 +653,7 @@ same rules, each machine draws it and plays its own sound and rumble.
 | A translation table test reported the EASY MODE popup's text as "not in the code" | `cargo fmt` moved the long literal onto the line after `en(`, and the key scanner wanted `en("` | the scanner skips whitespace after the parenthesis |
 | City Run bosses got stuck, up to 35 % of their driving time (owner) | they drove like ordinary enemies: random turns, a 4-unit look ahead that saw no tanks or sentries, and shells that dig a lane half as wide as the hull | `boss/drive.rs`; `net::tests::boss_drive` simulates every boss: under 5 % stopped, never over 1.5 s |
 | District 9's last fortress fell without any risk (owner; 56 of 208 turrets in all) | steel just past the 6 checked rows stopped the turret's shell, while a tank half a step aside still hit the turret | `city_gen::free_shot` over all districts |
+| Boss sentries fired four ways from one barrel; Jackal's hunters, Overlord's towers and the stun looked like missing textures (owner) | sentries borrowed the bastion turret's sprite; the moves' parts were drawn as plain rectangles | `gfx/art_moves.rs` has a model for each; a test checks the sentry's four barrels |
 | Overlord lost the second volley when hit from 17 to 16 HP | Rage reset the timer used to infer a pending echo | Track the echo explicitly and apply the shorter cooldown after it fires |
 | BOOT CAMP's GRUNDAUSBILDUNG / ENTRAÎNEMENT heading ran off the screen's right edge | a block heading is as wide as its text; the side panel grew with it (a flex item's minimum width is its content) | `Heading.wide` caps the width and the heading scales down; panels `min_width: 0` |
 | `adb pull /sdcard/...` "no such file" from Git Bash | MSYS rewrites the remote path to `C:/Program Files/Git/sdcard/...` | prefix `MSYS_NO_PATHCONV=1` |

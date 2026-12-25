@@ -112,7 +112,7 @@ src/
     boss/drive.rs     # where a boss drives between attacks: Ground (what its hull fits on), Ways (cheapest routes), decide
                       # (spot by rules::BossStyle, next heading), called from enemy::think; tank::drive crushes the brick   [pure]
     boss/special.rs   # signature moves (Special, one per district boss): 60 Hz step clock, shootable parts, Goliath's
-                      # plates, heavy rounds; gfx/boss.rs draws their warnings from the same stage. Protocol 8
+                      # plates, heavy rounds; gfx/boss_moves.rs draws them from the same stage. Protocol 8
     combat.rs         # fly_bullets (sub-steps: tanks, bases, terrain; bullet-vs-bullet) -> Hit; resolve_hits;
                       # can_hit / opposing / hurts_base by side in VERSUS (pure)
     versus.rs         # VERSUS (ADR 0019, 0020, 0023): base + spawn spots per side by field width, Match (setup, drafted armies, round wins;
@@ -128,6 +128,8 @@ src/
     art_tanks.rs      # 5 player (star levels 0-4: pips, floats) + 4 enemy tank models x 2 tread frames, mini-boss, turret; grey (tinted by Sprite.color)
     art_bosses.rs     # the 10 district bosses (ANVIL..OVERLORD): own hull, tracks, turret, barrels, x 2 tread frames; HUD
                       # portrait = field sprite; test: silhouettes differ by > 5 %, only treads move
+    art_moves.rs      # the boss's sentry (four barrels) and the parts of the signature moves (Moves: hunter, tower + dish, guns,
+                      # armour, blade, bomb, venom + core, reactor, lamp), full colour
     art_districts.rs  # district paving (none at Citadel Gate), Citadel Gate portcullis (iron bars, Overlord's star)
     art_emblems.rs    # City Run HUD landmarks, 24×24 pixel sprites in district order, nearest sampling
     art_world.rs      # brick, steel, water x3, trees, ice, ground, base (alive/destroyed); *_at point painters (+ gold_at)
@@ -150,6 +152,7 @@ src/
                       # write_promo_cards: trailer text lines in block letters (BT_CARDS)
     boss.rs           # warnings for the boss's attacks: red firing lanes (double pulse until the echo), amber
                       # bands + chevrons for marked lines, red square under an arriving sentry; boss / mini-boss HP bars (bar_width pure)
+    boss_moves.rs     # signature moves on screen: models from art_moves + their warning lanes and squares (Brush)
     fx.rs             # Fx messages -> particles, score pop-ups (Text2d), camera framing (zoomed out by View.size) + shake; achievement stars (Record.news grows
                       # on a stage -> star flies onto the margin, bursts into pixel cubes)
   ui/

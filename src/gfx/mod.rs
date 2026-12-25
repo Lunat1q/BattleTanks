@@ -7,6 +7,7 @@ mod art_emblems;
 mod art_general;
 mod art_icons;
 pub(crate) mod art_map;
+mod art_moves;
 pub mod art_promo;
 mod art_tanks;
 pub(crate) mod art_title;
@@ -14,6 +15,7 @@ mod art_world;
 mod badge_art;
 mod badge_city;
 mod boss;
+mod boss_moves;
 pub mod canvas;
 pub(crate) mod font;
 mod fx;
@@ -50,6 +52,9 @@ pub struct Gfx {
     pub mini: [Handle<Image>; 2],
     pub bosses: Vec<[Handle<Image>; 2]>,
     pub turret: Handle<Image>,
+    /// The gun a boss calls in: a barrel each way.
+    pub sentry: Handle<Image>,
+    pub moves: art_moves::Moves,
     /// City Run district-map backdrop (pixel art).
     pub city_backdrop: Handle<Image>,
     /// Title logo: "BATTLE" in brick, "TANKS" in steel.
@@ -155,6 +160,8 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         mini: art_tanks::mini().map(&mut add),
         bosses: pairs(art_bosses::bosses(), &mut add),
         turret: add(art_tanks::turret()),
+        sentry: add(art_moves::sentry().into_image()),
+        moves: art_moves::Moves::new(&mut add),
         city_backdrop: add(art_map::city_backdrop()),
         title_logo: add(art_title::block_text(&art_title::LOGO, 4.0)),
         card_frame: add(art_title::card_frame()),

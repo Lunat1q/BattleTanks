@@ -58,13 +58,13 @@ fn overlord_finishes_the_echo_when_rage_starts() {
     let (mut app, mut time) = arena(10);
     let w = app.world_mut();
     let boss = w.resource::<CityRun>().boss.unwrap();
-    w.get_mut::<Enemy>(boss).unwrap().hp = 35;
+    w.get_mut::<Enemy>(boss).unwrap().hp = 45;
     let mut tick = |w: &mut World| {
         step(w, &mut time, default(), default());
         w.resource_mut::<Messages<Sfx>>().drain().any(|s| s == Sfx::Barrage)
     };
     assert!((0..420).any(|_| tick(w)), "first volley");
-    w.get_mut::<Enemy>(boss).unwrap().hp = 34;
+    w.get_mut::<Enemy>(boss).unwrap().hp = 44;
     let pending = w.get::<Enemy>(boss).unwrap().attack;
     assert_eq!(pending.beat, Beat::Echo);
     w.resource_mut::<StageRun>().freeze = 1.0;
@@ -106,11 +106,11 @@ fn artillery_lock_survives_resync_and_defers_the_ring_and_sentry_fire() {
     let mut ai = w.get_mut::<Enemy>(boss).unwrap();
     ai.attack.index = 1;
     ai.attack.remaining = 0.;
-    ai.hp = 52;
+    ai.hp = 67;
     step(w, &mut time, default(), default());
     let lock = w.get::<Enemy>(boss).unwrap().attack;
     assert!(lock.warning(crate::rules::boss_kit(10), pos).unwrap().artillery);
-    w.get_mut::<Enemy>(boss).unwrap().hp = 51;
+    w.get_mut::<Enemy>(boss).unwrap().hp = 66;
     let bytes = snap::take(w);
     let (mut peer, mut peer_time) = arena(10);
     let other = peer.world_mut();
@@ -464,4 +464,31 @@ fn slam_breaks_bricks_at_the_wavefront_and_plough_leaves_ice() {
     assert_eq!(w.resource::<Terrain>().at(104., bottom + 136.), Tile::Ice);
     let blade = w.get::<Enemy>(boss).unwrap().special.as_ref().unwrap().parts[0];
     assert!(blade.pos.y < bottom + 90. && blade.hp == 2);
+}
+
+#[test]
+fn goliath_calls_one_sentry_at_a_time_on_its_own_slower_clock() {
+    let (mut app, mut time) = arena(9);
+    let w = app.world_mut();
+    shield_players(w);
+    let boss = w.resource::<CityRun>().boss.unwrap();
+    let max = w.get::<Enemy>(boss).unwrap().max_hp;
+    w.get_mut::<Enemy>(boss).unwrap().hp = max * 3 / 5;
+    let mut calls = Vec::new();
+    let mut alive = Vec::new();
+    for tick in 0..3300 {
+        step(w, &mut time, default(), default());
+        let now: Vec<_> = w.query::<(Entity, &Enemy)>().iter(w).filter(|(_, e)| e.rank == Rank::Sentry).map(|(e, _)| e).collect();
+        assert!(now.len() <= 1, "tick {tick}");
+        if !now.is_empty() && now != alive {
+            calls.push(tick);
+        }
+        // The second one stays up over the next call, which then brings nothing.
+        if calls.len() == 1 {
+            now.iter().for_each(|&e| _ = w.despawn(e));
+        }
+        alive = now;
+    }
+    assert_eq!(calls.len(), 2, "{calls:?}");
+    assert!(calls[1] - calls[0] >= 18 * 60, "{calls:?}");
 }

@@ -2,6 +2,14 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.9.2 (2026-12-24)
+- Citadel Gate's boss: one sentry gun at a time, and fewer artillery strikes
+- The last boss, Overlord, has 30 % more health
+- The bosses' sentry guns show a barrel for each way they shoot
+- New models for boss moves: Jackal's hunters, Overlord's towers and guns, venom and more
+- A boss that rams a wall sees stars
+- LAN: both devices need this version
+
 ## 0.9.1 (2026-12-23)
 - City Run bosses have more health, and more again against two players
 - Bosses find their way, each in its own style, and crush brick instead of getting stuck

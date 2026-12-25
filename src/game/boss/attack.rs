@@ -17,11 +17,13 @@ pub struct Attack {
     pub remaining: f32,
     pub index: u8,
     pub target: Option<Vec2>,
+    /// Seconds to the next sentry call of a boss with a clock for them (`rules::sentry_wait`).
+    pub sentry_in: f32,
 }
 
 impl Default for Attack {
     fn default() -> Self {
-        Self { beat: Beat::Cooldown, remaining: 4.0, index: 0, target: None }
+        Self { beat: Beat::Cooldown, remaining: 4.0, index: 0, target: None, sentry_in: 0.0 }
     }
 }
 
@@ -99,7 +101,7 @@ impl Attack {
     /// Rage can shorten a rest, never a warning or the delay before a promised echo.
     pub fn tick(&mut self, dt: f32, kit: BossKit, gap: f32, boss: Vec2, players: &[Vec2]) -> Option<Volley> {
         if self.beat == Beat::Cooldown {
-            self.remaining = self.remaining.min(gap);
+            self.remaining = self.remaining.min(kit.rest(self.index as usize, gap));
         }
         self.remaining -= dt;
         if self.remaining > 0.0 {
@@ -116,9 +118,9 @@ impl Attack {
             self.remaining = BOSS_ECHO;
         } else {
             self.beat = Beat::Cooldown;
-            self.remaining = gap;
             self.target = None;
             self.index = ((self.index as usize + 1) % kit.cycle.len()) as u8;
+            self.remaining = kit.rest(self.index as usize, gap);
         }
         Some(volley)
     }
@@ -145,7 +147,7 @@ mod tests {
                 assert_eq!(a.warning(kit, BOSS), None);
                 assert_eq!(a.tick(a.remaining, kit, gap, BOSS, &[PLAYER]), None);
                 let v = a.warning(kit, BOSS).unwrap();
-                let edge = matches!(strike, Strike::FromTop | Strike::FromLeft | Strike::FromTopLeft | Strike::FromBottomRight);
+                let edge = strike.artillery();
                 assert_eq!(v.artillery, edge);
                 assert_eq!(v.center, if edge { PLAYER } else { BOSS });
                 assert_eq!(a.remaining, BOSS_CHARGE);
@@ -156,7 +158,7 @@ mod tests {
                     assert_eq!(a.tick(BOSS_ECHO, kit, gap, BOSS, &[]), Some(v));
                 }
                 assert_eq!(a.beat, Beat::Cooldown);
-                assert_eq!(a.remaining, gap);
+                assert_eq!(a.remaining, kit.rest(i + 1, gap));
                 assert!(gap * FAST_BULLET * 0.75 > FIELD, "shells clear the arena before the next warning");
 
                 let shells = v.shells(32., BOTTOM);

@@ -172,6 +172,16 @@ pub fn act(
                     }
                     continue;
                 }
+                // Runs from the start of the fight; until 2/3 HP a call brings nothing.
+                if let Some(wait) = rules::sentry_wait(session.stage, gap) {
+                    ai.attack.sentry_in = ai.attack.sentry_in.min(wait) - dt;
+                    if ai.attack.sentry_in <= 0.0 && resting {
+                        ai.attack.sentry_in = wait;
+                        if ai.phase >= 1 {
+                            call = rules::sentry_cap(session.stage).saturating_sub(sentries);
+                        }
+                    }
+                }
                 let fired = ai.attack.tick(dt, kit, gap, pos, &players);
                 if attack.is_some_and(|a| a.beat == Beat::Cooldown) && ai.attack.beat == Beat::Charge {
                     sfx.write(Sfx::BossCharge);
@@ -192,7 +202,8 @@ pub fn act(
                         s.queued = true;
                     }
                     sfx.write(Sfx::Barrage);
-                    if ai.phase >= 1 && !volley.artillery && ai.attack.beat == Beat::Cooldown {
+                    let own_clock = rules::sentry_wait(session.stage, gap).is_some();
+                    if ai.phase >= 1 && !own_clock && !volley.artillery && ai.attack.beat == Beat::Cooldown {
                         call = rules::sentry_cap(session.stage).saturating_sub(sentries);
                     }
                 }

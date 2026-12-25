@@ -233,6 +233,12 @@ pub enum Strike {
     FromBottomRight,
 }
 
+impl Strike {
+    pub fn artillery(self) -> bool {
+        matches!(self, Strike::FromLeft | Strike::FromTop | Strike::FromTopLeft | Strike::FromBottomRight)
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct BossKit {
     pub cycle: &'static [Strike],
@@ -242,6 +248,20 @@ pub struct BossKit {
     pub rage: bool,
     /// District 7 on: at 1/2 HP it raises a brick ring round itself, once.
     pub fortify: bool,
+    /// Extra rest before artillery, as a share of the whole cycle (Goliath, owner: 30 % longer between strikes).
+    pub artillery_rest: f32,
+}
+
+impl BossKit {
+    /// Seconds one round of the cycle takes with `gap` s of rest after each attack, `artillery_rest` left out.
+    fn round(&self, gap: f32) -> f32 {
+        self.cycle.iter().map(|s| gap + BOSS_CHARGE + if self.echo && !s.artillery() { BOSS_ECHO } else { 0.0 }).sum()
+    }
+
+    /// Seconds of rest before attack `next` of the cycle.
+    pub fn rest(&self, next: usize, gap: f32) -> f32 {
+        gap + if self.cycle[next % self.cycle.len()].artillery() { self.artillery_rest * self.round(gap) } else { 0.0 }
+    }
 }
 
 pub fn boss_kit(d: usize) -> BossKit {
@@ -257,7 +277,7 @@ pub fn boss_kit(d: usize) -> BossKit {
         10 => &[Cross, FromBottomRight, Cross, FromTopLeft], // Overlord
         _ => &[Cross],                                       // Anvil, Twin Fang (with echo)
     };
-    BossKit { cycle, echo: d >= 3, rage: d >= 5, fortify: d >= 7 }
+    BossKit { cycle, echo: d >= 3, rage: d >= 5, fortify: d >= 7, artillery_rest: if d == 9 { 0.3 } else { 0.0 } }
 }
 
 /// How a district boss drives between its attacks: weights for the spots it can shoot from (`boss::drive`), in units
@@ -340,7 +360,13 @@ pub fn boss_phase(hp: u32, max: u32) -> u8 {
 
 /// Sentries a district boss keeps up once it is down to 2/3 HP.
 pub fn sentry_cap(d: usize) -> usize {
-    1 + d / 5
+    if d == 9 { 1 } else { 1 + d / 5 }
+}
+
+/// Seconds between a boss's sentry calls when it has its own clock for them; `None`: one after every red barrage.
+/// Goliath (owner): half as long again as the 12.6 s its red barrages used to be apart (less in a rage).
+pub fn sentry_wait(d: usize, gap: f32) -> Option<f32> {
+    (d == 9).then(|| 1.5 * boss_kit(d).round(gap))
 }
 
 impl Rank {
@@ -360,7 +386,12 @@ impl Rank {
             Rank::Normal => kind.hp(),
             Rank::Turret => 2 + d / 3,
             Rank::Mini => 8 + d,
-            Rank::Boss => (28 + 4 * d) * if players > 1 { 3 } else { 2 } / 2,
+            Rank::Boss => {
+                let hp = 28 + 4 * d;
+                // Overlord 30 % on top (owner: the last boss was way too easy).
+                let hp = if d == 10 { hp * 13 / 10 } else { hp };
+                hp * if players > 1 { 3 } else { 2 } / 2
+            }
             Rank::Sentry => 2 + d / 4,
         }
     }
@@ -501,13 +532,19 @@ mod tests {
             assert_eq!((k.echo, k.rage, k.fortify), (d >= 3, d >= 5, d >= 7));
         }
         assert!(boss_barrage_gap(10, true) > 2.0 * BOSS_CHARGE, "time to shoot back between barrages");
+        // Goliath's artillery: 30 % longer from strike to strike, its other rest unchanged.
+        let (k, gap) = (boss_kit(9), boss_barrage_gap(9, false));
+        let every = k.rest(0, gap) + k.rest(1, gap) + 2.0 * BOSS_CHARGE + BOSS_ECHO;
+        assert!((every - 1.3 * 12.6).abs() < 0.01 && k.rest(1, gap) == gap, "{every}");
+        assert!((sentry_wait(9, gap).unwrap() - 1.5 * 12.6).abs() < 0.01);
+        assert_eq!([8, 9, 10].map(sentry_cap), [2, 1, 3]);
         assert_eq!([30, 20, 15, 10, 1].map(|h| boss_phase(h, 30)), [0, 1, 2, 3, 3]);
     }
 
     #[test]
     fn bosses_grow_with_the_district() {
         let boss = |d, players| Rank::Boss.hp(EnemyKind::Power, d, players);
-        assert_eq!([boss(1, 1), boss(1, 2), boss(10, 1), boss(10, 2)], [32, 48, 68, 102]);
+        assert_eq!([boss(1, 1), boss(1, 2), boss(10, 1), boss(10, 2)], [32, 48, 88, 132]);
         assert_eq!(Rank::Mini.hp(EnemyKind::Armor, 3, 1), Rank::Mini.hp(EnemyKind::Armor, 3, 2));
         assert!(Rank::Mini.hp(EnemyKind::Armor, 1, 1) > EnemyKind::Armor.hp());
         assert_eq!(Rank::Normal.hp(EnemyKind::Armor, 9, 2), 3);

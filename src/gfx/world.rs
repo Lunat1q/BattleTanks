@@ -273,7 +273,8 @@ fn tank_looks(
                 }
                 let image = match e.rank {
                     Rank::Normal => &gfx.enemies[e.kind.index()][frame],
-                    Rank::Turret | Rank::Sentry => &gfx.turret,
+                    Rank::Turret => &gfx.turret,
+                    Rank::Sentry => &gfx.sentry,
                     Rank::Mini => &gfx.mini[frame],
                     Rank::Boss => &gfx.bosses[session.stage - 1][frame],
                 };
