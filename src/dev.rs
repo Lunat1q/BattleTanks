@@ -13,6 +13,8 @@
 //! `BT_SCREEN=touchlan` joins the phone controls and selects LAN to check translated labels and player cards.
 //! `BT_STAGE=0 BT_SCREEN=finale` shows the District 10 report. `BT_CITY=10 BT_SCREEN=liberated` simulates
 //! a boss kill for the gate animation. Use an isolated save folder for either, as for other results shots.
+//! `BT_SEED=<n>` fixes the scene's random rolls: with `BT_REC`'s fixed clock and `BT_PILOT`, the same fight again, frame for
+//! frame (e.g. one screenshot in every `BT_LANG`).
 //! Inert unless `BT_SHOT` is set, or `BT_REC` (the trailer recorder, `rec`: the same scenes, no screenshot; it quits).
 //! Trailer staging switches (autopilot, god mode, ...) live in `game::director`.
 
@@ -85,7 +87,12 @@ fn run(
     drill: Option<ResMut<crate::game::drill::Drill>>,
     terrain: Option<Res<crate::terrain::Terrain>>,
     mut tanks: Query<(&crate::game::Tank, &mut Transform)>,
+    mut rng: ResMut<crate::rng::Rng>,
 ) {
+    // Up to the frame that starts the scene, so nothing rolled on the title counts.
+    if let Some(seed) = std::env::var("BT_SEED").ok().and_then(|v| v.parse().ok()).filter(|_| *state.get() == Screen::Title) {
+        *rng = crate::rng::Rng::new(seed);
+    }
     shot.t += time.delta_secs();
     shot.frames += 1;
     if shot.stage > 0 && *state.get() == Screen::Title && session.players() == 0 {
