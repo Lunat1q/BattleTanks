@@ -6,8 +6,8 @@ use crate::input::Intent;
 use bevy::math::Vec2;
 
 /// Bumped on any change to these formats or to what the simulation does per tick.
-/// Protocol 8 adds signature attacks, destructible parts and heavy rounds.
-pub const PROTO: u32 = 10;
+/// Protocol 11 holds the final City Run victory before both peers enter Results.
+pub const PROTO: u32 = 11;
 /// UDP port the host's beacon goes to; joiners listen here.
 pub const BEACON_PORT: u16 = 47474;
 /// Set on the host's input for a tick after which both sides load the host's snapshot.
@@ -271,6 +271,7 @@ mod tests {
 
     #[test]
     fn beacons_parse_and_ignore_strangers() {
+        assert_eq!(parse_beacon(b"BTANKS 10 0.9.3 5123 old"), None, "earlier builds enter Results sooner");
         assert_eq!(parse_beacon(b"BTANKS 9 0.9.1 5123 old"), None, "Goliath's sentry clock missing");
         assert_eq!(parse_beacon(b"BTANKS 7 0.9.0 5123 old"), None, "missing signature moves");
         assert_eq!(parse_beacon(b"BTANKS 6 0.9.0 5123 old"), None, "older boss attacks are incompatible");

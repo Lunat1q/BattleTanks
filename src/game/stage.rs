@@ -381,7 +381,7 @@ pub fn check_end(
         sfx.write(Sfx::GameOver);
     } else if city.map_or(run.next_enemy >= run.roster.len() && enemies.is_empty(), |c| c.boss_down) {
         run.phase = Phase::Won;
-        run.timer = rules::END_DELAY;
+        run.timer = if session.city_finale() { rules::FINALE_DELAY } else { rules::END_DELAY };
         if session.mode == Mode::Classic {
             let bonus = rules::time_bonus(session.stage, session.players(), (run.clock * 10.0) as u32);
             session.bonus = bonus;

@@ -48,7 +48,25 @@ fn only_a_surviving_team_gets_the_final_district_report() {
         assert_eq!(w.resource::<StageRun>().phase, if wiped { Phase::Lost } else { Phase::Won });
         let report = w.resource::<Session>().report;
         assert!(report.frozen);
-        w.resource_mut::<StageRun>().timer = 0.;
+        assert_eq!(w.resource::<StageRun>().timer, if ending { 5.5 } else { 3.0 });
+        if ending {
+            // At four seconds the gate is still open, even across a LAN restore.
+            for _ in 0..240 {
+                step(w, &mut time, default(), default());
+            }
+            assert_eq!(*w.resource::<State<Screen>>().get(), Screen::Stage);
+            let snapshot = snap::take(w);
+            snap::apply(w, &snapshot).unwrap();
+            w.resource_mut::<StageRun>().freeze = 1.;
+            for _ in 0..89 {
+                step(w, &mut time, default(), default());
+            }
+            assert_eq!(w.resource::<StageRun>().freeze, 1., "the battlefield stays frozen during the hold");
+            assert_eq!(*w.resource::<State<Screen>>().get(), Screen::Stage);
+            step(w, &mut time, default(), default());
+        } else {
+            w.resource_mut::<StageRun>().timer = 0.;
+        }
         step(w, &mut time, default(), default());
         step(w, &mut time, default(), default());
         assert_eq!(*w.resource::<State<Screen>>().get(), expected);

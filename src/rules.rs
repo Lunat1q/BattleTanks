@@ -85,6 +85,8 @@ pub const AIM_TIME: f32 = 0.6;
 pub const BLOCK_WAIT: (f32, f32) = (0.25, 0.6);
 pub const SLIDE_TIME: f32 = 0.35; // keep moving this long after releasing on ice
 pub const END_DELAY: f32 = 3.0; // stage won / lost -> next screen
+pub const FINALE_HOLD: f32 = 2.5; // extra time with the gate open and all ten emblems lit
+pub const FINALE_DELAY: f32 = END_DELAY + FINALE_HOLD;
 
 pub const SLOW_BULLET: f32 = 140.0;
 pub const FAST_BULLET: f32 = 240.0;

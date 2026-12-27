@@ -245,4 +245,5 @@ City Run: Title ──PLAY──▶ Play ──CITY RUN──▶ CityMap ──A
 all out ──▶ GameOver (MISSION FAILED) ──▶ [Unlocks ──▶] Stage (TRY AGAIN, default) / CityMap. B on the map or the stage tiles ──▶ Play ──B──▶ Title.
 
 `StageRun.phase` inside `Screen::Stage`: `Intro` (banner, frozen) → `Play` → `Won` | `Lost` (3 s, world keeps
-running) → next screen. `Paused` is a separate resource; the pause overlay is part of the stage UI.
+running) → next screen. The District 10 win adds a 2.5 s hold after those three seconds. Only the
+phase timer continues in gameplay during that hold. `Paused` is a separate resource for the pause overlay.

@@ -1,8 +1,8 @@
-//! The final gate opens during the existing victory delay. The report keeps the last frame.
+//! The final gate opens at the start of the victory delay. The report keeps the last frame.
 use super::*;
 use crate::game::{Phase, StageRun};
 use crate::gfx::{GATE_HALF_PX, Gfx};
-use crate::rules::END_DELAY;
+use crate::rules::FINALE_DELAY;
 
 #[derive(Component)]
 pub(super) struct Panorama;
@@ -82,7 +82,7 @@ pub(super) fn animate(
         return;
     }
     panel.display = Display::Flex;
-    let t = END_DELAY - run.timer;
+    let t = FINALE_DELAY - run.timer;
     let open = progress(t, 0.35, 1.1);
     for (part, mut image, mut transform) in &mut parts {
         match *part {

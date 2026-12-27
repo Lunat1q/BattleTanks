@@ -510,9 +510,11 @@ pub struct Sim;
 #[derive(SystemSet, Clone, PartialEq, Eq, Hash, Debug)]
 pub struct StageFlow;
 
-/// The world simulates: on a stage, not paused, past the intro banner.
-pub fn sim_running(screen: Res<State<Screen>>, paused: Res<Paused>, run: Option<Res<StageRun>>) -> bool {
-    *screen.get() == Screen::Stage && !paused.0 && run.is_some_and(|r| r.phase != Phase::Intro)
+/// Keep the usual post-win simulation window. Extra time admiring the city cannot add kills to the log.
+pub fn sim_running(screen: Res<State<Screen>>, paused: Res<Paused>, session: Res<Session>, run: Option<Res<StageRun>>) -> bool {
+    let Some(run) = run else { return false };
+    let holding = run.phase == Phase::Won && session.city_finale() && run.timer <= rules::FINALE_HOLD;
+    *screen.get() == Screen::Stage && !paused.0 && run.phase != Phase::Intro && !holding
 }
 
 pub fn plugin(app: &mut App) {
