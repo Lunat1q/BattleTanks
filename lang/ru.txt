@@ -1338,3 +1338,15 @@ CPU WINS
 
 TOUCH
 СЕНСОР
+
+CITY LIBERATED
+ГОРОД ОСВОБОЖДЁН
+
+WELL FOUGHT, GENERAL!
+ОТЛИЧНАЯ РАБОТА, ГЕНЕРАЛ!
+
+EASY
+ЛЕГКО
+
+NORMAL
+ОБЫЧНО

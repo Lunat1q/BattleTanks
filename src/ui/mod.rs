@@ -9,6 +9,7 @@ pub(crate) mod city_results;
 mod controls;
 mod draft;
 mod drill;
+mod finale;
 mod hiscores;
 mod hud;
 mod lan;

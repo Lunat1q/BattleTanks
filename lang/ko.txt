@@ -1338,3 +1338,15 @@ CPU 승리
 
 TOUCH
 터치
+
+CITY LIBERATED
+도시 해방
+
+WELL FOUGHT, GENERAL!
+잘 싸우셨습니다, 장군님!
+
+EASY
+쉬움
+
+NORMAL
+보통

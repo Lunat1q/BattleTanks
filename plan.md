@@ -342,10 +342,10 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
   turret, district 9's last fortress redrawn; LAN protocol 9
 - [x] 0.9.2, owner's boss reports: Goliath keeps one sentry on a 50 % slower clock and strikes with artillery 30 % further
   apart; four-barrel sentries; models for every signature-move part instead of coloured squares; LAN protocol 10; Overlord's HP + 30 % (88 / 132)
-- [ ] Owner: boss fights again with two players (aim: 20-35 s early, 40-60 s late bosses), then review the COMMANDER
-  targets; in 0.9.1's changelog
-- [ ] Owner: phone / TV playtests in the Android repo's `ROADMAP.md` 3.1 / 3.2 (new players, boss recognition while
-  turning, Anvil vs Ram)
+- [x] Owner confirmed the City Run results, districts, boss designs and fights (2026-12-27).
+- [x] 0.9.3, CITY LIBERATED after The Citadel. Victory music, a gate opening at dawn and the ten district
+  emblems lead into the existing report. Keep DISTRICT MAP selected and TRY AGAIN optional.
+- [ ] Check the ending with sound on the couch. Review COMMANDER targets separately.
 
 ## Current state
 

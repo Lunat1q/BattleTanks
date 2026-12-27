@@ -60,11 +60,23 @@ fn spawn(
     session.retry_city = !won;
     let n = session.stage;
     let report = session.report;
-    let heading = if won { tf("DISTRICT {} CLEAR", &[&n]) } else { t("MISSION FAILED").to_owned() };
-    commands.spawn((screen_root(), DespawnOnExit(*state.get()))).with_children(|root| {
-        root.spawn(heads.node(&heading, if won { Block::Steel } else { Block::Brick }, 7.5));
+    let finale = won && session.city_finale();
+    let mut layout = screen_root();
+    if finale {
+        layout.row_gap = vh(0.55);
+    }
+    commands.spawn((layout, DespawnOnExit(*state.get()))).with_children(|root| {
         let name = crate::city_map::title(n);
-        root.spawn(text(if won { name.to_owned() } else { format!("{}   {name}", tf("DISTRICT {}", &[&n])) }, 4., INK));
+        if finale {
+            root.spawn(heads.node_in(t("CITY LIBERATED"), Block::Gold, 6.5, 104.));
+            super::finale::scene(root, &gfx, false);
+            let difficulty = if settings.easy_mode { t("EASY") } else { t("NORMAL") };
+            root.spawn(text(format!("{name}   {}P   {difficulty}", session.players()), 3.5, INK));
+        } else {
+            let heading = if won { tf("DISTRICT {} CLEAR", &[&n]) } else { t("MISSION FAILED").to_owned() };
+            root.spawn(heads.node(&heading, if won { Block::Steel } else { Block::Brick }, 7.5));
+            root.spawn(text(if won { name.to_owned() } else { format!("{}   {name}", tf("DISTRICT {}", &[&n])) }, 4., INK));
+        }
         let mut stats = Vec::new();
         if won {
             let tenths = session.log.last().map_or(0, |l| l.tenths);

@@ -2,6 +2,10 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.9.3 (2026-12-27)
+- City Run: defeat Overlord to see the city at dawn
+- A victory salute and a look back at all ten districts
+
 ## 0.9.2 (2026-12-24)
 - Citadel Gate's boss: one sentry gun at a time, and fewer artillery strikes
 - The last boss, Overlord, has 30 % more health

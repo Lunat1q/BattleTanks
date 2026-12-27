@@ -11,6 +11,8 @@
 //! (`BT_BOSS_TEST=1` also shows the bunker's BOSSES tab: `BT_SCREEN=bunker BT_TAB=3`).
 //! `BT_SOLO=1` starts a classic stage with player 1 only. `BT_SCREEN=joined2` the title with both players joined, `BT_NO_KEYS=1` a host without a keyboard (pad hints only).
 //! `BT_SCREEN=touchlan` joins the phone controls and selects LAN to check translated labels and player cards.
+//! `BT_STAGE=0 BT_SCREEN=finale` shows the District 10 report. `BT_CITY=10 BT_SCREEN=liberated` simulates
+//! a boss kill for the gate animation. Use an isolated save folder for either, as for other results shots.
 //! Inert unless `BT_SHOT` is set, or `BT_REC` (the trailer recorder, `rec`: the same scenes, no screenshot; it quits).
 //! Trailer staging switches (autopilot, god mode, ...) live in `game::director`.
 
@@ -41,6 +43,9 @@ pub fn plugin(app: &mut App) {
     }
     let num = |k: &str, d: f32| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
     let city = num("BT_CITY", 0.0) as usize;
+    if city == crate::rules::CITY_DISTRICTS && std::env::var("BT_SCREEN").as_deref() == Ok("liberated") {
+        app.add_systems(Update, (|mut run: ResMut<crate::game::city::CityRun>| run.boss_down = true).run_if(in_state(Screen::Stage)));
+    }
     let versus = num("BT_VERSUS", 0.0) as usize;
     let drill = num("BT_DRILL", 0.0) as usize;
     let boss = num("BT_BOSS", 0.0) as usize;
@@ -213,18 +218,23 @@ fn run(
                 session.slots = keys();
                 next.set(Screen::CityMap);
             }
-            Ok(s @ ("results" | "gameover" | "cityresults" | "citylost" | "board")) if session.players() == 0 => {
+            Ok(s @ ("results" | "gameover" | "cityresults" | "citylost" | "finale" | "board")) if session.players() == 0 => {
                 session.slots = keys();
                 for (i, slot) in session.slots.iter_mut().flatten().enumerate() {
                     slot.kills = [7 - 3 * i as u32, 4, 2, 1 + i as u32];
                     slot.score = 12_340 + 2_210 * i as u32;
                 }
                 let won = !matches!(s, "gameover" | "citylost");
-                let city = matches!(s, "cityresults" | "board" | "citylost");
+                let city = matches!(s, "cityresults" | "board" | "citylost" | "finale");
                 if city {
                     session.mode = Mode::City;
                 }
-                (session.stage, session.bonus) = (if s == "citylost" { 9 } else { 4 }, 1_610);
+                session.stage = match s {
+                    "citylost" => 9,
+                    "finale" => crate::rules::CITY_DISTRICTS,
+                    _ => 4,
+                };
+                session.bonus = 1_610;
                 if city {
                     session.report = crate::game::city::Report {
                         frozen: true,
@@ -238,7 +248,7 @@ fn run(
                 }
                 session.log = vec![StageLog {
                     stage: session.stage,
-                    tenths: 1_017,
+                    tenths: if s == "finale" { 3_428 } else { 1_017 },
                     won,
                     kills: vec![[7, 4, 2, 1], [4, 4, 2, 2]],
                     pickups: vec![1, 0],

@@ -43,6 +43,8 @@ pub mod z {
 }
 
 pub const VIEW_HEIGHT: f32 = 224.0;
+/// The square on either side of the Citadel gate's centre line, in texture pixels.
+pub(crate) const GATE_HALF_PX: f32 = 16. * art_world::PPU;
 
 #[derive(Resource)]
 #[cfg_attr(test, derive(Default))]
@@ -57,6 +59,7 @@ pub struct Gfx {
     pub moves: art_moves::Moves,
     /// City Run district-map backdrop (pixel art).
     pub city_backdrop: Handle<Image>,
+    pub skyline: Handle<Image>,
     /// Title logo: "BATTLE" in brick, "TANKS" in steel.
     pub title_logo: Handle<Image>,
     /// Player card frame on the title (greyscale, tinted per player).
@@ -163,6 +166,7 @@ fn build_textures(images: &mut Assets<Image>) -> Gfx {
         sentry: add(art_moves::sentry().into_image()),
         moves: art_moves::Moves::new(&mut add),
         city_backdrop: add(art_map::city_backdrop()),
+        skyline: add(art_map::skyline()),
         title_logo: add(art_title::block_text(&art_title::LOGO, 4.0)),
         card_frame: add(art_title::card_frame()),
         stage_maps: (1..=crate::levels::stage_count()).map(|n| add(art_map::stage_map(&crate::levels::load(n).terrain))).collect(),

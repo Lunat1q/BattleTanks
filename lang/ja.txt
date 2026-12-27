@@ -1338,3 +1338,15 @@ CPUの勝ち
 
 TOUCH
 タッチ
+
+CITY LIBERATED
+都市解放
+
+WELL FOUGHT, GENERAL!
+見事な戦いでした、将軍！
+
+EASY
+イージー
+
+NORMAL
+ノーマル

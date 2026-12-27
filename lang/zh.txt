@@ -1338,3 +1338,15 @@ CPU WINS
 
 TOUCH
 触屏
+
+CITY LIBERATED
+城市解放
+
+WELL FOUGHT, GENERAL!
+将军，打得漂亮！
+
+EASY
+简单
+
+NORMAL
+普通

@@ -140,7 +140,7 @@ src/
                       # *_at painters + font glyphs): the title logo (LOGO) and every screen heading; the player cards' frame
     font.rs           # 5x7 pixel font (A-Z, 0-9, - ! ? . ', Cyrillic, Ł, 37 accented capitals as base + mark) for block
                       # text and the store banner; supports(s)   [pure]
-    art_map.rs        # City Run map backdrop (pixel-art night city); classic stage mini-maps (stage_map, one pixel per sub-cell)
+    art_map.rs        # City Run map backdrop, sunrise skyline for the ending and classic stage mini-maps
     art_general.rs    # BOOT CAMP's General Boomsworth: 24x24 pixel portrait per drill::Mood (stern, angry, pleased)
     icon.rs           # app icon painter; runtime window/taskbar icon (winit); ICO writer (test-only)
     art_badges.rs     # achievement badges, 32x32 pixel art: plate per group + gold rim, crisp outlined emblem, number tag;
@@ -167,6 +167,7 @@ src/
     city_map.rs       # district map: 10 dots + dotted roads + medal gems, pick an unlocked district; the picked one's medals
     city_results.rs   # City Run's own Results / GameOver: MISSION FAILED or DISTRICT n CLEAR from Session.report, best-time comparison,
                       # TRY AGAIN / DISTRICT MAP (Session.retry_city, kept through unlocks and the board: board::onward)
+    finale.rs         # CITY LIBERATED panorama on the last win banner and report. After Sim, StageRun.timer drives the gate and emblems.
     settings.rs       # rows from settings::ITEMS + CONTROLS + BACK; saves on every change
     controls.rs       # Screen::Controls: tabs per device, a card of actions with key caps (+ to add), A captures, X / Delete removes, RESET
     hud.rs            # side panels: lives, score, power, enemy reserve icons (City Run: district track with the boss portrait +

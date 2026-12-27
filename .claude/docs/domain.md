@@ -329,6 +329,11 @@ can't be read is never written.
   TANKS LOST; DISTRICT MAP is the default, TRY AGAIN replays it. Either choice goes on through NEW ACHIEVEMENTS and
   the world board (clears only) first. TRY AGAIN restarts the same district from the bottom: fresh lives, star 0,
   score and log cleared, the same players and difficulty.
+- **Campaign ending**. On a non-practice City Run win in The Citadel, **CITY LIBERATED** replaces the
+  district clear heading. During the three-second win delay the gate splits, the skyline brightens and
+  the district emblems light up in order. Victory music continues into the report. Times and statistics
+  belong to District 10 alone. The ending also plays on repeat wins, on Easy and with a late-joining
+  partner. A simultaneous team wipe still loses. Bunker practice still returns to the bunker.
 - **Medals** (`Progress::medals`, `medals=` in `city.txt` and the cloud copy, merged as a union; roadmap 2.3): three
   per district, each earned on its own run. CONQUEROR: the boss killed. EXPLORER: all 3 secrets found (counts on a
   lost try too). COMMANDER: cleared strictly under the district's target (`progress::TARGET`: 3:00, 3:15, 3:30,

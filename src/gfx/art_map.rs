@@ -135,6 +135,45 @@ pub fn city_backdrop() -> Image {
     img
 }
 
+/// Dawn across the river. Three stepped silhouettes leave a gap for the sun at the end of the route.
+pub fn skyline() -> Image {
+    let mut c = Canvas::new(320., 56., 1.);
+    c.fill(|p| {
+        let (x, y) = (p.x.floor() as i32 + 160, p.y.floor() as i32 + 28);
+        let d = p.x.abs();
+        let gold = rgb(1., 0.78, 0.36);
+        let ink = rgb(0.05, 0.07, 0.16);
+        if y < 8 {
+            let ripple = hash(x / 4, y, 10);
+            let light = if d < 7. + ripple * 20. { gold } else { rgb(0.34, 0.45, 0.69) };
+            return mix(ink, light, ripple.powi(3));
+        }
+        let mut col = mix(rgb(1., 0.51, 0.32), rgb(0.19, 0.14, 0.38), (y - 20) as f32 / 36.);
+        let sun = (p - Vec2::new(0., -3.)).length();
+        col = mix(col, gold, 1. - (sun / 64. * 12.).floor() / 12.);
+        if sun < 15. {
+            col = rgb(1., 0.95, 0.72);
+        } else if hash(x / 14, y, 15) > 0.95 {
+            col = mix(col, gold, 0.24);
+        }
+        for (layer, width, wall) in [(0, 6, rgb(0.59, 0.29, 0.38)), (1, 10, rgb(0.27, 0.19, 0.36)), (2, 14, ink)] {
+            let (lot, dx) = (x / width, x % width);
+            let h = 10 + (hash(lot, layer, 3) * (d * 0.55).min(32.) + 9. - layer as f32 * 5.) as i32;
+            let mast = dx == width / 2 && h > 28 && y < h + 6;
+            if y < h || mast {
+                col = wall;
+                if layer > 0 && dx % 3 == 1 && dx < width - 1 && y % 3 == 0 && y < h - 1 && hash(x, y, 19) > 0.53 {
+                    col = shade(gold, 0.65 + 0.35 * hash(x, y, 20));
+                }
+            }
+        }
+        col
+    });
+    let mut img = c.into_image();
+    img.sampler = ImageSampler::nearest();
+    img
+}
+
 /// A classic stage (or a VERSUS map, LARGE ones too) at one pixel per terrain sub-cell, for its tile: bricks, steel,
 /// water, trees, ice, and the bottom base in gold. Nearest sampling keeps it crisp.
 pub fn stage_map(t: &crate::terrain::Terrain) -> Image {

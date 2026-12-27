@@ -35,7 +35,10 @@ pub fn plugin(app: &mut App) {
     app.init_resource::<ScreenTime>()
         .init_resource::<PauseSel>()
         .add_systems(OnEnter(Screen::Stage), spawn_overlays)
-        .add_systems(Update, (banner, pause_menu.after(StageFlow).before(Sim)).run_if(in_state(Screen::Stage)))
+        .add_systems(
+            Update,
+            (banner.after(Sim), super::finale::animate.after(Sim), pause_menu.after(StageFlow).before(Sim)).run_if(in_state(Screen::Stage)),
+        )
         .add_systems(OnEnter(Screen::Results), spawn_results.run_if(not(super::city_results::in_city)))
         .add_systems(OnEnter(Screen::GameOver), spawn_game_over.run_if(not(super::city_results::in_city)))
         .add_systems(
@@ -71,6 +74,9 @@ fn banner_head(phase: Phase, session: &Session, duel: &Match) -> (String, Block)
         };
         return (s.into(), if phase == Phase::Won { Block::Gold } else { Block::Brick });
     }
+    if phase == Phase::Won && session.city_finale() {
+        return (t("CITY LIBERATED").into(), Block::Gold);
+    }
     let m = if session.mode == Mode::City { Block::Steel } else { Block::Brick };
     let city = session.mode == Mode::City;
     let s = match phase {
@@ -101,7 +107,14 @@ fn banner_plate() -> impl Bundle {
     )
 }
 
-fn spawn_overlays(mut commands: Commands, mut sel: ResMut<PauseSel>, session: Res<Session>, duel: Res<Match>, mut heads: Headings) {
+fn spawn_overlays(
+    mut commands: Commands,
+    mut sel: ResMut<PauseSel>,
+    session: Res<Session>,
+    duel: Res<Match>,
+    mut heads: Headings,
+    gfx: Res<crate::gfx::Gfx>,
+) {
     sel.0 = 0;
     // Painted now, so the stage's end doesn't stall a frame to paint its banner.
     if session.mode == Mode::Versus {
@@ -119,6 +132,9 @@ fn spawn_overlays(mut commands: Commands, mut sel: ResMut<PauseSel>, session: Re
         b.spawn((banner_plate(), Visibility::Hidden, BannerPlate)).with_children(|p| {
             p.spawn((heads.node_in("", Block::Brick, 9.0, 80.0), Banner::default()));
             p.spawn((text("", 4.6, INK), BannerSub));
+            if session.city_finale() {
+                super::finale::scene(p, &gfx, true);
+            }
         });
     });
     commands.spawn((overlay(0.65), PauseOverlay, Visibility::Hidden)).with_children(|p| {

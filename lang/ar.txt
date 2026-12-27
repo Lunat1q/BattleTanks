@@ -1338,3 +1338,15 @@ CPU WINS
 
 TOUCH
 اللمس
+
+CITY LIBERATED
+تحررت المدينة
+
+WELL FOUGHT, GENERAL!
+أحسنت القتال أيها الجنرال!
+
+EASY
+سهل
+
+NORMAL
+عادي

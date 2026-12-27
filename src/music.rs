@@ -3,7 +3,7 @@
 //! it ends the next track of the pool starts, and a new pick switches at once. The pause menu pauses it.
 //! All tracks are normalised to -16 LUFS when encoded (see domain.md, Operational lessons).
 
-use crate::game::{Enemy, Mode, Paused, Screen, Session};
+use crate::game::{Enemy, Mode, Paused, Phase, Screen, Session, StageRun};
 use crate::rules::Rank;
 use crate::settings::Settings;
 use bevy::audio::{AudioPlayer, AudioSink, AudioSinkPlayback, AudioSource, PlaybackSettings, Volume};
@@ -249,6 +249,7 @@ fn switch(
     mut music: ResMut<Music>,
     screen: Res<State<Screen>>,
     session: Res<Session>,
+    run: Option<Res<StageRun>>,
     settings: Res<Settings>,
     enemies: Query<&Enemy>,
     mut jukebox: ResMut<Jukebox>,
@@ -268,6 +269,10 @@ fn switch(
     }
     let want = (settings.music > 0).then(|| match jukebox.0 {
         Some(i) if *screen.get() == Screen::Bunker => std::slice::from_ref(&ALL[i]),
+        // Start the same victory pool on the last shot so the stage track never cuts back in.
+        _ if *screen.get() == Screen::Stage && session.city_finale() && run.is_some_and(|r| r.phase == Phase::Won) => {
+            pick(Screen::Results, session.mode, session.stage, fight)
+        }
         _ => pick(*screen.get(), session.mode, session.stage, fight),
     });
     let same_pool = music.playing.map(|(p, ..)| p) == want;

@@ -143,6 +143,10 @@ pub struct StageLog {
 }
 
 impl Session {
+    pub fn city_finale(&self) -> bool {
+        self.mode == Mode::City && self.stage == crate::rules::CITY_DISTRICTS && !self.practice
+    }
+
     pub fn is_cpu(&self, i: usize) -> bool {
         self.slots[i].as_ref().is_some_and(|s| s.device == Device::Bot)
     }

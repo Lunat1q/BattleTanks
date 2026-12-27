@@ -15,6 +15,55 @@ fn arena(district: usize) -> (App, Time) {
 }
 
 #[test]
+fn only_a_surviving_team_gets_the_final_district_report() {
+    use crate::game::progress::Progress;
+    use crate::scores::Best;
+    use crate::ui::{Heading, HeadingCache};
+
+    for (district, practice, wiped, expected, ending) in [
+        (9, false, false, Screen::Results, false),
+        (10, true, false, Screen::Bunker, false),
+        (10, false, true, Screen::GameOver, false),
+        (10, false, false, Screen::Results, true),
+    ] {
+        let mut app = world(Mode::City, district);
+        app.init_resource::<Assets<Image>>().init_resource::<HeadingCache>().init_resource::<crate::gfx::Gfx>();
+        crate::scores::plugin(&mut app);
+        crate::ui::city_results::plugin(&mut app);
+        let w = app.world_mut();
+        w.resource_mut::<Session>().practice = practice;
+        // Seed a repeat win so the test never writes progress or scores to disk.
+        w.insert_resource(Progress { medals: [7; crate::rules::CITY_DISTRICTS], ..default() });
+        w.resource_mut::<Best>().clear_city(false, 2, district, 1);
+        let mut time = Time::default();
+        step(w, &mut time, default(), default());
+        w.resource_mut::<StageRun>().phase = Phase::Play;
+        w.resource_mut::<StageRun>().clock = 320.;
+        w.resource_mut::<CityRun>().boss_down = true;
+        // One tank left, or both out on the killing tick.
+        for (i, slot) in w.resource_mut::<Session>().slots.iter_mut().flatten().enumerate() {
+            slot.out = i == 1 || wiped;
+        }
+        step(w, &mut time, default(), default());
+        assert_eq!(w.resource::<StageRun>().phase, if wiped { Phase::Lost } else { Phase::Won });
+        let report = w.resource::<Session>().report;
+        assert!(report.frozen);
+        w.resource_mut::<StageRun>().timer = 0.;
+        step(w, &mut time, default(), default());
+        step(w, &mut time, default(), default());
+        assert_eq!(*w.resource::<State<Screen>>().get(), expected);
+        assert_eq!(w.query::<&Heading>().iter(w).any(|h| h.text == "CITY LIBERATED"), ending);
+        let session = w.resource::<Session>();
+        assert_eq!(session.report, report);
+        assert_eq!(session.retry_city, wiped);
+        assert_eq!(session.log.is_empty(), practice);
+        if ending {
+            assert!(w.query::<&Text>().iter(w).any(|t| t.0 == "THE CITADEL   2P   NORMAL"));
+        }
+    }
+}
+
+#[test]
 fn goliath_and_overlord_never_fire_a_cross_with_artillery() {
     for d in [9, 10] {
         let (mut app, mut time) = arena(d);
