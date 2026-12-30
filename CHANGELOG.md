@@ -2,6 +2,10 @@
 
 Shown in the game too, so each line stays short and talks to players.
 
+## 0.9.4 (2026-12-30)
+- Fixed: the game closed at launch on some TVs and phones
+- Fixed: quitting could end in an error message on some TVs
+
 ## 0.9.3 (2026-12-27)
 - City Run: defeat Overlord to see the city at dawn
 - A victory salute and a look back at all ten districts

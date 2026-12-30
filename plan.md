@@ -346,6 +346,7 @@ Every menu / screen heading drawn from terrain cells like the title logo (`gfx/a
 - [x] 0.9.3, CITY LIBERATED after The Citadel. Victory music, a gate opening at dawn and the ten district
   emblems lead into the existing report. Keep DISTRICT MAP selected and TRY AGAIN optional.
 - [x] Hold the open gate and fully lit route longer. The report appears at 5.5 seconds (LAN protocol 11).
+- [x] 0.9.4: `paint_icon_tank` (the icon's tank without its plate) for hosts that draw their own icon shape.
 - [ ] Check the ending with sound on the couch. Review COMMANDER targets separately.
 
 ## Current state

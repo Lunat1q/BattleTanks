@@ -17,10 +17,16 @@ pub fn paint(px: u32) -> Canvas {
     let tile = |p: Vec2| sd_rbox(p, Vec2::ZERO, Vec2::splat(10.9), 4.2);
     c.paint(tile, |p| mix(rgb(0.07, 0.09, 0.16), rgb(0.16, 0.22, 0.40), 0.5 + p.y / 23.0));
     c.paint(|p| tile(p).abs() - 0.5, |_| rgb(0.98, 0.80, 0.34));
-    let mut tank = art_tanks::hero(ppu, span);
-    tank.tint(rgb(1.0, 0.80, 0.32));
-    c.over(&tank);
+    c.over(&tank(px));
     c
+}
+
+/// The icon's gold tank alone, on a clear square of the same `px`: for hosts that draw their own icon plate.
+pub fn tank(px: u32) -> Canvas {
+    let span = 23.0;
+    let mut tank = art_tanks::hero(px as f32 / span, span);
+    tank.tint(rgb(1.0, 0.80, 0.32));
+    tank
 }
 
 /// ICO file with one 32-bit BMP image per `(size, rgba)` entry. Test-only: it feeds `assets/icon.ico`.
